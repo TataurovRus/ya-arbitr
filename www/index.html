@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none';">
+<meta name="theme-color" content="#0c1713">
+<meta name="description" content="Я — Арбитр: бесплатный тренажёр футбольного судьи по Правилам игры IFAB 2026/27">
+<link rel="manifest" href="manifest.json">
+<title>Я — Арбитр</title>
+<style>
+:root{
+  --bg:#0c1713;--panel:#12221c;--panel2:#172b24;--line:#213a30;
+  --text:#edf4f0;--muted:#8aa397;--accent:#198754;--accent-hi:#28a86b;--accent-bg:rgba(25,135,84,.16);
+  --yel:#e6b94c;--yel-bg:rgba(230,185,76,.14);
+  --red:#d94848;--red-bg:rgba(217,72,72,.14);
+  --blue:#4e9af1;--blue-bg:rgba(78,154,241,.14);
+  --radius:14px;--font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+[data-theme="light"]{
+  --bg:#f2f5f3;--panel:#ffffff;--panel2:#e9f0ec;--line:#d5e1da;
+  --text:#13211b;--muted:#5a6e64;--accent:#146c43;--accent-hi:#198754;--accent-bg:rgba(20,108,67,.10);
+  --yel:#9e710b;--yel-bg:rgba(230,185,76,.18);
+  --red:#b82d2d;--red-bg:rgba(217,72,72,.12);
+  --blue:#1f68c1;--blue-bg:rgba(78,154,241,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--font);min-height:100dvh;overscroll-behavior-y:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:740px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(86px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:#0d1814;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:0 0 36px}
+.brand-mark img{width:100%;height:100%;display:block}
+.brand-title{font-weight:800;font-size:16px;letter-spacing:-.02em;line-height:1.15}
+.brand-sub{font-size:11px;color:var(--muted);letter-spacing:.04em}
+.top-actions{display:flex;align-items:center;gap:6px}
+.chip-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:600}
+.chip-btn.on{border-color:var(--accent);color:var(--accent-hi);background:var(--accent-bg)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.title{font-size:17px;font-weight:750;margin:0 0 6px;letter-spacing:-.02em}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.badge.green{background:var(--accent-bg);color:var(--accent-hi);border-color:rgba(25,135,84,.35)}
+.badge.yel{background:var(--yel-bg);color:var(--yel);border-color:rgba(230,185,76,.35)}
+.badge.red{background:var(--red-bg);color:var(--red);border-color:rgba(217,72,72,.35)}
+.badge.blue{background:var(--blue-bg);color:var(--blue);border-color:rgba(78,154,241,.35)}
+
+.btn{border:1px solid transparent;border-radius:11px;padding:11px 14px;font-weight:700;font-size:14px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.sec{background:var(--panel2);color:var(--text);border-color:var(--line)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn.danger{background:var(--red-bg);color:var(--red);border-color:rgba(217,72,72,.35)}
+.btn.full{width:100%}
+.btn.sm{padding:7px 10px;font-size:12.5px;border-radius:9px}
+
+.field,select.field{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--text);font-size:13.5px;outline:none}
+.field:focus{border-color:var(--accent-hi)}
+
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:650;white-space:nowrap}
+.pill.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-hi)}
+
+/* Pitch canvas */
+.monitor-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0d2c1d;margin-bottom:10px}
+canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.monitor-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#0a1410;border-top:1px solid #1b3127;color:#d6e6de;font-size:12px}
+.monitor-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mbtn{border:1px solid #233d31;background:#13251e;color:#e3efe8;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:700}
+.mbtn.on{background:var(--accent);border-color:var(--accent-hi);color:#fff}
+.scrub{width:100%;accent-color:var(--accent-hi);margin:0}
+
+/* Decision options */
+.step-label{font-size:11.5px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 6px}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.opt-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 10px;font-size:13px;font-weight:600;text-align:left;line-height:1.25}
+.opt-btn.sel{border-color:var(--blue);background:var(--blue-bg);color:var(--text)}
+.opt-btn.ok{border-color:var(--accent-hi);background:var(--accent-bg);color:var(--text)}
+.opt-btn.bad{border-color:var(--red);background:var(--red-bg);color:var(--text)}
+
+/* Test options */
+.q-opt{width:100%;text-align:left;display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:11px 12px;margin:7px 0;font-size:14px;line-height:1.4}
+.q-opt .ltr{flex:0 0 24px;height:24px;border-radius:7px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--muted)}
+.q-opt.sel{border-color:var(--blue);background:var(--blue-bg)}
+.q-opt.ok{border-color:var(--accent-hi);background:var(--accent-bg)}.q-opt.ok .ltr{background:var(--accent);color:#fff;border-color:var(--accent)}
+.q-opt.bad{border-color:var(--red);background:var(--red-bg)}.q-opt.bad .ltr{background:var(--red);color:#fff;border-color:var(--red)}
+
+.explain-box{border-left:3px solid var(--accent-hi);background:var(--panel2);border-radius:0 10px 10px 0;padding:11px 12px;margin-top:10px;font-size:13.5px;line-height:1.48}
+.explain-box.err{border-left-color:var(--red)}
+.explain-title{font-weight:750;margin-bottom:4px;font-size:13px}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center}
+.stat-box b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em}
+.stat-box span{font-size:11.5px;color:var(--muted)}
+
+.progress-bar{height:5px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:8px 0 12px}
+.progress-bar i{display:block;height:100%;background:var(--accent-hi);transition:width .2s}
+
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.list-item:last-child{border-bottom:0}
+
+.hidden{display:none!important}
+
+/* Bottom Navigation */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+.nav-in{max-width:740px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.nav-btn{border:0;background:transparent;color:var(--muted);padding:7px 4px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:650}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn.active{background:var(--accent-bg);color:var(--accent-hi)}
+
+.timer-pill{font-variant-numeric:tabular-nums;font-weight:800;padding:4px 9px;border-radius:7px;background:var(--yel-bg);color:var(--yel);font-size:13px}
+.timer-pill.low{background:var(--red-bg);color:var(--red)}
+
+.toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#173226;color:#fff;border:1px solid var(--accent);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;z-index:30}
+.divider{height:1px;background:var(--line);margin:12px 0}
+@media(max-width:440px){.opt-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><img src="icon-192.png" alt="Я — Арбитр"></div>
+      <div>
+        <div class="brand-title">Я — Арбитр</div>
+        <div class="brand-sub">IFAB 2026/27 · ОФЛАЙН</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="chip-btn" id="themeBtn" onclick="toggleTheme()">Светлая</button>
+    </div>
+  </header>
+
+  <!-- ==================== TAB 1: 2D ВАР ==================== -->
+  <section id="tab-var">
+    <div class="pills" id="varCats"></div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <div class="row" style="gap:6px">
+          <span class="badge green" id="varCounter">Эпизод 1 / 100</span>
+          <span class="badge" id="varMinute">14'</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <button class="chip-btn" id="varBlindBtn" onclick="toggleVarBlind()">Вслепую: ВЫКЛ</button>
+          <button class="chip-btn" onclick="randomVar()">Случайный</button>
+        </div>
+      </div>
+
+      <div class="row" style="gap:6px;margin-bottom:10px">
+        <input type="number" id="varJumpInput" class="field" style="width:94px;padding:6px 9px" min="1" max="100" placeholder="№ 1–100">
+        <button class="btn sec sm" onclick="jumpVar()">Перейти</button>
+        <div style="flex:1"></div>
+        <button class="btn sec sm" onclick="stepVar(-1)">← Пред.</button>
+        <button class="btn sec sm" onclick="stepVar(1)">След. →</button>
+      </div>
+
+      <div id="varHeaderInfo" style="margin-bottom:8px">
+        <div class="title" id="varTitle" style="font-size:16px"></div>
+        <div class="small muted" id="varDesc"></div>
+      </div>
+      <div id="varBlindNotice" class="small muted hidden" style="margin-bottom:8px">
+        Режим «Вслепую»: описание и линии ВАР скрыты. Оценивайте эпизод по движению игроков и фактам на поле.
+      </div>
+
+      <div class="monitor-wrap">
+        <canvas id="pitch" width="640" height="400"></canvas>
+        <div style="padding:6px 10px 2px;background:#0a1410">
+          <input type="range" id="varScrub" class="scrub" min="0" max="1000" value="0">
+        </div>
+        <div class="monitor-hud">
+          <div class="monitor-controls">
+            <button class="mbtn on" id="varPlayBtn" onclick="togglePlay()">Пауза</button>
+            <button class="mbtn" onclick="replayVar()">Сначала</button>
+            <button class="mbtn" id="spd025" onclick="setSpeed(0.25)">0.25x</button>
+            <button class="mbtn" id="spd05" onclick="setSpeed(0.5)">0.5x</button>
+            <button class="mbtn on" id="spd1" onclick="setSpeed(1)">1x</button>
+          </div>
+          <button class="mbtn on" id="varLinesBtn" onclick="toggleVarLines()">Линии ВАР</button>
+        </div>
+      </div>
+
+      <div class="step-label">1. Решение на поле</div>
+      <div class="opt-grid" id="varResOpts"></div>
+
+      <div class="step-label">2. Дисциплинарная санкция</div>
+      <div class="opt-grid" id="varCardOpts"></div>
+
+      <div class="step-label">3. Протокол ВАР</div>
+      <div class="opt-grid" id="varProtoOpts"></div>
+
+      <div id="varActions" style="margin-top:12px">
+        <button class="btn full" id="varConfirmBtn" onclick="confirmVar()" disabled>Подтвердить вердикт</button>
+      </div>
+
+      <div id="varFeedback" class="hidden"></div>
+      <div id="varNextWrap" class="hidden" style="margin-top:10px">
+        <button class="btn full" onclick="stepVar(1)">Далее →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: ВЕРДИКТ ==================== -->
+  <section id="tab-verdict" class="hidden">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <div class="row" style="gap:6px">
+          <span class="badge green" id="vCounter">Ситуация 1 / 40</span>
+          <span class="badge blue" id="vCatBadge">11-метровый</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <span class="timer-pill hidden" id="vTimerPill">15 с</span>
+          <button class="chip-btn" id="vTimerBtn" onclick="toggleVTimer()">Таймер 15с</button>
+          <button class="chip-btn" id="vHardBtn" onclick="toggleVHard()">Сложный</button>
+        </div>
+      </div>
+
+      <div class="progress-bar"><i id="vProg" style="width:2.5%"></i></div>
+      <div class="title" id="vText" style="font-size:16px;line-height:1.42;margin-bottom:10px"></div>
+
+      <div class="step-label">1. Возобновление / действие судьи</div>
+      <div class="opt-grid" id="vResOpts"></div>
+
+      <div class="step-label">2. Карточка</div>
+      <div class="opt-grid" id="vCardOpts"></div>
+
+      <div class="step-label">3. Ключевая деталь процедуры</div>
+      <div class="opt-grid" id="vDetOpts" style="grid-template-columns:1fr"></div>
+
+      <div style="margin-top:12px" id="vConfirmWrap">
+        <button class="btn full" id="vConfirmBtn" onclick="confirmVerdict()" disabled>Подтвердить вердикт</button>
+      </div>
+
+      <div id="vFeedback" class="hidden"></div>
+      <div id="vNextWrap" class="hidden" style="margin-top:10px">
+        <button class="btn full" onclick="nextVerdict()">Далее →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: ТЕСТЫ ==================== -->
+  <section id="tab-tests" class="hidden">
+    <div id="testMenu">
+      <div class="card">
+        <div class="row" style="margin-bottom:8px">
+          <div class="title" style="margin:0">База тестов · <span id="qTotalCount">380</span> вопросов</div>
+          <span class="badge green">IFAB 2026/27</span>
+        </div>
+        <div class="pills" id="qFilterPills">
+          <button class="pill active" onclick="setQFilter('all',this)">Все (380)</button>
+          <button class="pill" onclick="setQFilter('updated',this)">Новинки 2026/27</button>
+          <button class="pill" onclick="setQFilter('star',this)">Со звёздочкой ⭐</button>
+          <button class="pill" onclick="setQFilter('errors',this)">Мои ошибки</button>
+          <button class="pill" onclick="setQFilter('favs',this)">Избранное</button>
+        </div>
+
+        <div class="step-label" style="margin-top:6px">Раздел Правил игры</div>
+        <select id="qCatSelect" class="field" onchange="updatePoolCount()"></select>
+
+        <div class="row" style="gap:8px;margin-top:10px">
+          <div style="flex:1">
+            <div class="step-label" style="margin-top:0">Режим</div>
+            <select id="qModeSelect" class="field">
+              <option value="learn">Обучение (пояснение сразу)</option>
+              <option value="exam">Экзамен (20 вопр., 20 мин, порог 80%)</option>
+            </select>
+          </div>
+          <div style="width:120px">
+            <div class="step-label" style="margin-top:0">Кол-во</div>
+            <select id="qCountSelect" class="field">
+              <option value="15">15</option>
+              <option value="20" selected>20</option>
+              <option value="40">40</option>
+              <option value="all">Все</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <label class="small muted" style="display:flex;align-items:center;gap:6px;margin:0">
+            <input type="checkbox" id="qShuffle" checked> Перемешать вопросы
+          </label>
+          <span class="small muted" id="qPoolInfo">Доступно: 380</span>
+        </div>
+
+        <button class="btn full" style="margin-top:12px" onclick="startTest()">Начать тренировку</button>
+
+        <div class="divider"></div>
+        <div class="row" style="gap:6px">
+          <input type="number" id="qJumpNum" class="field" style="flex:1" min="1" max="380" placeholder="Открыть конкретный вопрос (1–380)">
+          <button class="btn sec sm" onclick="jumpToQuestion()">Открыть</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="testRunner" class="hidden">
+      <div class="card">
+        <div class="row" style="margin-bottom:6px">
+          <button class="btn ghost sm" onclick="exitTest()">← Меню</button>
+          <div class="row" style="gap:6px">
+            <span class="timer-pill hidden" id="examTimerPill">20:00</span>
+            <button class="chip-btn" id="qFavBtn" onclick="toggleFavCurrent()">☆ В избранное</button>
+          </div>
+        </div>
+        <div class="row small muted" style="margin-top:6px">
+          <span id="qPosLabel">Вопрос 1 из 20</span>
+          <span id="qIdLabel">№ 1</span>
+        </div>
+        <div class="progress-bar"><i id="qProgBar" style="width:5%"></i></div>
+
+        <div class="row" style="gap:6px;margin-bottom:8px" id="qBadges"></div>
+        <div class="title" id="qText" style="font-size:16px;line-height:1.42;margin-bottom:10px"></div>
+        <div id="qOptions"></div>
+        <div id="qExplainWrap" class="hidden"></div>
+
+        <div class="row" style="gap:8px;margin-top:12px">
+          <button class="btn sec" style="flex:1" onclick="skipQ()">Пропустить</button>
+          <button class="btn" style="flex:2" id="qNextBtn" onclick="nextQ()" disabled>Далее →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="testSummary" class="hidden">
+      <div class="card" style="text-align:center">
+        <span class="badge green" id="sumBadge">Результат</span>
+        <div style="font-size:44px;font-weight:850;letter-spacing:-.04em;margin:8px 0" id="sumPct">0%</div>
+        <div class="title" id="sumTitle">Тренировка завершена</div>
+        <p class="small muted" id="sumSub"></p>
+        <div class="stats-grid" style="margin-top:12px">
+          <div class="stat-box"><b id="sumOk">0</b><span>верно</span></div>
+          <div class="stat-box"><b id="sumBad">0</b><span>ошибки</span></div>
+          <div class="stat-box"><b id="sumSkip">0</b><span>пропуск</span></div>
+        </div>
+        <div class="row" style="gap:8px;margin-top:10px">
+          <button class="btn sec" style="flex:1" onclick="exitTest()">К фильтрам</button>
+          <button class="btn" style="flex:1" onclick="reviewTestErrors()">Разобрать ошибки</button>
+        </div>
+      </div>
+      <div class="card" id="sumReviewCard">
+        <div class="title" style="font-size:15px">Разбор ошибок в попытке</div>
+        <div id="sumReviewList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: СТАТИСТИКА ==================== -->
+  <section id="tab-stats" class="hidden">
+    <div class="stats-grid">
+      <div class="stat-box"><b id="stVar">0/100</b><span>2D ВАР</span></div>
+      <div class="stat-box"><b id="stVerdict">0/40</b><span>Вердикт</span></div>
+      <div class="stat-box"><b id="stTests">0%</b><span>Точность тестов</span></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <div class="title" style="margin:0;font-size:15px">Ошибки в тестах (<span id="stErrCount">0</span>)</div>
+        <button class="btn sm" onclick="startErrorsFromStats()">Разобрать ошибки</button>
+      </div>
+      <div id="stErrList" class="small muted">Ошибок пока нет — отличная форма.</div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <div class="title" style="margin:0;font-size:15px">Новинки IFAB 2026/27 (шпаргалка)</div>
+        <span class="badge green">Актуально</span>
+      </div>
+      <div id="cheatSheet"></div>
+    </div>
+
+    <div class="card">
+      <div class="title" style="font-size:15px">Данные и резервная копия</div>
+      <p class="small muted" style="margin:0 0 10px">Прогресс хранится только на этом устройстве. Можно сохранить резервную копию в JSON или сбросить статистику.</p>
+      <div class="row" style="gap:8px">
+        <button class="btn sec sm" style="flex:1" onclick="exportData()">Экспорт JSON</button>
+        <button class="btn sec sm" style="flex:1" onclick="document.getElementById('impFile').click()">Импорт JSON</button>
+        <button class="btn danger sm" onclick="resetProgress()">Сброс</button>
+      </div>
+      <input type="file" id="impFile" accept="application/json" class="hidden" onchange="importData(event)">
+      <div class="divider"></div>
+      <div class="row small muted">
+        <span>Я — Арбитр · v1.0.0</span>
+        <a href="privacy.html" style="color:var(--accent-hi);text-decoration:none;font-weight:600">Политика конфиденциальности</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="nav">
+  <div class="nav-in">
+    <button class="nav-btn active" data-tab="var" onclick="switchTab('var')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
+      2D ВАР
+    </button>
+    <button class="nav-btn" data-tab="verdict" onclick="switchTab('verdict')">
+      <svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+      Вердикт
+    </button>
+    <button class="nav-btn" data-tab="tests" onclick="switchTab('tests')">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      Тесты
+    </button>
+    <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+      <svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg>
+      Статистика
+    </button>
+  </div>
+</nav>
+<div id="toast" class="toast hidden"></div>
+
+<script src="questions.js"></script>
+<script src="var-data.js"></script>
+<script>
+"use strict";
+const STORE_KEY = "ya_arbitr_v1_state";
+const DEFAULT_STATE = {
+  theme: "dark",
+  varSolved: {},
+  verdictSolved: {},
+  testAnswered: {},
+  testErrors: [],
+  testFavs: [],
+  attempts: 0
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return structuredClone(DEFAULT_STATE);
+    const p = JSON.parse(raw);
+    return Object.assign(structuredClone(DEFAULT_STATE), p);
+  }catch(e){ return structuredClone(DEFAULT_STATE); }
+}
+let state = loadState();
+function saveState(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+let toastT = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.add("hidden"), 2200);
+}
+
+/* Theme */
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("themeBtn").textContent = state.theme === "dark" ? "Светлая" : "Тёмная";
+}
+function toggleTheme(){
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  applyTheme(); saveState();
+}
+
+/* Navigation & Android hardware Back button */
+let activeTab = "var";
+let lastBackPress = 0;
+function switchTab(tab){
+  activeTab = tab;
+  ["var","verdict","tests","stats"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+  });
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  if(tab === "stats") renderStats();
+  if(tab === "verdict") renderVerdict();
+  if(tab === "tests") updatePoolCount();
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+/* Safe Capacitor integration for Android Back button & StatusBar */
+(function initCapacitor(){
+  const cap = window.Capacitor;
+  if(!cap || !cap.Plugins) return;
+  if(cap.Plugins.StatusBar){
+    try{
+      cap.Plugins.StatusBar.setBackgroundColor({color:"#0c1713"});
+      cap.Plugins.StatusBar.setStyle({style:"DARK"});
+    }catch(e){}
+  }
+  if(cap.Plugins.App && cap.Plugins.App.addListener){
+    cap.Plugins.App.addListener("backButton", () => {
+      const runner = document.getElementById("testRunner");
+      const summary = document.getElementById("testSummary");
+      if(activeTab === "tests" && (!runner.classList.contains("hidden") || !summary.classList.contains("hidden"))){
+        exitTest();
+        return;
+      }
+      if(activeTab !== "var"){
+        switchTab("var");
+        return;
+      }
+      const now = Date.now();
+      if(now - lastBackPress < 1800){
+        cap.Plugins.App.exitApp();
+      } else {
+        lastBackPress = now;
+        toast("Нажмите «Назад» ещё раз для выхода");
+      }
+    });
+  }
+})();
+
+/* =========================================================
+   TAB 1: 2D VAR SIMULATOR (100 EPISODES)
+   ========================================================= */
+const VAR_ALL = window.VAR_EPISODES || [];
+let varFiltered = VAR_ALL.slice();
+let varIdx = 0;
+let varCat = "Все";
+let varBlind = false;
+let varLines = true;
+let varPlaying = true;
+let varSpeed = 1;
+let varProg = 0; // 0..1
+let varLastTs = 0;
+let varSel = {res:null, card:null, var:null};
+let varConfirmed = false;
+
+const VAR_RES_POOL = ["Гол засчитать","Штрафной удар","Свободный удар","11-метровый удар","Угловой удар","Удар от ворот","Повторить 11-метровый","Вбрасывание сопернику","Запасной ждёт 1 минуту","Спорный мяч (команде «А»)","Отменить удаление"];
+const VAR_CARD_POOL = ["Без карточки","🟨 Жёлтая карточка","🟨🟥 Вторая жёлтая","🟥 Прямая красная"];
+const VAR_PROTO_POOL = ["Подтвердить гол","Подтвердить решение","Не в протоколе ВАР","Вмешательство ВАР (отмена гола)","Вмешательство ВАР (11-м)","Вмешательство ВАР (КК + 11-м)","Вмешательство ВАР (прямая КК)","Вмешательство ВАР (перебить)","Вмешательство ВАР (отмена 2-й ЖК)","Вмешательство ВАР (мгновенно)"];
+
+function pickOptions(pool, correct, count){
+  const set = [correct];
+  let seed = (varFiltered[varIdx]?.id || 1) * 17;
+  const others = pool.filter(x => x !== correct);
+  while(set.length < count && others.length){
+    seed = (seed * 31 + 7) % 997;
+    const i = seed % others.length;
+    set.push(others.splice(i, 1)[0]);
+  }
+  // deterministic shuffle
+  return set.sort((a,b) => ((a.length*13 + seed) % 19) - ((b.length*13 + seed) % 19));
+}
+
+function initVarCats(){
+  const cats = ["Все", ...Array.from(new Set(VAR_ALL.map(e => e.cat)))];
+  const box = document.getElementById("varCats");
+  box.innerHTML = cats.map(c => `<button class="pill${c===varCat?' active':''}" onclick="selectVarCat('${esc(c)}')">${esc(c)}</button>`).join("");
+}
+function selectVarCat(c){
+  varCat = c;
+  varFiltered = c === "Все" ? VAR_ALL.slice() : VAR_ALL.filter(e => e.cat === c);
+  varIdx = 0;
+  initVarCats();
+  loadVarEpisode();
+}
+function toggleVarBlind(){
+  varBlind = !varBlind;
+  const b = document.getElementById("varBlindBtn");
+  b.textContent = varBlind ? "Вслепую: ВКЛ" : "Вслепую: ВЫКЛ";
+  b.classList.toggle("on", varBlind);
+  if(varBlind){ varLines = false; updateLinesBtn(); }
+  loadVarEpisode(true);
+}
+function toggleVarLines(){
+  varLines = !varLines;
+  updateLinesBtn();
+}
+function updateLinesBtn(){
+  document.getElementById("varLinesBtn").classList.toggle("on", varLines);
+}
+function togglePlay(){
+  varPlaying = !varPlaying;
+  document.getElementById("varPlayBtn").textContent = varPlaying ? "Пауза" : "Пуск";
+  document.getElementById("varPlayBtn").classList.toggle("on", varPlaying);
+}
+function replayVar(){
+  varProg = 0; varPlaying = true;
+  document.getElementById("varPlayBtn").textContent = "Пауза";
+  document.getElementById("varPlayBtn").classList.add("on");
+}
+function setSpeed(s){
+  varSpeed = s;
+  ["025","05","1"].forEach(k => document.getElementById("spd"+k).classList.remove("on"));
+  document.getElementById("spd" + String(s).replace(".","")).classList.add("on");
+}
+function stepVar(delta){
+  varIdx = (varIdx + delta + varFiltered.length) % varFiltered.length;
+  loadVarEpisode();
+}
+function randomVar(){
+  varIdx = Math.floor(Math.random() * varFiltered.length);
+  loadVarEpisode();
+}
+function jumpVar(){
+  const n = parseInt(document.getElementById("varJumpInput").value, 10);
+  if(!n || n < 1 || n > VAR_ALL.length){ toast("Введите номер от 1 до " + VAR_ALL.length); return; }
+  varCat = "Все"; varFiltered = VAR_ALL.slice();
+  initVarCats();
+  varIdx = n - 1;
+  loadVarEpisode();
+}
+
+function loadVarEpisode(keepProg){
+  const ep = varFiltered[varIdx];
+  if(!ep) return;
+  if(!keepProg){
+    varProg = 0; varPlaying = true;
+    document.getElementById("varPlayBtn").textContent = "Пауза";
+    document.getElementById("varPlayBtn").classList.add("on");
+    varSel = {res:null, card:null, var:null};
+    varConfirmed = false;
+  }
+  document.getElementById("varCounter").textContent = `Эпизод №${ep.id} (${varIdx+1}/${varFiltered.length})`;
+  document.getElementById("varMinute").textContent = ep.minute + " · " + ep.cat;
+  document.getElementById("varTitle").textContent = ep.title;
+  document.getElementById("varDesc").textContent = ep.desc;
+  document.getElementById("varHeaderInfo").classList.toggle("hidden", varBlind && !varConfirmed);
+  document.getElementById("varBlindNotice").classList.toggle("hidden", !varBlind || varConfirmed);
+
+  const resOpts = pickOptions(VAR_RES_POOL, ep.verdict.res, 4);
+  const protoOpts = pickOptions(VAR_PROTO_POOL, ep.verdict.var, 4);
+
+  document.getElementById("varResOpts").innerHTML = resOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('res',this)">${esc(o)}</button>`).join("");
+  document.getElementById("varCardOpts").innerHTML = VAR_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('card',this)">${esc(o)}</button>`).join("");
+  document.getElementById("varProtoOpts").innerHTML = protoOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('var',this)">${esc(o)}</button>`).join("");
+
+  document.getElementById("varConfirmBtn").disabled = true;
+  document.getElementById("varActions").classList.remove("hidden");
+  document.getElementById("varFeedback").classList.add("hidden");
+  document.getElementById("varNextWrap").classList.add("hidden");
+}
+
+function pickVar(group, btn){
+  if(varConfirmed) return;
+  varSel[group] = btn.dataset.v;
+  const parent = btn.parentElement;
+  parent.querySelectorAll(".opt-btn").forEach(b => b.classList.toggle("sel", b === btn));
+  document.getElementById("varConfirmBtn").disabled = !(varSel.res && varSel.card && varSel.var);
+}
+
+function confirmVar(){
+  const ep = varFiltered[varIdx];
+  varConfirmed = true;
+  varLines = true; updateLinesBtn();
+  document.getElementById("varHeaderInfo").classList.remove("hidden");
+  document.getElementById("varBlindNotice").classList.add("hidden");
+
+  const okRes = varSel.res === ep.verdict.res;
+  const okCard = varSel.card === ep.verdict.card;
+  const okProto = varSel.var === ep.verdict.var;
+  const allOk = okRes && okCard && okProto;
+
+  [["varResOpts", ep.verdict.res, varSel.res],
+   ["varCardOpts", ep.verdict.card, varSel.card],
+   ["varProtoOpts", ep.verdict.var, varSel.var]].forEach(([id, corr, chosen]) => {
+    document.getElementById(id).querySelectorAll(".opt-btn").forEach(b => {
+      b.classList.remove("sel");
+      if(b.dataset.v === corr) b.classList.add("ok");
+      else if(b.dataset.v === chosen && chosen !== corr) b.classList.add("bad");
+    });
+  });
+
+  state.varSolved[ep.id] = allOk;
+  saveState();
+
+  const fb = document.getElementById("varFeedback");
+  fb.className = "explain-box" + (allOk ? "" : " err");
+  fb.innerHTML = `<div class="explain-title">${allOk ? "Точный вердикт!" : "Есть расхождения с эталоном"} · ${esc(ep.law)}</div>` +
+    `<div>${esc(ep.explain)}</div>` +
+    `<div class="small muted" style="margin-top:6px">Эталон: <b>${esc(ep.verdict.res)}</b> · <b>${esc(ep.verdict.card)}</b> · <b>${esc(ep.verdict.var)}</b></div>`;
+  fb.classList.remove("hidden");
+  document.getElementById("varActions").classList.add("hidden");
+  document.getElementById("varNextWrap").classList.remove("hidden");
+}
+
+/* 2D Tactical Pitch Renderer */
+const canvas = document.getElementById("pitch");
+const ctx = canvas.getContext("2d");
+const scrub = document.getElementById("varScrub");
+scrub.addEventListener("input", () => {
+  varProg = scrub.value / 1000;
+  varPlaying = false;
+  document.getElementById("varPlayBtn").textContent = "Пуск";
+  document.getElementById("varPlayBtn").classList.remove("on");
+});
+
+function lerp(a,b,t){ return a + (b-a)*Math.max(0,Math.min(1,t)); }
+
+function drawPitchScene(ep, t){
+  const W = canvas.width, H = canvas.height;
+  // Grass stripes
+  const stripes = 10;
+  for(let i=0;i<stripes;i++){
+    ctx.fillStyle = i%2===0 ? "#14472c" : "#175032";
+    ctx.fillRect(i*(W/stripes), 0, W/stripes + 1, H);
+  }
+  // Pitch markings (right half + penalty area focus)
+  ctx.strokeStyle = "rgba(255,255,255,.65)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(18, 18, W-36, H-36);
+  // Halfway line
+  ctx.beginPath(); ctx.moveTo(W*0.35, 18); ctx.lineTo(W*0.35, H-18); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W*0.35, H/2, 46, 0, Math.PI*2); ctx.stroke();
+  // Right penalty area
+  const boxX = W*0.72, boxW = W - 18 - boxX;
+  ctx.strokeRect(boxX, H*0.20, boxW, H*0.60);
+  // Goal area
+  const gBoxX = W*0.89;
+  ctx.strokeRect(gBoxX, H*0.36, W-18-gBoxX, H*0.28);
+  // Penalty spot & arc
+  const penX = W*0.825, penY = H*0.5;
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(penX, penY, 3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(penX, penY, 44, Math.PI*0.68, Math.PI*1.32); ctx.stroke();
+  // Goal net right
+  ctx.fillStyle = "rgba(255,255,255,.18)";
+  ctx.fillRect(W-18, H*0.42, 12, H*0.16);
+  ctx.strokeRect(W-18, H*0.42, 12, H*0.16);
+
+  if(!ep) return;
+  const dy = (ep.dy || 0) * H;
+  const dx = (ep.dx || 0) * W;
+
+  function drawPlayer(x, y, num, team, ring){
+    ctx.save();
+    if(ring){
+      ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI*2);
+      ctx.strokeStyle = ring; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI*2);
+    ctx.fillStyle = team==="att" ? "#e8f5ee" : team==="def" ? "#d94848" : team==="gk" ? "#e6b94c" : "#111";
+    ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "#0a1410"; ctx.stroke();
+    ctx.fillStyle = (team==="att" || team==="gk") ? "#0c1713" : "#fff";
+    ctx.font = "bold 10px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(num, x, y+0.5);
+    ctx.restore();
+  }
+  function drawBall(x, y){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI*2);
+    ctx.fillStyle = "#fff"; ctx.fill();
+    ctx.strokeStyle = "#0c1713"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+  }
+  function drawBadgeHUD(text, bg){
+    ctx.save();
+    ctx.font = "bold 12px system-ui";
+    const tw = ctx.measureText(text).width + 18;
+    ctx.fillStyle = bg || "rgba(10,20,16,.86)";
+    ctx.fillRect(26, 26, tw, 26);
+    ctx.strokeStyle = "rgba(255,255,255,.22)";
+    ctx.strokeRect(26, 26, tw, 26);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText(text, 35, 39);
+    ctx.restore();
+  }
+
+  const m = ep.mode;
+  const gkX = W - 34, gkY = H/2 + dy*0.2;
+
+  if(m.startsWith("offside")){
+    const defX = (ep.offsideX || 0.76) * W + dx;
+    const attStartX = (ep.attX || 0.83) * W + dx;
+    drawPlayer(gkX, gkY, "1", "gk");
+    drawPlayer(defX, H*0.44 + dy*0.4, "4", "def");
+    drawPlayer(defX - 18, H*0.64 + dy*0.3, "5", "def");
+    const passerX = lerp(W*0.48, W*0.58, Math.min(t*2, 1));
+    const passerY = H*0.56 + dy*0.5;
+    drawPlayer(passerX, passerY, "10", "att");
+    const aX = m==="offside_ownhalf" ? lerp(attStartX, W*0.30, t) : lerp(attStartX, Math.min(W-45, attStartX+35), t);
+    const aY = H*0.48 + dy*0.35;
+    drawPlayer(aX, aY, "9", "att", varLines && t>0.35 ? "#e6b94c" : null);
+
+    let bx, by;
+    if(m==="offside_sight"){
+      bx = lerp(passerX+10, W-14, t); by = lerp(passerY, gkY-14, t);
+      if(varLines){
+        ctx.fillStyle = "rgba(230,185,76,.18)";
+        ctx.beginPath(); ctx.moveTo(gkX, gkY); ctx.lineTo(passerX, passerY-24); ctx.lineTo(passerX, passerY+24); ctx.closePath(); ctx.fill();
+      }
+    } else if(m==="offside_save"){
+      if(t < 0.55){ bx = lerp(passerX+10, gkX-8, t/0.55); by = lerp(passerY, gkY, t/0.55); }
+      else { bx = lerp(gkX-8, aX, (t-0.55)/0.45); by = lerp(gkY, aY, (t-0.55)/0.45); }
+    } else if(m==="offside_delib"){
+      if(t < 0.5){ bx = lerp(passerX+10, defX, t/0.5); by = lerp(passerY, H*0.44+dy*0.4, t/0.5); }
+      else { bx = lerp(defX, aX, (t-0.5)/0.5); by = lerp(H*0.44+dy*0.4, aY, (t-0.5)/0.5); }
+    } else {
+      bx = lerp(passerX+10, aX, t); by = lerp(passerY, aY, t);
+    }
+    drawBall(bx, by);
+
+    if(varLines){
+      ctx.setLineDash([6,4]);
+      ctx.strokeStyle = "#4e9af1"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(defX, 20); ctx.lineTo(defX, H-20); ctx.stroke();
+      ctx.strokeStyle = "#d94848";
+      ctx.beginPath(); ctx.moveTo(attStartX, 20); ctx.lineTo(attStartX, H-20); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  } else if(m.startsWith("timer_")){
+    const curSec = (t * (ep.timerVal || 8.5)).toFixed(1);
+    drawPlayer(gkX - 18, gkY, "1", "gk", parseFloat(curSec) >= (ep.timerVal - 0.5) ? "#d94848" : "#e6b94c");
+    drawPlayer(W*0.62, H*0.40 + dy*0.4, "9", "att");
+    drawPlayer(W*0.66, H*0.62 + dy*0.3, "4", "def");
+    if(m==="timer_throw5"){
+      drawPlayer(W*0.52, 22, "2", "def", "#e6b94c");
+      drawBall(W*0.52, 22);
+    } else if(m==="timer_sub10"){
+      drawPlayer(lerp(W*0.52, W*0.42, t), lerp(H*0.52, H-36, t), "8", "def", "#e6b94c");
+      drawPlayer(W*0.35, H-12, "18", "def");
+      drawBall(W*0.55, H*0.5);
+    } else {
+      drawBall(gkX - 28, gkY + 4);
+    }
+    const over = parseFloat(curSec) >= (m==="timer_8s" ? 8.0 : m==="timer_sub10" ? 10.0 : 5.0);
+    drawBadgeHUD(`ТАЙМЕР: ${curSec} с`, over ? "rgba(217,72,72,.92)" : "rgba(10,20,16,.88)");
+  } else if(m.startsWith("pen_")){
+    drawPlayer(gkX, H/2, "1", "gk");
+    drawPlayer(lerp(penX-42, penX-6, Math.min(t*1.8, 1)), penY, "9", "att");
+    const encX = lerp(boxX - 10, boxX + 26, Math.min(t*2, 1));
+    drawPlayer(encX, H*0.34, "10", "att", varLines ? "#e6b94c" : null);
+    drawPlayer(boxX - 8, H*0.66, "4", "def");
+    let bx = penX, by = penY;
+    if(t > 0.45){
+      const k = (t - 0.45) / 0.55;
+      if(m==="pen_encroach_yes"){
+        if(k < 0.5){ bx = lerp(penX, gkX-6, k/0.5); by = lerp(penY, H*0.46, k/0.5); }
+        else { bx = lerp(gkX-6, W-14, (k-0.5)/0.5); by = lerp(H*0.46, H*0.44, (k-0.5)/0.5); drawPlayer(lerp(boxX+26, gkX-26, (k-0.5)/0.5), lerp(H*0.34, H*0.44, (k-0.5)/0.5), "10", "att", "#d94848"); }
+      } else {
+        bx = lerp(penX, W-14, k); by = lerp(penY, H*0.44 + (m==="pen_double_goal"?Math.sin(k*12)*8:0), k);
+      }
+    }
+    drawBall(bx, by);
+    if(varLines){
+      ctx.strokeStyle = "#e6b94c"; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(boxX, H*0.20); ctx.lineTo(boxX, H*0.80); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  } else {
+    // Fouls, DOGSO, Handball, VAR review, Ref hit
+    drawPlayer(gkX, gkY, "1", "gk");
+    const targetX = m==="dogso_outside" || m==="delayed_rc" || m==="ref_hit" ? W*0.64 : W*0.82;
+    const ax = lerp(W*0.45, targetX, t);
+    const ay = H*0.50 + dy*0.4;
+    const dxp = m==="hold_into_box" ? lerp(W*0.68, W*0.77, t) : lerp(W*0.50, targetX - 10, t);
+    drawPlayer(ax, ay, "9", "att");
+    drawPlayer(dxp, ay + 15, "4", "def", t > 0.65 ? "#d94848" : null);
+    if(m==="ref_hit"){
+      const rx = W*0.56, ry = H*0.48 + dy*0.3;
+      drawPlayer(rx, ry, "R", "ref", "#e6b94c");
+      const bx = t<0.5 ? lerp(W*0.44, rx, t*2) : lerp(rx, W*0.50, (t-0.5)*2);
+      const by = t<0.5 ? lerp(H*0.56, ry, t*2) : lerp(ry, H*0.34, (t-0.5)*2);
+      drawBall(bx, by);
+    } else if(m==="dogso_adv_goal" || m.startsWith("hand_")){
+      const bx = t < 0.6 ? lerp(ax+8, W*0.88, t/0.6) : lerp(W*0.88, W-14, (t-0.6)/0.4);
+      drawBall(bx, ay - 6);
+    } else {
+      drawBall(ax + 12, ay - 4);
+    }
+    if(t > 0.68 && varLines){
+      ctx.beginPath(); ctx.arc(targetX, ay + 6, 20, 0, Math.PI*2);
+      ctx.strokeStyle = "#e6b94c"; ctx.lineWidth = 2; ctx.stroke();
+    }
+  }
+
+  // Always show neutral concise fact marker on field (helps Blind Mode!)
+  if(!m.startsWith("timer_")){
+    drawBadgeHUD(ep.blindFact, "rgba(10,20,16,.84)");
+  }
+}
+
+function animLoop(ts){
+  if(!varLastTs) varLastTs = ts;
+  const dt = (ts - varLastTs) / 1000;
+  varLastTs = ts;
+  if(activeTab === "var" && varPlaying){
+    varProg += dt * 0.28 * varSpeed;
+    if(varProg >= 1) varProg = 0;
+    scrub.value = Math.round(varProg * 1000);
+  }
+  if(activeTab === "var") drawPitchScene(varFiltered[varIdx], varProg);
+  requestAnimationFrame(animLoop);
+}
+
+/* =========================================================
+   TAB 2: VERDICT TRAINER (40 SITUATIONS)
+   ========================================================= */
+const VERDICTS = window.VERDICT_CASES || [];
+let vIdx = 0, vHard = false, vTimerOn = false, vSec = 15, vInterval = null;
+let vSel = {res:null, card:null, detail:null}, vConfirmed = false;
+
+const V_RES_POOL = ["Гол засчитать","Штрафной удар","Свободный удар","11-метровый удар","Угловой удар","Удар от ворот","Повторить 11-метровый","Вбрасывание сопернику","Запасной ждёт 1 минуту","Продолжить игру","Отменить удаление","По ситуации игры"];
+const V_CARD_POOL = ["Без карточки","🟨 Жёлтая карточка","🟨🟥 Вторая жёлтая","🟥 Прямая красная"];
+
+function toggleVHard(){
+  vHard = !vHard;
+  document.getElementById("vHardBtn").classList.toggle("on", vHard);
+  renderVerdict(true);
+}
+function toggleVTimer(){
+  vTimerOn = !vTimerOn;
+  document.getElementById("vTimerBtn").classList.toggle("on", vTimerOn);
+  document.getElementById("vTimerPill").classList.toggle("hidden", !vTimerOn);
+  if(vTimerOn) startVTimer(); else clearInterval(vInterval);
+}
+function startVTimer(){
+  clearInterval(vInterval);
+  vSec = 15;
+  const pill = document.getElementById("vTimerPill");
+  pill.textContent = vSec + " с"; pill.classList.remove("low");
+  vInterval = setInterval(() => {
+    if(vConfirmed || activeTab !== "verdict") return;
+    vSec--;
+    pill.textContent = vSec + " с";
+    if(vSec <= 5) pill.classList.add("low");
+    if(vSec <= 0){
+      clearInterval(vInterval);
+      toast("Время вышло — принимайте решение быстрее!");
+    }
+  }, 1000);
+}
+
+function renderVerdict(keepSel){
+  const item = VERDICTS[vIdx];
+  if(!item) return;
+  if(!keepSel){
+    vSel = {res:null, card:null, detail:null}; vConfirmed = false;
+    if(vTimerOn) startVTimer();
+  }
+  document.getElementById("vCounter").textContent = `Ситуация ${vIdx+1} / ${VERDICTS.length}`;
+  const catB = document.getElementById("vCatBadge");
+  catB.textContent = item.cat;
+  catB.classList.toggle("hidden", vHard && !vConfirmed);
+  document.getElementById("vProg").style.width = ((vIdx+1)/VERDICTS.length*100) + "%";
+  document.getElementById("vText").textContent = item.text;
+
+  // Deterministic distractors
+  const seed = item.id * 29;
+  const rSet = [item.res];
+  const rOthers = V_RES_POOL.filter(x => x !== item.res);
+  let s = seed;
+  while(rSet.length < 4 && rOthers.length){ s = (s*19+5)%991; rSet.push(rOthers.splice(s%rOthers.length,1)[0]); }
+  rSet.sort((a,b) => ((a.length*7+seed)%17) - ((b.length*7+seed)%17));
+
+  const dOthers = VERDICTS.filter(x => x.id !== item.id).map(x => x.detail);
+  const dSet = [item.detail];
+  while(dSet.length < 3 && dOthers.length){ s = (s*23+11)%991; dSet.push(dOthers.splice(s%dOthers.length,1)[0]); }
+  dSet.sort((a,b) => ((a.length*11+seed)%19) - ((b.length*11+seed)%19));
+
+  if(!keepSel){
+    document.getElementById("vResOpts").innerHTML = rSet.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('res',this)">${esc(o)}</button>`).join("");
+    document.getElementById("vCardOpts").innerHTML = V_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('card',this)">${esc(o)}</button>`).join("");
+    document.getElementById("vDetOpts").innerHTML = dSet.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('detail',this)">${esc(o)}</button>`).join("");
+    document.getElementById("vConfirmBtn").disabled = true;
+    document.getElementById("vConfirmWrap").classList.remove("hidden");
+    document.getElementById("vFeedback").classList.add("hidden");
+    document.getElementById("vNextWrap").classList.add("hidden");
+  }
+}
+
+function pickV(group, btn){
+  if(vConfirmed) return;
+  vSel[group] = btn.dataset.v;
+  btn.parentElement.querySelectorAll(".opt-btn").forEach(b => b.classList.toggle("sel", b === btn));
+  document.getElementById("vConfirmBtn").disabled = !(vSel.res && vSel.card && vSel.detail);
+}
+
+function confirmVerdict(){
+  const item = VERDICTS[vIdx];
+  vConfirmed = true;
+  clearInterval(vInterval);
+  document.getElementById("vCatBadge").classList.remove("hidden");
+  const allOk = vSel.res===item.res && vSel.card===item.card && vSel.detail===item.detail;
+
+  [["vResOpts", item.res, vSel.res],
+   ["vCardOpts", item.card, vSel.card],
+   ["vDetOpts", item.detail, vSel.detail]].forEach(([id, corr, chosen]) => {
+    document.getElementById(id).querySelectorAll(".opt-btn").forEach(b => {
+      b.classList.remove("sel");
+      if(b.dataset.v === corr) b.classList.add("ok");
+      else if(b.dataset.v === chosen && chosen !== corr) b.classList.add("bad");
+    });
+  });
+
+  state.verdictSolved[item.id] = allOk;
+  saveState();
+
+  const fb = document.getElementById("vFeedback");
+  fb.className = "explain-box" + (allOk ? "" : " err");
+  fb.innerHTML = `<div class="explain-title">${allOk ? "Безупречное решение!" : "Сверьтесь с эталоном"} · ${esc(item.law)}</div>` +
+    `<div><b>${esc(item.res)}</b> · <b>${esc(item.card)}</b></div>` +
+    `<div class="small muted" style="margin-top:4px">${esc(item.detail)}</div>`;
+  fb.classList.remove("hidden");
+  document.getElementById("vConfirmWrap").classList.add("hidden");
+  document.getElementById("vNextWrap").classList.remove("hidden");
+}
+function nextVerdict(){
+  vIdx = (vIdx + 1) % VERDICTS.length;
+  renderVerdict();
+}
+
+/* =========================================================
+   TAB 3: TESTS (ALL 380 IFAB 2026/27 QUESTIONS)
+   ========================================================= */
+const ALL_QS = window.QUESTIONS || [];
+let qFilter = "all";
+let session = null;
+let examInt = null;
+
+function initTestsUI(){
+  document.getElementById("qTotalCount").textContent = ALL_QS.length;
+  const cats = ["Все разделы", ...Array.from(new Set(ALL_QS.map(q => q.cat)))];
+  document.getElementById("qCatSelect").innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  updatePoolCount();
+}
+
+function getFilteredPool(){
+  const cat = document.getElementById("qCatSelect").value;
+  return ALL_QS.filter(q => {
+    if(cat && cat !== "Все разделы" && q.cat !== cat) return false;
+    if(qFilter === "updated" && !q.updated) return false;
+    if(qFilter === "star" && !q.star) return false;
+    if(qFilter === "errors" && !state.testErrors.includes(q.id)) return false;
+    if(qFilter === "favs" && !state.testFavs.includes(q.id)) return false;
+    return true;
+  });
+}
+
+function setQFilter(f, btn){
+  qFilter = f;
+  document.querySelectorAll("#qFilterPills .pill").forEach(p => p.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  updatePoolCount();
+}
+
+function updatePoolCount(){
+  const p = getFilteredPool();
+  document.getElementById("qPoolInfo").textContent = `Доступно: ${p.length}`;
+}
+
+function startTest(customPool, modeOverride){
+  let pool = customPool || getFilteredPool();
+  if(!pool.length){ toast("В выбранной подборке пока нет вопросов"); return; }
+  const mode = modeOverride || document.getElementById("qModeSelect").value;
+  const cntVal = mode === "exam" ? "20" : document.getElementById("qCountSelect").value;
+  const shuf = document.getElementById("qShuffle").checked;
+
+  pool = pool.slice();
+  if(shuf && !customPool){
+    for(let i=pool.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+  }
+  if(cntVal !== "all" && !customPool){
+    pool = pool.slice(0, parseInt(cntVal, 10));
+  }
+
+  session = {
+    mode, pool, idx:0, ok:0, bad:0, skip:0,
+    answers:{}, wrongs:[],
+    examSec: 20 * 60
+  };
+  document.getElementById("testMenu").classList.add("hidden");
+  document.getElementById("testSummary").classList.add("hidden");
+  document.getElementById("testRunner").classList.remove("hidden");
+
+  clearInterval(examInt);
+  const tPill = document.getElementById("examTimerPill");
+  if(mode === "exam"){
+    tPill.classList.remove("hidden");
+    examInt = setInterval(() => {
+      if(!session) return;
+      session.examSec--;
+      const m = String(Math.floor(session.examSec/60)).padStart(2,"0");
+      const s = String(session.examSec%60).padStart(2,"0");
+      tPill.textContent = `${m}:${s}`;
+      if(session.examSec <= 60) tPill.classList.add("low");
+      if(session.examSec <= 0) finishTest();
+    }, 1000);
+  } else {
+    tPill.classList.add("hidden");
+  }
+  renderQuestion();
+}
+
+function jumpToQuestion(){
+  const n = parseInt(document.getElementById("qJumpNum").value, 10);
+  const found = ALL_QS.find(q => q.id === n);
+  if(!found){ toast("Введите номер вопроса от 1 до " + ALL_QS.length); return; }
+  startTest([found], "learn");
+}
+
+function renderQuestion(){
+  const q = session.pool[session.idx];
+  document.getElementById("qPosLabel").textContent = `Вопрос ${session.idx+1} из ${session.pool.length}`;
+  document.getElementById("qIdLabel").textContent = `№ ${q.id}`;
+  document.getElementById("qProgBar").style.width = ((session.idx+1)/session.pool.length*100) + "%";
+
+  const isFav = state.testFavs.includes(q.id);
+  const fb = document.getElementById("qFavBtn");
+  fb.textContent = isFav ? "★ В избранном" : "☆ В избранное";
+  fb.classList.toggle("on", isFav);
+
+  let badges = `<span class="badge">${esc(q.cat)}</span>`;
+  if(q.updated) badges += `<span class="badge yel">Обновлено IFAB 2026/27</span>`;
+  if(q.star) badges += `<span class="badge blue">Со звёздочкой ⭐</span>`;
+  document.getElementById("qBadges").innerHTML = badges;
+
+  document.getElementById("qText").textContent = q.q;
+  const optsEl = document.getElementById("qOptions");
+  optsEl.innerHTML = Object.entries(q.opts).map(([ltr, txt]) =>
+    `<button class="q-opt" data-ltr="${esc(ltr)}" onclick="chooseOpt('${esc(ltr)}')"><span class="ltr">${esc(ltr)}</span><span>${esc(txt)}</span></button>`
+  ).join("");
+
+  document.getElementById("qExplainWrap").classList.add("hidden");
+  document.getElementById("qNextBtn").disabled = true;
+  document.getElementById("qNextBtn").textContent = session.idx === session.pool.length - 1 ? "Завершить →" : "Далее →";
+}
+
+function chooseOpt(ltr){
+  const q = session.pool[session.idx];
+  if(session.mode === "learn" && session.answers[q.id]) return;
+
+  session.answers[q.id] = ltr;
+  const btns = document.querySelectorAll("#qOptions .q-opt");
+
+  if(session.mode === "exam"){
+    btns.forEach(b => b.classList.toggle("sel", b.dataset.ltr === ltr));
+    document.getElementById("qNextBtn").disabled = false;
+    return;
+  }
+
+  // Learn mode — instant feedback & explanation
+  const isOk = ltr === q.ans;
+  btns.forEach(b => {
+    if(b.dataset.ltr === q.ans) b.classList.add("ok");
+    else if(b.dataset.ltr === ltr && !isOk) b.classList.add("bad");
+  });
+  recordTestAnswer(q, isOk);
+
+  const ex = document.getElementById("qExplainWrap");
+  ex.className = "explain-box" + (isOk ? "" : " err");
+  ex.innerHTML = `<div class="explain-title">${isOk ? "Верно!" : "Неверно · Правильный ответ: " + esc(q.ans)} · ${esc(q.law)}</div><div>${esc(q.explain)}</div>`;
+  ex.classList.remove("hidden");
+  document.getElementById("qNextBtn").disabled = false;
+}
+
+function recordTestAnswer(q, isOk){
+  state.testAnswered[q.id] = isOk;
+  if(isOk){
+    session.ok++;
+    state.testErrors = state.testErrors.filter(id => id !== q.id);
+  } else {
+    session.bad++;
+    session.wrongs.push(q);
+    if(!state.testErrors.includes(q.id)) state.testErrors.push(q.id);
+  }
+  saveState();
+}
+
+function skipQ(){
+  const q = session.pool[session.idx];
+  if(!session.answers[q.id]) session.skip++;
+  nextQ(true);
+}
+
+function nextQ(fromSkip){
+  const q = session.pool[session.idx];
+  if(!fromSkip && session.mode === "exam"){
+    const chosen = session.answers[q.id];
+    if(chosen) recordTestAnswer(q, chosen === q.ans);
+    else session.skip++;
+  }
+  if(session.idx < session.pool.length - 1){
+    session.idx++;
+    renderQuestion();
+  } else {
+    finishTest();
+  }
+}
+
+function finishTest(){
+  clearInterval(examInt);
+  state.attempts++;
+  saveState();
+  document.getElementById("testRunner").classList.add("hidden");
+  document.getElementById("testSummary").classList.remove("hidden");
+
+  const total = session.pool.length;
+  const pct = Math.round((session.ok / total) * 100);
+  document.getElementById("sumPct").textContent = pct + "%";
+  document.getElementById("sumOk").textContent = session.ok;
+  document.getElementById("sumBad").textContent = session.bad;
+  document.getElementById("sumSkip").textContent = session.skip;
+
+  const badge = document.getElementById("sumBadge");
+  if(session.mode === "exam"){
+    const pass = pct >= 80;
+    badge.textContent = pass ? "Экзамен сдан" : "Экзамен не сдан (порог 80%)";
+    badge.className = "badge " + (pass ? "green" : "red");
+    document.getElementById("sumTitle").textContent = pass ? "Отличный результат!" : "Нужно подтянуть теорию";
+  } else {
+    badge.textContent = "Тренировка завершена";
+    badge.className = "badge green";
+    document.getElementById("sumTitle").textContent = pct >= 80 ? "Уверенное знание Правил" : "Есть темы для повторения";
+  }
+  document.getElementById("sumSub").textContent = `Верно ${session.ok} из ${total} вопросов.`;
+
+  const list = document.getElementById("sumReviewList");
+  if(!session.wrongs.length){
+    list.innerHTML = `<div class="small muted">Ошибок в этой попытке нет.</div>`;
+  } else {
+    list.innerHTML = session.wrongs.map(q =>
+      `<div class="list-item" style="align-items:flex-start;flex-direction:column;gap:4px">` +
+      `<div><b>№ ${q.id}</b> · ${esc(q.q)}</div>` +
+      `<div class="small" style="color:var(--accent-hi)">Верно (${esc(q.ans)}): ${esc(q.opts[q.ans])}</div>` +
+      `<div class="small muted">${esc(q.explain)}</div></div>`
+    ).join("");
+  }
+}
+
+function reviewTestErrors(){
+  if(session && session.wrongs.length){
+    startTest(session.wrongs.slice(), "learn");
+  } else {
+    toast("Ошибок в попытке нет");
+  }
+}
+
+function exitTest(){
+  clearInterval(examInt);
+  session = null;
+  document.getElementById("testRunner").classList.add("hidden");
+  document.getElementById("testSummary").classList.add("hidden");
+  document.getElementById("testMenu").classList.remove("hidden");
+  updatePoolCount();
+}
+
+function toggleFavCurrent(){
+  if(!session) return;
+  const q = session.pool[session.idx];
+  if(state.testFavs.includes(q.id)){
+    state.testFavs = state.testFavs.filter(id => id !== q.id);
+  } else {
+    state.testFavs.push(q.id);
+  }
+  saveState();
+  renderQuestion();
+}
+
+/* =========================================================
+   TAB 4: STATS & CHEATSHEET
+   ========================================================= */
+function renderStats(){
+  const vOk = Object.values(state.varSolved).filter(Boolean).length;
+  const vdOk = Object.values(state.verdictSolved).filter(Boolean).length;
+  const tVals = Object.values(state.testAnswered);
+  const tAcc = tVals.length ? Math.round(tVals.filter(Boolean).length / tVals.length * 100) + "%" : "—";
+
+  document.getElementById("stVar").textContent = `${vOk}/${VAR_ALL.length}`;
+  document.getElementById("stVerdict").textContent = `${vdOk}/${VERDICTS.length}`;
+  document.getElementById("stTests").textContent = tAcc;
+  document.getElementById("stErrCount").textContent = state.testErrors.length;
+
+  const errList = document.getElementById("stErrList");
+  if(!state.testErrors.length){
+    errList.innerHTML = "Ошибок пока нет — отличная форма.";
+  } else {
+    errList.innerHTML = state.testErrors.slice(0, 15).map(id => {
+      const q = ALL_QS.find(x => x.id === id);
+      if(!q) return "";
+      return `<div class="list-item"><span><b>№ ${q.id}</b> · ${esc(q.q.slice(0,95))}${q.q.length>95?'…':''}</span><span class="badge green">${esc(q.ans)}</span></div>`;
+    }).join("");
+  }
+
+  document.getElementById("cheatSheet").innerHTML = (window.IFAB_2026_CHEATSHEET || []).map(c =>
+    `<div class="list-item" style="flex-direction:column;align-items:flex-start;gap:4px">` +
+    `<div class="row" style="width:100%"><b>${esc(c.title)}</b><span class="badge yel">${esc(c.tag)}</span></div>` +
+    `<div class="small muted">${esc(c.body)}</div></div>`
+  ).join("");
+}
+
+function startErrorsFromStats(){
+  if(!state.testErrors.length){ toast("Список ошибок пуст"); return; }
+  const pool = ALL_QS.filter(q => state.testErrors.includes(q.id));
+  switchTab("tests");
+  startTest(pool, "learn");
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ya-arbitr-backup.json";
+  a.click();
+  toast("Резервная копия сохранена");
+}
+function importData(e){
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const p = JSON.parse(r.result);
+      state = Object.assign(structuredClone(DEFAULT_STATE), p);
+      saveState(); applyTheme(); renderStats();
+      toast("Прогресс восстановлен");
+    }catch(err){ toast("Ошибка чтения файла"); }
+  };
+  r.readAsText(f);
+}
+function resetProgress(){
+  if(!confirm("Сбросить всю локальную статистику и ошибки?")) return;
+  const theme = state.theme;
+  state = structuredClone(DEFAULT_STATE);
+  state.theme = theme;
+  saveState(); renderStats();
+  toast("Статистика сброшена");
+}
+
+/* Boot */
+applyTheme();
+initVarCats();
+loadVarEpisode();
+initTestsUI();
+requestAnimationFrame(animLoop);
+</script>
+</body>
+</html>

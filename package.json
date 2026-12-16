@@ -1,0 +1,19 @@
+{
+  "name": "ya-arbitr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Я — Арбитр: бесплатный тренажёр футбольного арбитра (IFAB 2026/27)",
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.2.0",
+    "@capacitor/app": "^7.0.1",
+    "@capacitor/core": "^7.2.0",
+    "@capacitor/status-bar": "^7.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.2.0"
+  }
+}

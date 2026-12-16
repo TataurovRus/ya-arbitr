@@ -1,0 +1,26 @@
+{
+  "name": "Я — Арбитр — тренажёр футбольного судьи",
+  "short_name": "Я — Арбитр",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1713",
+  "theme_color": "#0c1713",
+  "description": "Бесплатный офлайн-тренажёр футбольного арбитра: 2D ВАР, тренажёр вердиктов и 380 вопросов по Правилам игры IFAB 2026/27.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
