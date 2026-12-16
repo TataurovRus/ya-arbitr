@@ -109,11 +109,27 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
 .speed-seg button{border:0;background:transparent;color:#a8bfb3;padding:0 8px;height:28px;font-size:11.5px;font-weight:700;white-space:nowrap}
 .speed-seg button.on{background:var(--accent);color:#fff}
 
-/* Decision options — compact 2x2 grid on phones! */
-.step-label{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:9px 0 5px}
-.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.opt-grid.single{grid-template-columns:1fr}
-.opt-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 9px;font-size:12.5px;font-weight:600;text-align:left;line-height:1.25;min-height:40px;display:flex;align-items:center}
+/* Decision options — airy, readable step blocks */
+.situation-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:18px}
+.situation-box .title{margin:0;font-size:15.5px;line-height:1.45}
+.step-block{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.step-block.first{margin-top:4px;padding-top:0;border-top:0}
+.step-label{font-size:11.5px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 9px;display:flex;align-items:center;gap:6px}
+.step-num{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:6px;background:var(--accent-bg);color:var(--accent-hi);font-size:11px;font-weight:800;border:1px solid rgba(25,135,84,.3)}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt-grid.single{grid-template-columns:1fr;gap:8px}
+.opt-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 11px;font-size:13px;font-weight:600;text-align:left;line-height:1.3;min-height:44px;display:flex;align-items:center}
+
+/* Cheatsheets formatting */
+.ref-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+.ref-table th,.ref-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.3}
+.ref-table th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:750}
+.ref-table tr:last-child td{border-bottom:0}
+.ref-kv{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ref-kv:last-child{border-bottom:0}
+.ref-kv b{color:var(--accent-hi);font-weight:750;text-align:right;white-space:nowrap}
+.cheat-bullets{margin:5px 0 0;padding-left:17px;color:var(--muted);font-size:12.8px;line-height:1.45}
+.cheat-bullets li{margin:3px 0}
 .opt-btn.sel{border-color:var(--blue);background:var(--blue-bg);color:var(--text)}
 .opt-btn.ok{border-color:var(--accent-hi);background:var(--accent-bg);color:var(--text)}
 .opt-btn.bad{border-color:var(--red);background:var(--red-bg);color:var(--text)}
@@ -233,6 +249,20 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
         <span class="menu-arrow">›</span>
       </button>
 
+      <button class="menu-card" onclick="switchTab('cheats')">
+        <div class="menu-ico">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
+        </div>
+        <div class="menu-body">
+          <div class="menu-top">
+            <span class="menu-name">Шпаргалки</span>
+            <span class="badge yel">6 разделов</span>
+          </div>
+          <div class="menu-sub">Новинки 2026/27, возобновления, критерии фолов, 11-метровый, цифры и ВАР</div>
+        </div>
+        <span class="menu-arrow">›</span>
+      </button>
+
       <button class="menu-card" onclick="switchTab('stats')">
         <div class="menu-ico">
           <svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg>
@@ -242,7 +272,7 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
             <span class="menu-name">Статистика</span>
             <span class="badge" id="hmAccBadge">Точность: —</span>
           </div>
-          <div class="menu-sub">Прогресс, список ошибок, шпаргалка IFAB 2026/27 и резервная копия</div>
+          <div class="menu-sub">Ваш прогресс, работа над ошибками и резервная копия данных</div>
         </div>
         <span class="menu-arrow">›</span>
       </button>
@@ -312,16 +342,22 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
         </div>
       </div>
 
-      <div class="step-label">1. Решение на поле</div>
-      <div class="opt-grid" id="varResOpts"></div>
+      <div class="step-block first">
+        <div class="step-label"><span class="step-num">1</span> Решение на поле</div>
+        <div class="opt-grid" id="varResOpts"></div>
+      </div>
 
-      <div class="step-label">2. Дисциплинарная санкция</div>
-      <div class="opt-grid" id="varCardOpts"></div>
+      <div class="step-block">
+        <div class="step-label"><span class="step-num">2</span> Дисциплинарная санкция</div>
+        <div class="opt-grid" id="varCardOpts"></div>
+      </div>
 
-      <div class="step-label">3. Протокол ВАР</div>
-      <div class="opt-grid" id="varProtoOpts"></div>
+      <div class="step-block">
+        <div class="step-label"><span class="step-num">3</span> Протокол ВАР</div>
+        <div class="opt-grid" id="varProtoOpts"></div>
+      </div>
 
-      <div id="varActions" style="margin-top:11px">
+      <div id="varActions" style="margin-top:20px">
         <button class="btn full" id="varConfirmBtn" onclick="confirmVar()" disabled>Подтвердить вердикт</button>
       </div>
 
@@ -349,18 +385,27 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
       </div>
 
       <div class="progress-bar"><i id="vProg" style="width:2.5%"></i></div>
-      <div class="title" id="vText" style="font-size:15.5px;line-height:1.4;margin-bottom:9px"></div>
 
-      <div class="step-label">1. Возобновление / действие судьи</div>
-      <div class="opt-grid" id="vResOpts"></div>
+      <div class="situation-box">
+        <div class="title" id="vText"></div>
+      </div>
 
-      <div class="step-label">2. Карточка</div>
-      <div class="opt-grid" id="vCardOpts"></div>
+      <div class="step-block first">
+        <div class="step-label"><span class="step-num">1</span> Возобновление / действие судьи</div>
+        <div class="opt-grid" id="vResOpts"></div>
+      </div>
 
-      <div class="step-label">3. Ключевая деталь процедуры</div>
-      <div class="opt-grid single" id="vDetOpts"></div>
+      <div class="step-block">
+        <div class="step-label"><span class="step-num">2</span> Карточка</div>
+        <div class="opt-grid" id="vCardOpts"></div>
+      </div>
 
-      <div style="margin-top:11px" id="vConfirmWrap">
+      <div class="step-block">
+        <div class="step-label"><span class="step-num">3</span> Ключевая деталь процедуры</div>
+        <div class="opt-grid single" id="vDetOpts"></div>
+      </div>
+
+      <div style="margin-top:20px" id="vConfirmWrap">
         <button class="btn full" id="vConfirmBtn" onclick="confirmVerdict()" disabled>Подтвердить вердикт</button>
       </div>
 
@@ -476,7 +521,19 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
     </div>
   </section>
 
-  <!-- ==================== TAB 4: СТАТИСТИКА ==================== -->
+  <!-- ==================== TAB 4: ШПАРГАЛКИ ==================== -->
+  <section id="tab-cheats" class="hidden">
+    <div class="pills" id="cheatCats"></div>
+    <div class="card">
+      <div class="row-nowrap" style="margin-bottom:8px">
+        <div class="title" id="cheatSectionTitle" style="margin:0;font-size:15.5px">Новинки IFAB 2026/27</div>
+        <span class="badge green" id="cheatSectionBadge">Справочник</span>
+      </div>
+      <div id="cheatContent"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: СТАТИСТИКА ==================== -->
   <section id="tab-stats" class="hidden">
     <div class="stats-grid">
       <div class="stat-box"><b id="stVar">0/100</b><span>2D ВАР</span></div>
@@ -490,14 +547,6 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
         <button class="btn sm" onclick="startErrorsFromStats()">Разобрать</button>
       </div>
       <div id="stErrList" class="small muted">Ошибок пока нет — отличная форма.</div>
-    </div>
-
-    <div class="card">
-      <div class="row-nowrap" style="margin-bottom:6px">
-        <div class="title" style="margin:0;font-size:15px">Новинки IFAB 2026/27</div>
-        <span class="badge green">Шпаргалка</span>
-      </div>
-      <div id="cheatSheet"></div>
     </div>
 
     <div class="card">
@@ -521,10 +570,6 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
 <!-- Bottom Navigation -->
 <nav class="nav hidden" id="bottomNav">
   <div class="nav-in">
-    <button class="nav-btn" data-tab="home" onclick="switchTab('home')">
-      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
-      Меню
-    </button>
     <button class="nav-btn" data-tab="var" onclick="switchTab('var')">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
       2D ВАР
@@ -536,6 +581,10 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
     <button class="nav-btn" data-tab="tests" onclick="switchTab('tests')">
       <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
       Тесты
+    </button>
+    <button class="nav-btn" data-tab="cheats" onclick="switchTab('cheats')">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
+      Шпаргалки
     </button>
     <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
       <svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg>
@@ -639,7 +688,7 @@ function renderHome(){
 
 function switchTab(tab){
   activeTab = tab;
-  ["home","var","verdict","tests","stats"].forEach(t => {
+  ["home","var","verdict","tests","cheats","stats"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
   });
   const isHome = tab === "home";
@@ -648,6 +697,7 @@ function switchTab(tab){
   document.querySelector(".app").classList.toggle("is-home", isHome);
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   if(tab === "home") renderHome();
+  if(tab === "cheats") renderCheats();
   if(tab === "stats") renderStats();
   if(tab === "verdict") renderVerdict();
   if(tab === "tests") updatePoolCount();
@@ -1607,12 +1657,155 @@ function renderStats(){
     }).join("");
   }
 
-  document.getElementById("cheatSheet").innerHTML = (window.IFAB_2026_CHEATSHEET || []).map(c =>
-    `<div class="cheat-item">` +
-    `<span class="badge yel">${esc(c.tag)}</span>` +
-    `<div class="cheat-title">${esc(c.title)}</div>` +
-    `<div class="small muted">${esc(c.body)}</div></div>`
+}
+
+/* =========================================================
+   TAB 4: CHEATSHEETS (6 REFEREE QUICK-REFERENCE SECTIONS)
+   ========================================================= */
+let activeCheatCat = "new2026";
+const CHEAT_TABS = [
+  {id:"new2026", label:"Новинки 2026/27", title:"Новинки IFAB 2026/27", badge:"Актуально"},
+  {id:"restarts", label:"Возобновления", title:"Матрица возобновлений игры", badge:"Правила 8–17"},
+  {id:"fouls", label:"Критерии фолов", title:"Критерии оценки фолов и руки", badge:"Правило 12"},
+  {id:"penalty", label:"11-метровый", title:"Нарушения при 11-метровом", badge:"Правило 14"},
+  {id:"numbers", label:"Цифры и таймеры", title:"Ключевые цифры и лимиты", badge:"На поле"},
+  {id:"varproto", label:"Протокол ВАР", title:"Компетенция ВАР (2026/27)", badge:"ВАР"}
+];
+
+function selectCheatCat(id){
+  activeCheatCat = id;
+  renderCheats();
+}
+
+function renderCheats(){
+  document.getElementById("cheatCats").innerHTML = CHEAT_TABS.map(t =>
+    `<button class="pill${t.id===activeCheatCat?' active':''}" onclick="selectCheatCat('${t.id}')">${esc(t.label)}</button>`
   ).join("");
+  const cur = CHEAT_TABS.find(t => t.id === activeCheatCat) || CHEAT_TABS[0];
+  document.getElementById("cheatSectionTitle").textContent = cur.title;
+  document.getElementById("cheatSectionBadge").textContent = cur.badge;
+
+  const box = document.getElementById("cheatContent");
+  if(activeCheatCat === "new2026"){
+    box.innerHTML = (window.IFAB_2026_CHEATSHEET || []).map(c =>
+      `<div class="cheat-item">` +
+      `<span class="badge yel">${esc(c.tag)}</span>` +
+      `<div class="cheat-title">${esc(c.title)}</div>` +
+      `<div class="small muted">${esc(c.body)}</div></div>`
+    ).join("");
+  } else if(activeCheatCat === "restarts"){
+    const rows = [
+      ["Начальный удар", "Да", "Угловой", "—", "9,15 м"],
+      ["Штрафной удар", "Да", "Угловой", "Да", "9,15 м"],
+      ["Свободный удар", "Нет → от ворот", "Угловой", "Да", "9,15 м"],
+      ["11-метровый удар", "Да", "Угловой", "Нет", "9,15 м (дуга)"],
+      ["Вбрасывание", "Нет → от ворот", "Угловой", "Нет", "2 м"],
+      ["Удар от ворот", "Да", "Угловой", "Нет", "Вне штрафной"],
+      ["Угловой удар", "Да", "Угловой", "Нет", "9,15 м"],
+      ["Спорный мяч", "Нет (нужно 2+ касания)", "Угловой", "Нет", "4 м"]
+    ];
+    box.innerHTML = `<div class="small muted" style="margin-bottom:8px">Прямой автогол с любого возобновления НЕ засчитывается — всегда угловой удар.</div>` +
+      `<table class="ref-table"><thead><tr><th>Возобновление</th><th>В чужие</th><th>В свои</th><th>Офсайд</th><th>Дист.</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td style="white-space:nowrap">${r[4]}</td></tr>`).join("") +
+      `</tbody></table>`;
+  } else if(activeCheatCat === "fouls"){
+    const items = [
+      {tag:"Шкала контакта", cls:"yel", title:"Неосторожность → Безрассудство → Чрезмерная сила", bullets:[
+        "<b>Неосторожность (без карточки):</b> невнимательность, недостаток осмотрительности в борьбе.",
+        "<b>Безрассудство (🟨 ЖК):</b> пренебрежение опасностью или последствиями для соперника.",
+        "<b>Чрезмерная сила (🟥 КК):</b> превышение необходимой силы и угроза безопасности соперника (шипы в голень/ахилл, прыжок двумя ногами)."
+      ]},
+      {tag:"4 критерия ЛЯВЗГ", cls:"red", title:"Лишение явной возможности забить гол", bullets:[
+        "Дистанция от места нарушения до ворот.",
+        "Общее направление развития атаки.",
+        "Вероятность сохранить или получить контроль над мячом.",
+        "Расположение и количество защитников.",
+        "<b>Смягчение в штрафной:</b> попытка сыграть в мяч или неумышленная рука = 🟨 ЖК + 11-м; задержка/толчок/умышленная рука = 🟥 КК + 11-м. При голе после преимущества (2026/27) — без карточки!"
+      ]},
+      {tag:"СПА", cls:"yel", title:"Срыв перспективной атаки (🟨 ЖК)", bullets:[
+        "Оценивайте свободное пространство впереди, скорость атаки и число атакующих против защитников.",
+        "При преимуществе 🟨 ЖК за СПА не выносится (даже если атака не закончилась голом).",
+        "В штрафной при попытке сыграть в мяч (и назначении 11-м) 🟨 ЖК за СПА отменяется!"
+      ]},
+      {tag:"Игра рукой", cls:"blue", title:"Граница руки и критерии нарушения", bullets:[
+        "Граница руки — <b>нижний край подмышки</b> (верх плеча не считается рукой).",
+        "Наказуемо: умышленное движение руки к мячу ИЛИ неестественное увеличение площади тела (не оправданное движением игрока).",
+        "Гол, забитый непосредственно рукой (или сразу после случайной руки автора гола) — всегда отменяется. Случайная рука партнёра перед голом — НЕ нарушение."
+      ]}
+    ];
+    box.innerHTML = items.map(it =>
+      `<div class="cheat-item"><span class="badge ${it.cls}">${it.tag}</span><div class="cheat-title">${it.title}</div>` +
+      `<ul class="cheat-bullets">${it.bullets.map(b => `<li>${b}</li>`).join("")}</ul></div>`
+    ).join("");
+  } else if(activeCheatCat === "penalty"){
+    const items = [
+      {tag:"Сход вратаря", cls:"yel", title:"Вратарь сошёл с линии до удара", bullets:[
+        "<b>Гол забит:</b> гол засчитывается (без санкций).",
+        "<b>Мяч мимо / в штангу:</b> перебивается ТОЛЬКО если вратарь явно повлиял на бьющего.",
+        "<b>Вратарь отбил:</b> перебить удар; 1-й раз — устное замечание, повторно — 🟨 ЖК."
+      ]},
+      {tag:"Вход в штрафную", cls:"blue", title:"Полевые игроки вошли до удара (IFAB 2024–2026/27)", bullets:[
+        "Наказывается ТОЛЬКО при <b>реальном влиянии</b> на эпизод (игра на добивании, вынос, помеха сопернику/вратарю).",
+        "Вбежал атакующий и повлиял → <b>свободный удар</b> обороняющимся (даже при голе).",
+        "Вбежал защитник и повлиял (выбил отскок) → <b>перебить 11-м</b> (если забит гол — засчитать)."
+      ]},
+      {tag:"Двойное касание", cls:"yel", title:"Случайное двойное касание (IFAB 2025/26–2026/27)", bullets:[
+        "Бьющий поскользнулся и случайно коснулся мяча обеими ногами: <b>гол забит → перебить 11-м</b>.",
+        "Если <b>не забит → свободный удар</b> (в послематчевой серии — промах).",
+        "Умышленное повторное касание (добивание после штанги без касания вратаря) → свободный удар."
+      ]},
+      {tag:"Процедура", cls:"green", title:"Установка мяча, обман и поведение", bullets:[
+        "Часть мяча должна касаться <b>центра 11-метровой отметки</b> или нависать над ним.",
+        "Обман во время разбега — разрешён; ложный замах <b>после разбега</b> — 🟨 ЖК и свободный удар.",
+        "Вратарю запрещено отвлекать бьющего, задерживать удар, трогать стойки и сетку (🟨 ЖК)."
+      ]}
+    ];
+    box.innerHTML = items.map(it =>
+      `<div class="cheat-item"><span class="badge ${it.cls}">${it.tag}</span><div class="cheat-title">${it.title}</div>` +
+      `<ul class="cheat-bullets">${it.bullets.map(b => `<li>${b}</li>`).join("")}</ul></div>`
+    ).join("");
+  } else if(activeCheatCat === "numbers"){
+    const kv = [
+      ["Таймер вратаря с мячом в руках", "8 сек → угловой"],
+      ["Отсчёт при затяжке удара от ворот", "5 сек → угловой"],
+      ["Отсчёт при затяжке вбрасывания", "5 сек → сопернику"],
+      ["Уход заменяемого игрока (2026/27)", "10 сек (штраф 1 мин)"],
+      ["Игрок вне поля после помощи врачей", "минимум 1 мин"],
+      ["Дистанция стенки (штрафной / угловой)", "9,15 м"],
+      ["Атакующие от стенки из 3+ защитников", "не ближе 1 м"],
+      ["Дистанция при «спорном» мяче", "4 м"],
+      ["Дистанция соперника при вбрасывании", "2 м"],
+      ["Ворота (ширина × высота)", "7,32 × 2,44 м"],
+      ["Поле официальное (длина / ширина)", "90–120 / 45–90 м"],
+      ["Поле международное (длина / ширина)", "100–110 / 64–75 м"],
+      ["Мяч: окружность / вес / давление", "68–70 см / 410–450 г / 0,6–1,1 атм"],
+      ["Минимум игроков в команде в матче", "7 игроков (в серии 11-м — без лимита)"]
+    ];
+    box.innerHTML = kv.map(([k, v]) => `<div class="ref-kv"><span>${k}</span><b>${v}</b></div>`).join("");
+  } else {
+    const items = [
+      {tag:"4 базовых сценария", cls:"green", title:"Когда ВАР имеет право вмешаться", bullets:[
+        "<b>Гол / не гол</b> (офсайд, фол в атакующей фазе, выход мяча за пределы поля).",
+        "<b>11-метровый / нет 11-метрового</b> (место фола, сам факт нарушения).",
+        "<b>Прямая красная карточка 🟥</b> (серьёзное нарушение, агрессия, плевок, ЛЯВЗГ).",
+        "<b>Ошибочная идентификация</b> при вынесении 🟨 ЖК или 🟥 КК (2026/27 — для любой карточки)."
+      ]},
+      {tag:"Новинки ВАР 2026/27", cls:"yel", title:"Расширение протокола с сезона 2026/27", bullets:[
+        "<b>Явно ошибочная 2-я 🟨 жёлтая карточка</b>, приводящая к удалению 🟨🟥.",
+        "<b>Явно ошибочный угловой удар</b> (если предусмотрено регламентом турнира и исправляется мгновенно без задержки).",
+        "<b>Объявление решения на стадионе</b> — судья может озвучивать итоговый вердикт в микрофон после проверки."
+      ]},
+      {tag:"Вне протокола ВАР", cls:"red", title:"Куда ВАР НЕ вмешивается", bullets:[
+        "Первая жёлтая карточка (если речь не об ошибочной идентификации или потенциальной прямой 🟥).",
+        "Обычные штрафные/свободные удары и вбрасывания (если это не часть голевой фазы или не выход мяча перед голом).",
+        "Ранний вход в штрафную при 11-м, если вбежавший игрок НЕ повлиял на эпизод."
+      ]}
+    ];
+    box.innerHTML = items.map(it =>
+      `<div class="cheat-item"><span class="badge ${it.cls}">${it.tag}</span><div class="cheat-title">${it.title}</div>` +
+      `<ul class="cheat-bullets">${it.bullets.map(b => `<li>${b}</li>`).join("")}</ul></div>`
+    ).join("");
+  }
 }
 
 function startErrorsFromStats(){
