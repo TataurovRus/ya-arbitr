@@ -136,7 +136,8 @@ canvas#pitch.calibrating-x{touch-action:none;cursor:ew-resize}
 .monitor-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0a1410;margin-bottom:10px}
 .monitor-fact{padding:6px 10px;background:#0a1410;border-bottom:1px solid #1b3127;color:#dbe9e1;font-size:12px;font-weight:650;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .monitor-fact span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:#14472c}
+canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:#0d2c1d}
+@media(orientation:landscape) and (max-height:520px){.monitor-wrap{max-width:440px;margin-left:auto;margin-right:auto}}
 .monitor-scrub{padding:6px 10px 2px;background:#0a1410;border-top:1px solid #1b3127}
 .scrub{width:100%;accent-color:var(--accent-hi);margin:0;display:block}
 .monitor-hud{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px 8px;background:#0a1410;color:#d6e6de;flex-wrap:nowrap}
@@ -380,8 +381,8 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
       <div class="monitor-wrap">
         <div class="cam-bar">
           <div class="cam-seg" role="group" aria-label="Камера">
-            <button id="camTopBtn" class="on" onclick="setVarCam('top')">Кам 1: Сверху</button>
-            <button id="camSideBtn" onclick="setVarCam('side')">Кам 2: Сбоку</button>
+            <button id="camTopBtn" class="on" onclick="setVarCam('top')">Кам 1: ТВ 2.5D</button>
+            <button id="camSideBtn" onclick="setVarCam('side')">Кам 2: Крупно</button>
           </div>
           <button class="mbtn hidden" id="varCalibBtn" onclick="toggleCalib()">✏️ Своя линия</button>
         </div>
@@ -493,7 +494,7 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
         <div class="monitor-wrap" style="margin-bottom:8px">
           <div class="monitor-fact">
             <span id="lvStatusBadge">LIVE · Следите за эпизодом...</span>
-            <span class="badge green" id="lvCamTag">Сверху ↑</span>
+            <span class="badge green" id="lvCamTag">ТВ 2.5D</span>
           </div>
           <canvas id="livePitch" width="560" height="400"></canvas>
         </div>
@@ -1100,10 +1101,12 @@ function checkCalib(){
   const ep = varFiltered[varIdx];
   if(!ep) return;
   varCalibChecked = true;
-  const sy = (ep.dx || 0) * 400 * 0.6;
+  const sv = (ep.dx || 0) * 0.25;
+  const defV = ep.mode === "offside_ownhalf" ? (0.72 + sv) : ep.mode === "offside_throw" ? (0.42 + sv) : (0.34 + sv);
+  const defScreenY = project25D(0, defV, 560, 400).y;
   const targetNorm = varCam === "side"
     ? 0.565 // exact defender shoulder/knee in side elevation (arm extends to ~0.625 = trap!)
-    : ((ep.mode === "offside_ownhalf" ? 284 + sy : ep.mode === "offside_throw" ? 178 + sy : 148 + sy) / 400);
+    : (defScreenY / 400);
   const diff = Math.abs(varUserLine - targetNorm);
   if(varCam === "side" && varUserLine > 0.595 && varUserLine < 0.66){
     document.getElementById("calibHint").innerHTML = `<b style="color:#ff8484">Ловушка!</b> Вы провели линию по вытянутой руке защитника — руки при офсайде не учитываются.`;
@@ -1271,509 +1274,810 @@ canvas.addEventListener("pointercancel", () => { varDragging = false; });
 function lerp(a,b,t){ return a + (b-a)*Math.max(0,Math.min(1,t)); }
 
 /* =========================================================
-   SHARED DETAILED 2D ENGINE (TOP-DOWN + SIDE CLOSE-UP)
+   SHARED 2.5D BROADCAST ENGINE (TILTED PITCH + ARTICULATED PLAYERS + FALLS/SLIDES)
    ========================================================= */
+function project25D(u, v, W, H){
+  // u in [-1, 1] across width, v in [0, 1] from top goal line (0) to bottom (1)
+  const t = Math.max(-0.18, Math.min(1.18, v));
+  const y = 78 + (384 - 78) * (0.85 * t + 0.15 * t * t);
+  const hw = 190 + (268 - 190) * t;
+  const x = W / 2 + u * hw;
+  const sc = 0.76 + 0.34 * t;
+  return {x, y, sc};
+}
+
+function unprojectV(screenY){
+  // Approximate inverse of y(v) for manual VAR calibration dragging
+  const norm = Math.max(0, Math.min(1, (screenY - 78) / (384 - 78)));
+  // Solve 0.15*v^2 + 0.85*v - norm = 0
+  return (-0.85 + Math.sqrt(0.85*0.85 + 0.60*norm)) / 0.30;
+}
+
 function renderDetailedTopDown(c, ep, t, opts){
   const W = c.canvas.width, H = c.canvas.height;
   const showLines = opts.showLines;
   const isCalib = !!opts.calib;
-
-  // Mowed grass stripes with subtle stadium vignette
-  const stripes = 8;
-  for(let i=0;i<stripes;i++){
-    c.fillStyle = i%2===0 ? "#13472c" : "#175233";
-    c.fillRect(0, i*(H/stripes), W, H/stripes + 1);
-  }
-
   const m = ep ? ep.mode : "";
   const isMid = MIDFIELD_MODES.has(m);
 
-  // Field markings
-  const topY = 26, padX = 20;
-  c.strokeStyle = "rgba(255,255,255,.74)";
-  c.lineWidth = 2.2;
+  // 1. Stadium upper background (stands + LED ad boards behind goal)
+  const bg = c.createLinearGradient(0, 0, 0, 82);
+  bg.addColorStop(0, "#07100c"); bg.addColorStop(1, "#10241b");
+  c.fillStyle = bg; c.fillRect(0, 0, W, 82);
+  // Subtle crowd rows
+  c.fillStyle = "rgba(255,255,255,.04)";
+  c.fillRect(0, 14, W, 10); c.fillRect(0, 30, W, 12); c.fillRect(0, 48, W, 12);
+  // Advertising perimeter board along top
+  c.fillStyle = "#163526";
+  c.fillRect(58, 63, W - 116, 15);
+  c.strokeStyle = "#28a86b"; c.lineWidth = 1.2;
+  c.strokeRect(58, 63, W - 116, 15);
+  c.fillStyle = "rgba(255,255,255,.22)";
+  c.font = "bold 8px system-ui"; c.textAlign = "center";
+  c.fillText("REFEREE SYSTEM · IFAB 2026/27 · VAR MONITOR", W/2, 73);
+
+  // Outer turf apron
+  c.fillStyle = "#0e3621";
+  c.fillRect(0, 78, W, H - 78);
+
+  // 2. Perspective grass stripes (converging trapezoid)
+  const stripes = 8;
+  for(let i = 0; i < stripes; i++){
+    const v0 = i / stripes, v1 = (i + 1) / stripes;
+    const tl = project25D(-1.05, v0, W, H), tr = project25D(1.05, v0, W, H);
+    const bl = project25D(-1.05, v1, W, H), br = project25D(1.05, v1, W, H);
+    c.fillStyle = i % 2 === 0 ? "#144b2e" : "#185636";
+    c.beginPath();
+    c.moveTo(tl.x, tl.y); c.lineTo(tr.x, tr.y);
+    c.lineTo(br.x, br.y); c.lineTo(bl.x, bl.y);
+    c.closePath(); c.fill();
+  }
+
+  // Helper to draw straight perspective pitch line
+  function pLine(u1, v1, u2, v2, col, lw, dash){
+    const a = project25D(u1, v1, W, H), b = project25D(u2, v2, W, H);
+    c.save();
+    if(dash) c.setLineDash(dash);
+    c.strokeStyle = col || "rgba(255,255,255,.78)";
+    c.lineWidth = lw || 2.1;
+    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+    c.restore();
+  }
+
+  // Pitch boundary
+  pLine(-1, 0, 1, 0);
+  pLine(-1, 0, -1, 1);
+  pLine(1, 0, 1, 1);
+
+  // Penalty area & goal area in perspective
+  const boxU = isMid ? 0.62 : 0.68;
+  const boxV = isMid ? 0.42 : 0.50;
+  const gBoxU = isMid ? 0.34 : 0.38;
+  const gBoxV = isMid ? 0.14 : 0.17;
+  const penV = isMid ? 0.28 : 0.34;
+
+  pLine(-boxU, 0, -boxU, boxV);
+  pLine(boxU, 0, boxU, boxV);
+  pLine(-boxU, boxV, boxU, boxV);
+
+  pLine(-gBoxU, 0, -gBoxU, gBoxV);
+  pLine(gBoxU, 0, gBoxU, gBoxV);
+  pLine(-gBoxU, gBoxV, gBoxU, gBoxV);
+
+  // Penalty spot
+  const pSpot = project25D(0, penV, W, H);
+  c.fillStyle = "#fff";
+  c.beginPath(); c.ellipse(pSpot.x, pSpot.y, 3.8, 2.5, 0, 0, Math.PI*2); c.fill();
+
+  // Penalty arc in perspective (below penalty box line)
+  c.save();
+  c.strokeStyle = "rgba(255,255,255,.74)"; c.lineWidth = 2;
   c.beginPath();
-  c.moveTo(padX, H - 10); c.lineTo(padX, topY);
-  c.lineTo(W - padX, topY); c.lineTo(W - padX, H - 10);
+  let started = false;
+  for(let a = 0; a <= 36; a++){
+    const ang = (a / 36) * Math.PI;
+    const pu = Math.cos(ang) * 0.27;
+    const pv = penV + Math.sin(ang) * 0.22;
+    if(pv >= boxV){
+      const pt = project25D(pu, pv, W, H);
+      if(!started){ c.moveTo(pt.x, pt.y); started = true; }
+      else c.lineTo(pt.x, pt.y);
+    }
+  }
+  c.stroke(); c.restore();
+
+  // Halfway line & center circle for midfield modes
+  const midV = 0.84;
+  if(isMid){
+    pLine(-1, midV, 1, midV);
+    c.save(); c.strokeStyle = "rgba(255,255,255,.74)"; c.lineWidth = 2;
+    c.beginPath();
+    for(let a = 0; a <= 48; a++){
+      const ang = (a / 48) * Math.PI * 2;
+      const pt = project25D(Math.cos(ang)*0.24, midV + Math.sin(ang)*0.16, W, H);
+      if(a===0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y);
+    }
+    c.closePath(); c.stroke(); c.restore();
+  }
+
+  // 3. 3D Standing Goal Frame + Net at top (v = 0)
+  const gL = project25D(-0.22, 0, W, H), gR = project25D(0.22, 0, W, H);
+  const gH = 38, netDepth = 16;
+  // Back net box
+  c.fillStyle = "rgba(255,255,255,.11)";
+  c.beginPath();
+  c.moveTo(gL.x, gL.y); c.lineTo(gL.x + 6, gL.y - gH - 4);
+  c.lineTo(gR.x - 6, gR.y - gH - 4); c.lineTo(gR.x, gR.y);
+  c.closePath(); c.fill();
+  // Net grid lines
+  c.strokeStyle = "rgba(255,255,255,.22)"; c.lineWidth = 1;
+  for(let i = 1; i < 8; i++){
+    const f = i / 8;
+    c.beginPath();
+    c.moveTo(lerp(gL.x, gR.x, f), gL.y);
+    c.lineTo(lerp(gL.x + 6, gR.x - 6, f), gL.y - gH);
+    c.stroke();
+  }
+  for(let r = 1; r <= 3; r++){
+    const ry = gL.y - (gH * r / 4);
+    c.beginPath(); c.moveTo(gL.x + 2, ry); c.lineTo(gR.x - 2, ry); c.stroke();
+  }
+  // White posts & crossbar
+  c.strokeStyle = "#ffffff"; c.lineWidth = 3.5; c.lineCap = "round";
+  c.beginPath();
+  c.moveTo(gL.x, gL.y); c.lineTo(gL.x, gL.y - gH);
+  c.lineTo(gR.x, gR.y - gH); c.lineTo(gR.x, gR.y);
   c.stroke();
 
-  // Goal net with mesh texture
-  const goalW = W * 0.22;
-  c.fillStyle = "rgba(255,255,255,.16)";
-  c.fillRect(W/2 - goalW/2, 9, goalW, 17);
-  c.strokeRect(W/2 - goalW/2, 9, goalW, 17);
-  c.strokeStyle = "rgba(255,255,255,.25)"; c.lineWidth = 1;
-  for(let gx = W/2 - goalW/2 + 12; gx < W/2 + goalW/2; gx += 12){
-    c.beginPath(); c.moveTo(gx, 9); c.lineTo(gx, 26); c.stroke();
-  }
-  c.strokeStyle = "rgba(255,255,255,.74)"; c.lineWidth = 2.2;
-
-  const boxH = isMid ? 142 : 172;
-  const boxW = isMid ? W * 0.64 : W * 0.72;
-  const gBoxH = isMid ? 46 : 56;
-  const gBoxW = isMid ? W * 0.34 : W * 0.38;
-  const penY = topY + (isMid ? 100 : 120);
-  const arcR = isMid ? 52 : 64;
-
-  c.strokeRect(W/2 - boxW/2, topY, boxW, boxH);
-  c.strokeRect(W/2 - gBoxW/2, topY, gBoxW, gBoxH);
-  c.fillStyle = "#fff";
-  c.beginPath(); c.arc(W/2, penY, 3.5, 0, Math.PI*2); c.fill();
-  c.save();
-  c.beginPath(); c.rect(0, topY + boxH, W, H); c.clip();
-  c.beginPath(); c.arc(W/2, penY, arcR, 0, Math.PI*2); c.stroke();
-  c.restore();
-
-  c.beginPath(); c.arc(padX, topY, 12, 0, Math.PI*0.5); c.stroke();
-  c.beginPath(); c.arc(W - padX, topY, 12, Math.PI*0.5, Math.PI); c.stroke();
-
-  const midY = 318;
-  if(isMid){
-    c.beginPath(); c.moveTo(padX, midY); c.lineTo(W - padX, midY); c.stroke();
-    c.beginPath(); c.arc(W/2, midY, 54, 0, Math.PI*2); c.stroke();
-    c.fillStyle = "#fff"; c.beginPath(); c.arc(W/2, midY, 3, 0, Math.PI*2); c.fill();
-  }
-
   if(!ep) return;
-  const sx = (ep.dy || 0) * W * 1.05;
-  const sy = (ep.dx || 0) * H * 0.55;
+  const su = (ep.dy || 0) * 0.7;
+  const sv = (ep.dx || 0) * 0.25;
 
-  /* Stylized Top-Down Player with Shoulders, Head, Arms, Leg & Ground Shadow */
-  function drawPlayer(x, y, num, team, pOpts){
-    const o = pOpts || {};
-    const ang = o.ang != null ? o.ang : (team==="def" || team==="gk" ? Math.PI/2 : -Math.PI/2);
-    const jersey = team==="att" ? "#effaf4" : team==="def" ? "#e04848" : team==="gk" ? "#ebb946" : "#151c19";
-    const numCol = (team==="att" || team==="gk") ? "#0b1612" : "#ffffff";
-
+  // Draw ground skid marks before actors
+  function drawSkid25D(u1, v1, u2, v2){
+    const a = project25D(u1, v1, W, H), b = project25D(u2, v2, W, H);
     c.save();
-    c.translate(x, y);
-
-    // Highlight ring if needed
-    if(o.ring){
-      c.beginPath(); c.arc(0, 0, 23, 0, Math.PI*2);
-      c.strokeStyle = o.ring; c.lineWidth = 2.6; c.stroke();
-    }
-    // Soft ground shadow
-    c.fillStyle = "rgba(0,0,0,.32)";
-    c.beginPath(); c.ellipse(3, 5, 16, 11, 0, 0, Math.PI*2); c.fill();
-
-    c.rotate(ang);
-
-    // Slide tackle extended leg + cleat
-    if(o.tackle){
-      c.strokeStyle = "#0c1713"; c.lineWidth = 7; c.lineCap = "round";
-      c.beginPath(); c.moveTo(4, 4); c.lineTo(25, 2); c.stroke();
-      c.strokeStyle = "#f2c6a0"; c.lineWidth = 4.5;
-      c.beginPath(); c.moveTo(4, 4); c.lineTo(23, 2); c.stroke();
-      c.fillStyle = "#111"; c.beginPath(); c.arc(26, 2, 3.5, 0, Math.PI*2); c.fill();
-    }
-    // Outstretched hand (handball or holding jersey)
-    if(o.armOut){
-      c.strokeStyle = "#0c1713"; c.lineWidth = 6; c.lineCap = "round";
-      c.beginPath(); c.moveTo(0, -11); c.lineTo(o.armOut === "front" ? 21 : 4, o.armOut === "front" ? -4 : -24); c.stroke();
-      c.strokeStyle = "#f2c6a0"; c.lineWidth = 3.6;
-      c.beginPath(); c.moveTo(0, -11); c.lineTo(o.armOut === "front" ? 21 : 4, o.armOut === "front" ? -4 : -24); c.stroke();
-    }
-    // Torso / Shoulders oval
-    c.fillStyle = jersey;
-    c.strokeStyle = "#0a1410"; c.lineWidth = 2.2;
-    c.beginPath(); c.ellipse(0, 0, 10.5, 16.5, 0, 0, Math.PI*2); c.fill(); c.stroke();
-
-    // Subtle sleeve stripes
-    c.fillStyle = team==="att" ? "#28a86b" : team==="def" ? "#991f1f" : team==="gk" ? "#b38010" : "#3a4a42";
-    c.beginPath(); c.arc(0, -13, 3.8, 0, Math.PI*2); c.fill();
-    c.beginPath(); c.arc(0, 13, 3.8, 0, Math.PI*2); c.fill();
-
-    // Head offset slightly forward
-    c.fillStyle = "#202724";
-    c.beginPath(); c.arc(4.5, 0, 6.2, 0, Math.PI*2); c.fill();
-    c.strokeStyle = "#0a1410"; c.lineWidth = 1.4; c.stroke();
-
-    // Unrotate to draw readable jersey number on back
-    c.rotate(-ang);
-    c.fillStyle = numCol;
-    c.font = "bold 10.5px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText(num, -Math.cos(ang)*2.5, -Math.sin(ang)*2.5 + 0.5);
+    c.strokeStyle = "rgba(8,26,15,.60)"; c.lineWidth = 6 * b.sc; c.lineCap = "round";
+    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
     c.restore();
   }
 
-  function drawSkid(x1, y1, x2, y2){
+  // Draw contact / impact spark at 2.5D coordinates
+  function drawImpact(u, v, zPx, col, label){
+    const pt = project25D(u, v, W, H);
+    const ix = pt.x, iy = pt.y - (zPx || 0) * pt.sc;
     c.save();
-    c.strokeStyle = "rgba(8,28,16,.55)"; c.lineWidth = 6; c.lineCap = "round";
-    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-    c.restore();
-  }
-
-  function drawBall(x, y, alt, prevX, prevY){
-    const h = alt || 0;
-    c.save();
-    if(prevX != null){
-      c.strokeStyle = "rgba(255,255,255,.28)"; c.lineWidth = 2; c.setLineDash([4,4]);
-      c.beginPath(); c.moveTo(prevX, prevY); c.lineTo(x, y); c.stroke();
-      c.setLineDash([]);
+    c.strokeStyle = col; c.lineWidth = 2.4;
+    c.beginPath(); c.arc(ix, iy, 13 * pt.sc, 0, Math.PI*2); c.stroke();
+    for(let k=0;k<6;k++){
+      const a = k * Math.PI/3 + t*4;
+      c.beginPath();
+      c.moveTo(ix + Math.cos(a)*9*pt.sc, iy + Math.sin(a)*9*pt.sc);
+      c.lineTo(ix + Math.cos(a)*17*pt.sc, iy + Math.sin(a)*17*pt.sc);
+      c.stroke();
     }
-    // Ground shadow
-    c.fillStyle = "rgba(0,0,0,.35)";
-    c.beginPath(); c.ellipse(x + 3 + h*7, y + 4 + h*9, 6.5 - h*1.5, 4.5 - h, 0, 0, Math.PI*2); c.fill();
-    // Ball lifted by altitude
-    const r = 6.5 + h * 3.5;
-    c.beginPath(); c.arc(x, y - h*8, r, 0, Math.PI*2);
-    c.fillStyle = "#ffffff"; c.fill();
-    c.strokeStyle = "#0b1612"; c.lineWidth = 1.8; c.stroke();
-    c.beginPath(); c.arc(x, y - h*8, 2.2 + h*0.8, 0, Math.PI*2);
-    c.fillStyle = "#14261f"; c.fill();
+    if(label){
+      c.font = "bold 10.5px system-ui";
+      const tw = c.measureText(label).width + 10;
+      c.fillStyle = "rgba(10,20,16,.9)";
+      c.fillRect(ix - tw/2, iy - 32*pt.sc, tw, 17);
+      c.strokeStyle = col; c.lineWidth = 1.2;
+      c.strokeRect(ix - tw/2, iy - 32*pt.sc, tw, 17);
+      c.fillStyle = col; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(label, ix, iy - 23.5*pt.sc);
+    }
     c.restore();
   }
 
-  function drawOffsideLines(defY, attY){
+  // Draw perspective offside lines (with optional vertical plumb drop from shoulder!)
+  function drawOffside25D(defV, attV, defU, attU){
     if(isCalib){
-      const uy = varUserLine * H;
+      const uv = unprojectV(varUserLine * H);
+      pLine(-1, uv, 1, uv, "#4e9af1", 3);
+      const pt = project25D(0.96, uv, W, H);
       c.save();
-      c.strokeStyle = "#4e9af1"; c.lineWidth = 3;
-      c.beginPath(); c.moveTo(padX, uy); c.lineTo(W - padX, uy); c.stroke();
-      c.fillStyle = "#4e9af1"; c.fillRect(W - padX - 88, uy - 20, 86, 18);
-      c.fillStyle = "#fff"; c.font = "bold 10.5px system-ui"; c.fillText("ВАША ЛИНИЯ", W - padX - 82, uy - 8);
+      c.fillStyle = "#4e9af1"; c.fillRect(pt.x - 84, pt.y - 20, 82, 18);
+      c.fillStyle = "#fff"; c.font = "bold 10px system-ui"; c.textAlign = "left";
+      c.fillText("ВАША ЛИНИЯ", pt.x - 79, pt.y - 8);
       if(varCalibChecked){
-        c.setLineDash([7,4]); c.strokeStyle = "#28a86b"; c.lineWidth = 2.4;
-        c.beginPath(); c.moveTo(padX, defY); c.lineTo(W - padX, defY); c.stroke();
-        c.fillStyle = "#62d198"; c.fillText("ЭТАЛОН", padX + 6, defY - 5);
+        pLine(-1, defV, 1, defV, "#28a86b", 2.4, [7,4]);
+        const epPt = project25D(-0.96, defV, W, H);
+        c.fillStyle = "#62d198"; c.fillText("ЭТАЛОН", epPt.x + 4, epPt.y - 5);
       }
       c.restore();
       return;
     }
     if(!showLines) return;
+    pLine(-1, defV, 1, defV, "#4e9af1", 2.4, [8,5]);
+    pLine(-1, attV, 1, attV, "#ff5a5a", 2.4, [8,5]);
+    const dl = project25D(-0.96, defV, W, H), al = project25D(-0.96, attV, W, H);
+    c.save(); c.font = "bold 10px system-ui"; c.textAlign = "left";
+    c.fillStyle = "#4e9af1"; c.fillText("ЗАЩ", dl.x + 4, dl.y - 5);
+    c.fillStyle = "#ff7676"; c.fillText("АТК", al.x + 4, al.y - 5);
+    // Vertical plumb lines from players' shoulders to turf (like TV SAOT!)
+    if(defU != null){
+      const dp = project25D(defU, defV, W, H);
+      c.strokeStyle = "#4e9af1"; c.lineWidth = 1.6; c.setLineDash([3,3]);
+      c.beginPath(); c.moveTo(dp.x, dp.y - 30*dp.sc); c.lineTo(dp.x, dp.y); c.stroke();
+    }
+    if(attU != null){
+      const ap = project25D(attU, attV, W, H);
+      c.strokeStyle = "#ff5a5a"; c.lineWidth = 1.6; c.setLineDash([3,3]);
+      c.beginPath(); c.moveTo(ap.x, ap.y - 30*ap.sc); c.lineTo(ap.x, ap.y); c.stroke();
+    }
+    c.restore();
+  }
+
+  // Queue actors for proper painter's Z-sorting by v (depth)
+  const drawQueue = [];
+  function addPlayer(u, v, num, team, pOpts){
+    drawQueue.push({type:"player", u, v, num, team, o: pOpts || {}});
+  }
+  function addBall(u, v, zPx, prevU, prevV){
+    drawQueue.push({type:"ball", u, v, z: zPx || 0, prevU, prevV});
+  }
+
+  /* Full-body 2.5D Broadcast Articulated Player Renderer */
+  function renderPlayer25D(item){
+    const pt = project25D(item.u, item.v, W, H);
+    const s = pt.sc;
+    const o = item.o;
+    const pose = o.pose || "run";
+    const dir = o.dir || 1; // +1 faces right/forward, -1 faces left
+    const jersey = item.team==="att" ? "#f2fbf5" : item.team==="def" ? "#e04646" : item.team==="gk" ? "#ebb946" : "#18201d";
+    const shorts = item.team==="att" ? "#153024" : item.team==="def" ? "#261414" : item.team==="gk" ? "#212016" : "#111";
+    const numCol = (item.team==="att" || item.team==="gk") ? "#0b1612" : "#ffffff";
+
     c.save();
-    c.setLineDash([8,5]); c.lineWidth = 2.4;
-    c.strokeStyle = "#4e9af1"; c.beginPath(); c.moveTo(padX, defY); c.lineTo(W - padX, defY); c.stroke();
-    c.strokeStyle = "#ff5a5a"; c.beginPath(); c.moveTo(padX, attY); c.lineTo(W - padX, attY); c.stroke();
-    c.setLineDash([]);
-    c.font = "bold 10px system-ui";
-    c.fillStyle = "#4e9af1"; c.fillText("ЗАЩ", padX + 6, defY - 5);
-    c.fillStyle = "#ff7676"; c.fillText("АТК", padX + 6, attY - 5);
+    c.translate(pt.x, pt.y);
+    c.scale(s, s);
+
+    // Highlight ring on ground
+    if(o.ring){
+      c.beginPath(); c.ellipse(0, 0, 22, 10, 0, 0, Math.PI*2);
+      c.strokeStyle = o.ring; c.lineWidth = 2.6; c.stroke();
+    }
+    // Ground shadow under feet
+    c.fillStyle = "rgba(0,0,0,.36)";
+    c.beginPath(); c.ellipse(0, 2, pose==="slide"||pose==="fall"||pose==="gk_dive" ? 24 : 13, 5.5, 0, 0, Math.PI*2); c.fill();
+
+    c.lineCap = "round"; c.lineJoin = "round";
+
+    if(pose === "slide"){
+      // UNMISTAKABLE HORIZONTAL SLIDE TACKLE ON GRASS!
+      const d = dir;
+      // Flying grass turf bits
+      c.fillStyle = "#28a86b";
+      c.fillRect(-16*d, -2, 3, 3); c.fillRect(-24*d, -6, 3, 2); c.fillRect(10*d, -3, 3, 2);
+      // Bent trailing leg tucked under
+      c.strokeStyle = shorts; c.lineWidth = 6.5;
+      c.beginPath(); c.moveTo(-8*d, -9); c.lineTo(-16*d, -3); c.lineTo(-4*d, -2); c.stroke();
+      // Extended leading tackling leg!
+      const footY = o.highStuds ? -20 : -4;
+      c.strokeStyle = shorts; c.lineWidth = 7;
+      c.beginPath(); c.moveTo(-6*d, -10); c.lineTo(10*d, -8); c.stroke();
+      c.strokeStyle = "#f2c6a0"; c.lineWidth = 5;
+      c.beginPath(); c.moveTo(8*d, -8); c.lineTo(26*d, footY); c.stroke();
+      // Boot & studs (red glow if highStuds!)
+      c.fillStyle = o.highStuds ? "#ff4040" : "#111";
+      c.beginPath(); c.arc(28*d, footY, o.highStuds ? 4.8 : 3.8, 0, Math.PI*2); c.fill();
+      if(o.highStuds){
+        c.strokeStyle = "#ff9999"; c.lineWidth = 1.6;
+        c.beginPath(); c.arc(28*d, footY, 7.5, 0, Math.PI*2); c.stroke();
+      }
+      // Leaning back torso
+      c.strokeStyle = jersey; c.lineWidth = 13;
+      c.beginPath(); c.moveTo(-8*d, -11); c.lineTo(-22*d, -22); c.stroke();
+      c.strokeStyle = "#0a1410"; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(-25*d, -29, 5.8, 0, Math.PI*2);
+      c.fillStyle = "#f2c6a0"; c.fill(); c.stroke();
+      // Supporting rear arm touching turf
+      c.strokeStyle = "#f2c6a0"; c.lineWidth = 3.8;
+      c.beginPath(); c.moveTo(-18*d, -20); c.lineTo(-26*d, -4); c.stroke();
+      // Jersey number
+      c.fillStyle = numCol; c.font = "bold 9px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(item.num, -15*d, -16);
+      c.restore(); return;
+    }
+
+    if(pose === "fall"){
+      // UNMISTAKABLE TRIPPING & FALLING ONTO GRASS!
+      const ft = Math.max(0, Math.min(1, o.fallT != null ? o.fallT : 1));
+      const tilt = ft * 1.42 * dir; // tilts from upright (0) to flat on turf (~82 deg)
+      const dropY = ft * 14;
+      c.translate(ft * 10 * dir, dropY);
+      c.rotate(tilt);
+      // Legs kicking up slightly as falling
+      c.strokeStyle = "#f2c6a0"; c.lineWidth = 4.6;
+      c.beginPath(); c.moveTo(-4, -15); c.lineTo(-11, -2); c.stroke();
+      c.beginPath(); c.moveTo(4, -15); c.lineTo(12, -5); c.stroke();
+      c.fillStyle = "#111"; c.fillRect(-13, -4, 5, 4); c.fillRect(10, -7, 5, 4);
+      // Shorts & torso
+      c.fillStyle = shorts; c.fillRect(-7, -23, 14, 9);
+      c.fillStyle = jersey; c.beginPath(); c.roundRect(-8, -40, 16, 19, 4); c.fill();
+      c.strokeStyle = "#0a1410"; c.lineWidth = 1.5; c.stroke();
+      // Arms flung out wide!
+      c.strokeStyle = "#f2c6a0"; c.lineWidth = 3.8;
+      c.beginPath(); c.moveTo(-7, -36); c.lineTo(-19, -46); c.stroke();
+      c.beginPath(); c.moveTo(7, -36); c.lineTo(20, -43); c.stroke();
+      // Head
+      c.fillStyle = "#f2c6a0"; c.beginPath(); c.arc(0, -47, 5.8, 0, Math.PI*2); c.fill();
+      c.fillStyle = numCol; c.font = "bold 9px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(item.num, 0, -31);
+      c.restore(); return;
+    }
+
+    if(pose === "gk_dive" || pose === "hand_dive"){
+      // FULL MID-AIR SIDEWAYS DIVE (GK save or deliberate outfield handball!)
+      const d = dir;
+      c.translate(0, -16);
+      c.rotate(d * 1.18);
+      // Legs stretched behind
+      c.strokeStyle = "#f2c6a0"; c.lineWidth = 4.6;
+      c.beginPath(); c.moveTo(-3, -6); c.lineTo(-5, 14); c.stroke();
+      c.beginPath(); c.moveTo(3, -6); c.lineTo(6, 12); c.stroke();
+      // Shorts & torso
+      c.fillStyle = shorts; c.fillRect(-7, -14, 14, 9);
+      c.fillStyle = jersey; c.beginPath(); c.roundRect(-8, -32, 16, 19, 4); c.fill();
+      c.strokeStyle = "#0a1410"; c.lineWidth = 1.5; c.stroke();
+      // Both arms stretched straight ahead/up slapping ball!
+      c.strokeStyle = "#f2c6a0"; c.lineWidth = 4.2;
+      c.beginPath(); c.moveTo(-5, -30); c.lineTo(-4, -50); c.stroke();
+      c.beginPath(); c.moveTo(5, -30); c.lineTo(7, -51); c.stroke();
+      if(pose === "gk_dive"){
+        c.fillStyle = "#fff"; c.beginPath(); c.arc(-4, -51, 3.6, 0, Math.PI*2); c.arc(7, -52, 3.6, 0, Math.PI*2); c.fill();
+      }
+      c.fillStyle = "#f2c6a0"; c.beginPath(); c.arc(0, -39, 5.6, 0, Math.PI*2); c.fill();
+      c.fillStyle = numCol; c.font = "bold 9px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(item.num, 0, -23);
+      c.restore(); return;
+    }
+
+    // STANDING / RUNNING / HOLDING / HANDBALL / HOP / REF_COUNT
+    const hopLift = pose === "hop" ? Math.abs(Math.sin(t * 10)) * 9 : 0;
+    const stride = (pose === "idle" || pose === "gk_hold" || pose === "ref_count") ? 0 : Math.sin(t * 13 + (o.phase || 0)) * 7;
+    c.translate(0, -hopLift);
+
+    // Legs
+    c.strokeStyle = "#d9a982"; c.lineWidth = 4.6;
+    c.beginPath(); c.moveTo(-3.5, -16); c.lineTo(-4.5 - stride*0.4, -2 - Math.max(0, -stride*0.5)); c.stroke();
+    c.strokeStyle = "#f2c6a0"; c.lineWidth = 4.8;
+    c.beginPath(); c.moveTo(3.5, -16); c.lineTo(4.5 + stride*0.4, -2 - Math.max(0, stride*0.5)); c.stroke();
+    // Boots
+    c.fillStyle = "#111";
+    c.beginPath(); c.ellipse(-4.5 - stride*0.4, -1 - Math.max(0, -stride*0.5), 3.6, 2.2, 0, 0, Math.PI*2); c.fill();
+    c.beginPath(); c.ellipse(4.5 + stride*0.4, -1 - Math.max(0, stride*0.5), 3.6, 2.2, 0, 0, Math.PI*2); c.fill();
+
+    // Shorts
+    c.fillStyle = shorts;
+    c.beginPath(); c.roundRect(-7.5, -24, 15, 10, 2.5); c.fill();
+
+    // Torso
+    c.fillStyle = jersey;
+    c.beginPath(); c.roundRect(-8.5, -42, 17, 20, 4.5); c.fill();
+    c.strokeStyle = "#0a1410"; c.lineWidth = 1.6; c.stroke();
+
+    // Arms based on specific pose!
+    c.strokeStyle = "#f2c6a0"; c.lineWidth = 3.8;
+    if(pose === "hand_high"){
+      // Clearly raised unnatural arm sticking far out!
+      c.beginPath(); c.moveTo(-8, -38); c.lineTo(-14, -26); c.stroke();
+      c.beginPath(); c.moveTo(8, -38); c.lineTo(23*dir, -52); c.stroke();
+      c.fillStyle = "#ff5a5a"; c.beginPath(); c.arc(23*dir, -52, 3.2, 0, Math.PI*2); c.fill();
+    } else if(pose === "hand_tuck"){
+      // Arms pressed tightly to body
+      c.beginPath(); c.moveTo(-8, -38); c.lineTo(-9, -25); c.stroke();
+      c.beginPath(); c.moveTo(8, -38); c.lineTo(9, -25); c.stroke();
+    } else if(pose === "hold"){
+      // Both arms stretched straight upward/forward pulling opponent's jersey!
+      c.beginPath(); c.moveTo(-7, -38); c.lineTo(-4, -56); c.stroke();
+      c.beginPath(); c.moveTo(7, -38); c.lineTo(4, -56); c.stroke();
+      // Visual grip / tension arcs on jersey
+      c.strokeStyle = "#ff7676"; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(-9, -56); c.lineTo(9, -56); c.stroke();
+    } else if(pose === "ref_count" || pose === "gk_throw"){
+      // One arm raised straight up!
+      c.beginPath(); c.moveTo(-8, -38); c.lineTo(-12, -26); c.stroke();
+      c.beginPath(); c.moveTo(8, -38); c.lineTo(13, -58); c.stroke();
+    } else if(pose === "gk_hold"){
+      // Arms hugging ball to chest
+      c.beginPath(); c.moveTo(-8, -38); c.lineTo(-3, -30); c.stroke();
+      c.beginPath(); c.moveTo(8, -38); c.lineTo(3, -30); c.stroke();
+    } else {
+      // Natural running arm swing (or outstretched offside-trap arm)
+      c.beginPath(); c.moveTo(-8, -38); c.lineTo(-13, -27 - stride*0.4); c.stroke();
+      if(o.armTrap){
+        c.beginPath(); c.moveTo(8, -38); c.lineTo(22, -35); c.stroke();
+      } else {
+        c.beginPath(); c.moveTo(8, -38); c.lineTo(13, -27 + stride*0.4); c.stroke();
+      }
+    }
+
+    // Head + hair
+    c.fillStyle = "#f2c6a0";
+    c.beginPath(); c.arc(0, -48.5, 5.8, 0, Math.PI*2); c.fill();
+    c.fillStyle = "#1c221f";
+    c.beginPath(); c.arc(0, -50.2, 5.6, Math.PI, Math.PI*2); c.fill();
+
+    // Jersey Number
+    c.fillStyle = numCol;
+    c.font = "bold 9.5px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(item.num, 0, -32);
+
+    c.restore();
+  }
+
+  function renderBall25D(item){
+    const pt = project25D(item.u, item.v, W, H);
+    const s = pt.sc;
+    const h = item.z || 0;
+    c.save();
+    if(item.prevU != null){
+      const pr = project25D(item.prevU, item.prevV, W, H);
+      c.strokeStyle = "rgba(255,255,255,.32)"; c.lineWidth = 1.8; c.setLineDash([4,4]);
+      c.beginPath(); c.moveTo(pr.x, pr.y - 4); c.lineTo(pt.x, pt.y - h*s); c.stroke();
+      c.setLineDash([]);
+    }
+    // Ground shadow
+    c.fillStyle = "rgba(0,0,0,.38)";
+    c.beginPath(); c.ellipse(pt.x, pt.y + 1, Math.max(3, 6.2*s - h*0.04), Math.max(1.8, 3*s - h*0.02), 0, 0, Math.PI*2); c.fill();
+    // Ball elevated by z height
+    const r = 6.2 * s;
+    c.beginPath(); c.arc(pt.x, pt.y - r - h*s, r, 0, Math.PI*2);
+    c.fillStyle = "#ffffff"; c.fill();
+    c.strokeStyle = "#0b1612"; c.lineWidth = 1.6; c.stroke();
+    c.beginPath(); c.arc(pt.x, pt.y - r - h*s, 2.1*s, 0, Math.PI*2);
+    c.fillStyle = "#14261f"; c.fill();
     c.restore();
   }
 
   function drawTimerPill(secStr, isOver){
     c.save();
     const txt = `ТАЙМЕР: ${secStr} с`;
-    c.font = "bold 14px system-ui";
+    c.font = "bold 13.5px system-ui";
     const tw = c.measureText(txt).width + 22;
-    const px = 28, py = H - 46;
+    const px = 16, py = H - 42;
     c.fillStyle = isOver ? "rgba(217,72,72,.95)" : "rgba(10,20,16,.90)";
-    c.fillRect(px, py, tw, 30);
+    c.fillRect(px, py, tw, 28);
     c.strokeStyle = isOver ? "#ff9e9e" : "rgba(255,255,255,.28)"; c.lineWidth = 1.5;
-    c.strokeRect(px, py, tw, 30);
+    c.strokeRect(px, py, tw, 28);
     c.fillStyle = "#fff"; c.textAlign = "left"; c.textBaseline = "middle";
-    c.fillText(txt, px + 11, py + 15);
+    c.fillText(txt, px + 11, py + 14);
     c.restore();
   }
 
-  const gkX = W/2 + sx*0.15, gkY = topY + 20;
-  const boxBottomY = topY + boxH;
+  // ==================== BUILD SCENE ACTORS BY MODE ====================
+  let postDraw = null;
 
   if(m.startsWith("offside")){
     if(m === "offside_ownhalf"){
-      const defY = 284 + sy, attStartY = 252 + sy;
-      drawPlayer(gkX, gkY, "1", "gk");
-      drawPlayer(W*0.42 + sx, defY, "4", "def", {armOut:"side"});
-      drawPlayer(W*0.64 + sx, defY + 10, "5", "def");
-      const px = W*0.32 + sx*0.5, py = 352;
-      drawPlayer(px, py, "10", "att", {ang:-Math.PI*0.35});
-      const ay = lerp(attStartY, 344, t);
-      const ax = W*0.54 + sx*0.4;
-      drawPlayer(ax, ay, "9", "att", {ang:Math.PI/2, ring: showLines && t>0.4 ? "#e6b94c" : null});
-      drawOffsideLines(defY, attStartY);
-      drawBall(lerp(px, ax, t), lerp(py - 10, ay, t), Math.sin(t*Math.PI)*0.4, px, py-10);
+      const defV = 0.72 + sv, attV0 = 0.62 + sv;
+      const dU = -0.18 + su, aU = 0.16 + su;
+      addPlayer(0, 0.04, "1", "gk", {pose:"idle"});
+      addPlayer(dU, defV, "4", "def", {armTrap:true});
+      addPlayer(0.32 + su*0.5, defV + 0.04, "5", "def");
+      const pU = -0.42 + su*0.4, pV = 0.90;
+      addPlayer(pU, pV, "10", "att");
+      const aV = lerp(attV0, 0.90, t);
+      addPlayer(aU, aV, "9", "att", {ring: showLines && t>0.4 ? "#e6b94c" : null});
+      drawOffside25D(defV, attV0, dU, aU);
+      addBall(lerp(pU, aU, t), lerp(pV - 0.03, aV, t), Math.sin(t*Math.PI)*24, pU, pV-0.03);
     } else if(m === "offside_throw"){
-      const defY = 178 + sy, attY0 = 194 + sy, attY1 = 132 + sy;
-      drawPlayer(gkX, gkY, "1", "gk");
-      drawPlayer(W*0.42 + sx, defY, "4", "def");
-      drawPlayer(W*0.64 + sx, defY + 14, "5", "def");
-      const throwX = W*0.50, throwY = 345;
-      drawPlayer(throwX, throwY, "1", "att", {ring:"#e6b94c", armOut:"front"});
-      const ay = lerp(attY0, attY1, Math.min(t*1.4, 1));
-      const ax = W*0.55 + sx*0.5;
-      drawPlayer(ax, ay, "11", "att", {ring: t>0.35 && showLines ? "#ff5a5a" : null});
-      if(t > 0.35 || isCalib) drawOffsideLines(defY, lerp(attY0, attY1, 0.55));
-      const bx = t < 0.35 ? throwX : lerp(throwX, ax, (t-0.35)/0.65);
-      const by = t < 0.35 ? throwY - 14 : lerp(throwY - 14, ay, (t-0.35)/0.65);
-      drawBall(bx, by, t<0.35 ? 0.3 : Math.sin(((t-0.35)/0.65)*Math.PI)*0.9, throwX, throwY-14);
+      const defV = 0.42 + sv, attV0 = 0.48 + sv, attV1 = 0.25 + sv;
+      const dU = -0.18 + su, aU = 0.16 + su;
+      addPlayer(0, 0.04, "1", "gk", {pose:"idle"});
+      addPlayer(dU, defV, "4", "def");
+      addPlayer(0.32 + su*0.5, defV + 0.05, "5", "def");
+      addPlayer(0, 0.88, "1", "att", {pose:"gk_throw", ring:"#e6b94c"});
+      const aV = lerp(attV0, attV1, Math.min(t*1.35, 1));
+      addPlayer(aU, aV, "11", "att", {ring: t>0.35 && showLines ? "#ff5a5a" : null});
+      if(t > 0.35 || isCalib) drawOffside25D(defV, lerp(attV0, attV1, 0.55), dU, aU);
+      const bu = t < 0.35 ? 0.03 : lerp(0.03, aU, (t-0.35)/0.65);
+      const bv = t < 0.35 ? 0.85 : lerp(0.85, aV, (t-0.35)/0.65);
+      addBall(bu, bv, t<0.35 ? 48 : Math.sin(((t-0.35)/0.65)*Math.PI)*65, 0.03, 0.85);
     } else {
-      const defY = 148 + sy, attStartY = 104 + sy;
-      drawPlayer(gkX, gkY, "1", "gk");
-      const d4x = W*0.40 + sx*0.6, d5x = W*0.65 + sx*0.5;
-      drawPlayer(d4x, defY, "4", "def", {armOut:"side"});
-      drawPlayer(d5x, defY + 18, "5", "def");
-      const pX = W*0.44 + sx*0.5, pY = lerp(296, 256, Math.min(t*2, 1));
-      drawPlayer(pX, pY, "10", "att");
-      const aX = m==="offside_sight" ? W*0.49 + sx*0.2 : W*0.56 + sx*0.5;
-      const aY = m==="offside_sight" ? 96 + sy : lerp(attStartY, 72 + sy, t);
-      drawPlayer(aX, aY, "9", "att", {ring: showLines && t>0.3 ? "#e6b94c" : null});
+      const defV = 0.34 + sv, attV0 = 0.21 + sv;
+      const dU = -0.22 + su*0.6, d5U = 0.30 + su*0.5;
+      const pU = -0.14 + su*0.5, pV = lerp(0.76, 0.64, Math.min(t*2, 1));
+      const aU = m==="offside_sight" ? 0.02 + su*0.2 : 0.14 + su*0.5;
+      const aV = m==="offside_sight" ? 0.18 + sv : lerp(attV0, 0.12 + sv, t);
+
+      addPlayer(0, 0.04, "1", "gk", {pose: m==="offside_save" && t>0.42 && t<0.68 ? "gk_dive" : "idle", dir:1});
+      addPlayer(dU, defV, "4", "def", {armTrap:true});
+      addPlayer(d5U, defV + 0.06, "5", "def");
+      addPlayer(pU, pV, "10", "att");
+      addPlayer(aU, aV, "9", "att", {ring: showLines && t>0.3 ? "#e6b94c" : null});
 
       if(m==="offside_sight" && showLines){
-        c.fillStyle = "rgba(230,185,76,.20)";
-        c.beginPath(); c.moveTo(gkX, gkY); c.lineTo(pX - 42, pY); c.lineTo(pX + 42, pY); c.closePath(); c.fill();
+        const gp = project25D(0, 0.04, W, H), pp = project25D(pU, pV, W, H);
+        c.fillStyle = "rgba(230,185,76,.18)";
+        c.beginPath(); c.moveTo(gp.x, gp.y); c.lineTo(pp.x - 42, pp.y); c.lineTo(pp.x + 42, pp.y); c.closePath(); c.fill();
       }
-      drawOffsideLines(defY, attStartY);
+      drawOffside25D(defV, attV0, dU, aU);
 
-      let bx, by, alt = Math.sin(t*Math.PI)*0.45;
       if(m==="offside_sight"){
-        bx = lerp(pX, W*0.56, t); by = lerp(pY - 14, 16, t);
+        addBall(lerp(pU, 0.12, t), lerp(pV - 0.04, 0, t), Math.sin(t*Math.PI)*24, pU, pV-0.04);
       } else if(m==="offside_save"){
-        if(t < 0.55){ bx = lerp(pX, gkX, t/0.55); by = lerp(pY - 14, gkY + 12, t/0.55); }
-        else { bx = lerp(gkX, aX, (t-0.55)/0.45); by = lerp(gkY + 12, aY, (t-0.55)/0.45); alt = 0.15; }
+        if(t < 0.55) addBall(lerp(pU, 0.02, t/0.55), lerp(pV - 0.04, 0.06, t/0.55), 14, pU, pV-0.04);
+        else addBall(lerp(0.02, aU, (t-0.55)/0.45), lerp(0.06, aV, (t-0.55)/0.45), 6);
       } else {
-        if(t < 0.5){ bx = lerp(pX, d4x, t/0.5); by = lerp(pY - 14, defY, t/0.5); }
-        else { bx = lerp(d4x, aX, (t-0.5)/0.5); by = lerp(defY, aY, (t-0.5)/0.5); alt = 0.1; }
+        // offside_delib
+        if(t < 0.5) addBall(lerp(pU, dU, t/0.5), lerp(pV - 0.04, defV, t/0.5), 18, pU, pV-0.04);
+        else addBall(lerp(dU, aU, (t-0.5)/0.5), lerp(defV, aV, (t-0.5)/0.5), 4);
       }
-      drawBall(bx, by, alt, pX, pY - 14);
     }
   } else if(m.startsWith("timer_")){
     const lim = m==="timer_8s" ? 8.0 : m==="timer_sub10" ? 10.0 : 5.0;
     const curSec = t * (ep.timerVal || 8.6);
     const over = curSec >= lim;
-    drawPlayer(W*0.38 + sx*0.5, 225, "9", "att");
-    drawPlayer(W*0.62 + sx*0.5, 205, "4", "def");
+    addPlayer(-0.34, 0.54, "R", "ref", {pose:"ref_count", ring: over ? "#d94848" : "#e6b94c"});
+    addPlayer(-0.18 + su*0.4, 0.62, "9", "att", {pose:"idle"});
     if(m === "timer_throw5"){
-      drawPlayer(W - padX, 220, "2", "def", {ang:Math.PI, ring: over ? "#d94848" : "#e6b94c"});
-      drawBall(W - padX - 14, 220, 0.5);
-      drawPlayer(gkX, gkY, "1", "gk");
+      addPlayer(0.98, 0.55, "2", "def", {pose:"gk_throw", ring: over ? "#d94848" : "#e6b94c"});
+      addBall(0.96, 0.54, 48);
+      addPlayer(0, 0.04, "1", "gk", {pose:"idle"});
     } else if(m === "timer_sub10"){
-      drawPlayer(gkX, gkY, "1", "gk");
-      drawPlayer(lerp(W*0.44, W - 46, t), lerp(240, midY - 6, t), "8", "def", {ang:0.3, ring: over ? "#d94848" : "#e6b94c"});
-      drawPlayer(W - 8, midY + 18, "18", "def", {ang:Math.PI});
-      drawBall(W*0.32, 265, 0);
+      addPlayer(0, 0.04, "1", "gk", {pose:"idle"});
+      addPlayer(lerp(0.0, 0.90, t), lerp(0.60, midV - 0.02, t), "8", "def", {ring: over ? "#d94848" : "#e6b94c"});
+      addPlayer(1.04, midV + 0.05, "18", "def", {pose:"idle"});
+      addBall(-0.3, 0.66, 0);
     } else if(m === "timer_gk5"){
-      drawPlayer(W*0.62, topY + gBoxH + 16, "1", "gk", {ring: over ? "#d94848" : "#e6b94c"});
-      drawBall(W*0.62, topY + gBoxH, 0);
+      addPlayer(0.24, gBoxV + 0.03, "1", "gk", {pose:"idle", ring: over ? "#d94848" : "#e6b94c"});
+      addBall(0.24, gBoxV, 0);
     } else {
-      drawPlayer(W/2 + sx*0.3, 98, "1", "gk", {ring: over ? "#d94848" : "#e6b94c"});
-      drawBall(W/2 + sx*0.3 + 12, 104, 0.35);
+      addPlayer(0 + su*0.3, 0.22, "1", "gk", {pose:"gk_hold", ring: over ? "#d94848" : "#e6b94c"});
+      addBall(0 + su*0.3, 0.225, 22);
     }
-    drawTimerPill(curSec.toFixed(1), over);
+    postDraw = () => drawTimerPill(curSec.toFixed(1), over);
   } else if(m.startsWith("pen_")){
-    drawPlayer(W/2, topY + 14, "1", "gk");
-    drawPlayer(W/2, lerp(penY + 56, penY + 14, Math.min(t*1.8, 1)), "9", "att");
-    const encY = lerp(boxBottomY + 14, boxBottomY - 34, Math.min(t*2, 1));
-    drawPlayer(W*0.34, encY, "10", "att", {ring: showLines ? "#e6b94c" : null});
-    drawPlayer(W*0.66, boxBottomY + 14, "4", "def");
-    let bx = W/2, by = penY, alt = 0;
-    if(t > 0.45){
+    addPlayer(0, 0.02, "1", "gk", {pose: t>0.52 ? "gk_dive" : "idle", dir: m==="pen_encroach_yes" ? -1 : 1});
+    const kickV = lerp(penV + 0.18, penV + 0.03, Math.min(t*1.9, 1));
+    addPlayer(0, kickV, "9", "att", {pose: m==="pen_double_goal" && t>0.46 ? "fall" : "run", fallT: (t-0.46)/0.4, dir:-1});
+    const encV = lerp(boxV + 0.05, boxV - 0.14, Math.min(t*2, 1));
+    addPlayer(-0.36, encV, "10", "att", {ring: showLines ? "#e6b94c" : null});
+    addPlayer(0.36, boxV + 0.05, "4", "def", {pose:"idle"});
+
+    if(showLines) pLine(-boxU, boxV, boxU, boxV, "#e6b94c", 2.5, [6,4]);
+
+    if(t <= 0.45){
+      addBall(0, penV, 0);
+    } else {
       const k = (t - 0.45) / 0.55;
       if(m === "pen_encroach_yes"){
-        if(k < 0.5){ bx = lerp(W/2, W*0.46, k/0.5); by = lerp(penY, topY + 20, k/0.5); alt = 0.25; }
+        if(k < 0.5) addBall(lerp(0, -0.09, k/0.5), lerp(penV, 0.04, k/0.5), 14, 0, penV);
         else {
-          const rx = lerp(W*0.34, W*0.43, (k-0.5)/0.5);
-          const ry = lerp(boxBottomY - 34, topY + 62, (k-0.5)/0.5);
-          drawPlayer(rx, ry, "10", "att", {ring:"#d94848"});
-          bx = lerp(W*0.46, W*0.54, (k-0.5)/0.5); by = lerp(topY + 20, 16, (k-0.5)/0.5); alt = 0.2;
+          const kk = (k - 0.5) / 0.5;
+          addPlayer(lerp(-0.36, -0.14, kk), lerp(boxV - 0.14, 0.12, kk), "10", "att", {ring:"#d94848"});
+          addBall(lerp(-0.09, 0.08, kk), lerp(0.04, -0.02, kk), 12);
         }
       } else {
-        bx = lerp(W/2, W*0.56 + (m==="pen_double_goal" ? Math.sin(k*14)*10 : 0), k);
-        by = lerp(penY, 16, k); alt = Math.sin(k*Math.PI)*0.5;
+        addBall(lerp(0, 0.12 + (m==="pen_double_goal" ? Math.sin(k*14)*0.04 : 0), k), lerp(penV, -0.02, k), Math.sin(k*Math.PI)*24, 0, penV);
+        if(m==="pen_double_goal" && k < 0.35){
+          postDraw = () => drawImpact(0, penV, 8, "#e6b94c", "2 КАСАНИЯ!");
+        }
       }
     }
-    drawBall(bx, by, alt, W/2, penY);
-    if(showLines){
-      c.save(); c.strokeStyle = "#e6b94c"; c.lineWidth = 2.4; c.setLineDash([6,4]);
-      c.beginPath(); c.moveTo(W/2 - boxW/2, boxBottomY); c.lineTo(W/2 + boxW/2, boxBottomY); c.stroke();
-      c.setLineDash([]); c.restore();
-    }
   } else if(m === "ref_hit"){
-    drawPlayer(gkX, gkY, "1", "gk");
-    const rx = W*0.50 + sx*0.3, ry = 248;
-    const ax = W*0.26, ay = 300;
-    const dxp = W*0.74, dyp = 195;
-    drawPlayer(ax, ay, "10", "att", {ang:-0.6});
-    drawPlayer(dxp, dyp, "7", "def", {ang:2.4});
-    drawPlayer(rx, ry, "R", "ref", {ring:"#e6b94c"});
-    const bx = t < 0.5 ? lerp(ax+12, rx, t*2) : lerp(rx, dxp, (t-0.5)*2);
-    const by = t < 0.5 ? lerp(ay-8, ry, t*2) : lerp(ry, dyp, (t-0.5)*2);
-    drawBall(bx, by, 0.15, ax+12, ay-8);
-  } else if(m === "var_corner"){
-    drawPlayer(gkX, gkY, "1", "gk");
-    const ax = W*0.76, ay = 52;
-    drawPlayer(ax, ay, "9", "att", {ring: showLines ? "#e6b94c" : null});
-    drawPlayer(W*0.70, 74, "4", "def");
-    drawBall(lerp(W*0.62, W*0.80, t), lerp(115, 10, t), 0.2, W*0.62, 115);
-  } else if(m === "hold_into_box"){
-    drawPlayer(gkX, gkY, "1", "gk");
-    const x = W*0.64 + sx*0.4;
-    const ay = lerp(224, 126, t);
-    const dyP = ay + 26;
-    if(showLines){
-      c.save(); c.strokeStyle = "rgba(217,72,72,.8)"; c.lineWidth = 4;
-      c.beginPath(); c.moveTo(x, 224); c.lineTo(x, ay); c.stroke(); c.restore();
-    }
-    drawPlayer(x, ay, "7", "att");
-    drawPlayer(x + 5, dyP, "4", "def", {ang:-Math.PI/2, armOut:"front", ring: ay < boxBottomY ? "#d94848" : "#e6b94c"});
-    drawBall(x - 10, ay - 16, 0);
-  } else if(m.startsWith("hand_")){
-    drawPlayer(W*0.40, topY + 20, "1", "gk");
-    if(m === "hand_dogso_delib" || m === "hand_dogso_unint"){
-      const sx0 = W*0.46 + sx*0.4, sy0 = 192;
-      const defX = W*0.54 + sx*0.3, defY = topY + gBoxH - 4;
-      drawPlayer(sx0, sy0, "9", "att");
-      drawPlayer(defX, defY, "5", "def", {armOut:"side", ring: t > 0.55 ? "#d94848" : null});
-      const bx = t < 0.6 ? lerp(sx0, defX, t/0.6) : lerp(defX, defX + 36, (t-0.6)/0.4);
-      const by = t < 0.6 ? lerp(sy0 - 14, defY + 6, t/0.6) : lerp(defY + 6, defY + 34, (t-0.6)/0.4);
-      drawBall(bx, by, 0.35, sx0, sy0-14);
-    } else if(m === "hand_teammate"){
-      const p9x = W*0.42, p9y = 148, p10x = W*0.60, p10y = 116;
-      drawPlayer(p9x, p9y, "9", "att", {ring: showLines ? "#e6b94c" : null});
-      drawPlayer(p10x, p10y, "10", "att");
-      drawPlayer(W*0.50, 146, "4", "def");
-      let bx, by;
-      if(t < 0.45){ bx = lerp(W*0.24, p9x, t/0.45); by = lerp(210, p9y, t/0.45); }
-      else if(t < 0.72){ bx = lerp(p9x, p10x, (t-0.45)/0.27); by = lerp(p9y, p10y, (t-0.45)/0.27); }
-      else { bx = lerp(p10x, W*0.54, (t-0.72)/0.28); by = lerp(p10y, 16, (t-0.72)/0.28); }
-      drawBall(bx, by, 0.25);
+    addPlayer(0, 0.04, "1", "gk", {pose:"idle"});
+    const ru = 0.0 + su*0.3, rv = 0.60;
+    const au = -0.45, av = 0.78, du = 0.45, dv = 0.46;
+    addPlayer(au, av, "10", "att");
+    addPlayer(du, dv, "7", "def");
+    addPlayer(ru, rv, "R", "ref", {pose:"idle", ring:"#e6b94c"});
+    if(t < 0.5){
+      addBall(lerp(au + 0.04, ru, t*2), lerp(av - 0.02, rv, t*2), 8, au+0.04, av-0.02);
     } else {
-      const p9x = W*0.52, p9y = 112;
-      drawPlayer(p9x, p9y, "9", "att", {ring: t > 0.45 ? "#d94848" : null});
-      drawPlayer(W*0.46, 128, "4", "def");
-      const bx = t < 0.5 ? lerp(W*0.80, p9x, t*2) : lerp(p9x, W*0.54, (t-0.5)*2);
-      const by = t < 0.5 ? lerp(165, p9y, t*2) : lerp(p9y, 16, (t-0.5)*2);
-      drawBall(bx, by, 0.25, W*0.80, 165);
+      addBall(lerp(ru, du, (t-0.5)*2), lerp(rv, dv, (t-0.5)*2), 10, ru, rv);
+      postDraw = () => drawImpact(ru, rv, 18, "#e6b94c", "КОНТАКТ С СУДЬЁЙ");
+    }
+  } else if(m === "var_corner"){
+    addPlayer(0, 0.04, "1", "gk", {pose:"idle"});
+    addPlayer(0.54, 0.12, "9", "att", {ring: showLines ? "#e6b94c" : null});
+    addPlayer(0.42, 0.20, "4", "def");
+    addBall(lerp(0.32, 0.62, t), lerp(0.28, -0.05, t), 10, 0.32, 0.28);
+  } else if(m === "hold_into_box"){
+    addPlayer(0, 0.04, "1", "gk", {pose:"idle"});
+    const u = 0.26 + su*0.35;
+    const av = lerp(0.66, 0.34, Math.min(t*1.25, 1));
+    const fell = t > 0.74;
+    if(showLines) pLine(u, 0.66, u, av, "rgba(217,72,72,.85)", 4);
+    addPlayer(u, av, "7", "att", {pose: fell ? "fall" : "run", fallT: (t-0.74)/0.22, dir:1});
+    addPlayer(u + 0.02, av + 0.09, "4", "def", {pose:"hold", ring: av < boxV ? "#d94848" : "#e6b94c"});
+    addBall(u - 0.05, av - 0.06, 0);
+    if(t > 0.45 && t < 0.85){
+      postDraw = () => drawImpact(u, av + 0.02, 26, "#ff5a5a", av < boxV ? "ЗАХВАТ В ШТРАФНОЙ!" : "ЗАХВАТ ЗА МАЙКУ");
+    }
+  } else if(m.startsWith("hand_")){
+    addPlayer(-0.14, 0.05, "1", "gk", {pose:"gk_dive", dir:-1});
+    if(m === "hand_dogso_delib"){
+      // Deliberate outfield goalkeeper-style dive with hand!
+      const sU = -0.10 + su*0.3, sV = 0.50;
+      const dU = 0.08 + su*0.2, dV = 0.12;
+      addPlayer(sU, sV, "9", "att");
+      addPlayer(dU, dV, "5", "def", {pose: t>0.38 ? "hand_dive" : "idle", dir:1, ring: t>0.55 ? "#d94848" : null});
+      if(t < 0.58) addBall(lerp(sU, dU + 0.06, t/0.58), lerp(sV - 0.04, dV, t/0.58), 24, sU, sV-0.04);
+      else {
+        addBall(lerp(dU + 0.06, dU + 0.34, (t-0.58)/0.42), lerp(dV, dV + 0.14, (t-0.58)/0.42), 20);
+        postDraw = () => drawImpact(dU + 0.06, dV, 26, "#ff5a5a", "РУКА НА ЛИНИИ!");
+      }
+    } else if(m === "hand_dogso_unint"){
+      // Unnatural outstretched arm blocking shot
+      const sU = -0.10 + su*0.3, sV = 0.50;
+      const dU = 0.08 + su*0.2, dV = 0.16;
+      addPlayer(sU, sV, "9", "att");
+      addPlayer(dU, dV, "5", "def", {pose:"hand_high", dir:1, ring: t>0.55 ? "#e6b94c" : null});
+      if(t < 0.58) addBall(lerp(sU, dU + 0.08, t/0.58), lerp(sV - 0.04, dV, t/0.58), 32, sU, sV-0.04);
+      else {
+        addBall(lerp(dU + 0.08, dU + 0.28, (t-0.58)/0.42), lerp(dV, dV + 0.16, (t-0.58)/0.42), 22);
+        postDraw = () => drawImpact(dU + 0.08, dV, 42, "#e6b94c", "ОТСТАВЛЕННАЯ РУКА");
+      }
+    } else if(m === "hand_teammate"){
+      const u9 = -0.16, v9 = 0.36, u10 = 0.22, v10 = 0.24;
+      addPlayer(u9, v9, "9", "att", {pose:"hand_tuck", ring: showLines ? "#e6b94c" : null});
+      addPlayer(u10, v10, "10", "att");
+      addPlayer(0.02, 0.35, "4", "def");
+      if(t < 0.45) addBall(lerp(-0.52, u9, t/0.45), lerp(0.52, v9, t/0.45), 18, -0.52, 0.52);
+      else if(t < 0.72){
+        addBall(lerp(u9, u10, (t-0.45)/0.27), lerp(v9, v10, (t-0.45)/0.27), 12);
+        postDraw = () => drawImpact(u9, v9, 24, "#e6b94c", "ПРИЖАТАЯ РУКА");
+      } else addBall(lerp(u10, 0.08, (t-0.72)/0.28), lerp(v10, -0.02, (t-0.72)/0.28), 16);
+    } else {
+      // hand_scorer
+      const u9 = 0.06, v9 = 0.24;
+      addPlayer(u9, v9, "9", "att", {pose:"hand_tuck", ring: t>0.48 ? "#d94848" : null});
+      addPlayer(-0.08, 0.30, "4", "def");
+      if(t < 0.5) addBall(lerp(0.60, u9, t*2), lerp(0.40, v9, t*2), 22, 0.60, 0.40);
+      else {
+        addBall(lerp(u9, 0.08, (t-0.5)*2), lerp(v9, -0.02, (t-0.5)*2), 18);
+        postDraw = () => drawImpact(u9, v9, 24, "#ff5a5a", "РИКОШЕТ ОТ РУКИ");
+      }
     }
   } else {
-    // DOGSO / Slide tackle / Clean tackle / Advantage goal / Delayed RC
-    drawPlayer(gkX, gkY, "1", "gk");
-    const targetY = (m === "dogso_outside" || m === "var_second_yc") ? (boxBottomY + 34) : (m === "delayed_rc" ? 215 : 122);
-    const startY = isMid ? 305 : 275;
-    const ax = W*0.50 + sx*0.5;
-    const ay = lerp(startY, targetY, t);
-    const isSlide = (m === "dogso_attempt" || m === "var_second_yc" || m === "delayed_rc");
+    // SLIDE TACKLES / CLEAN TACKLE / DOGSO HOLD / ADVANTAGE GOAL / HIGH STUDS!
+    addPlayer(0, 0.04, "1", "gk", {pose: m==="dogso_adv_goal" && t>0.72 ? "gk_dive" : "idle", dir:1});
+    const isClean = (m === "var_second_yc");
+    const isHigh = (m === "delayed_rc");
     const isHold = (m === "dogso_hold" || m === "dogso_adv_goal");
-    const dxp = ax + (isSlide ? 24 : 4);
-    const dyp = ay + (isSlide ? 10 : 25);
+    const isSlide = !isHold;
 
-    if(isSlide && t > 0.45){
-      drawSkid(dxp + 18, dyp + 20, dxp, dyp);
-    }
-    drawPlayer(ax, ay, "9", "att");
-    drawPlayer(dxp, dyp, m === "delayed_rc" ? "6" : "4", "def", {
-      ang: isSlide ? Math.PI * 1.15 : -Math.PI/2,
-      tackle: isSlide && t > 0.5,
-      armOut: isHold ? "front" : null,
-      ring: t > 0.65 ? (m === "var_second_yc" ? "#28a86b" : "#d94848") : null
-    });
-    if(m === "dogso_adv_goal"){
-      const bx = t < 0.55 ? ax : lerp(ax, W*0.53, (t-0.55)/0.45);
-      const by = t < 0.55 ? ay - 16 : lerp(ay - 16, 16, (t-0.55)/0.45);
-      drawBall(bx, by, t>0.55 ? 0.35 : 0);
-    } else if(m === "var_second_yc"){
-      const bx = t < 0.65 ? ax : lerp(ax, ax - 64, (t-0.65)/0.35);
-      const by = t < 0.65 ? ay - 16 : lerp(ay - 16, ay - 38, (t-0.65)/0.35);
-      drawBall(bx, by, 0.1);
+    const startV = isMid ? 0.80 : 0.72;
+    const hitV = (m === "dogso_outside" || isClean) ? (boxV + 0.10) : (isHigh ? 0.56 : 0.30);
+    const au = 0.0 + su*0.45;
+    const hitT = 0.56;
+
+    if(isHold){
+      const av = lerp(startV, hitV, Math.min(t / 0.72, 1));
+      const fell = (m === "dogso_hold" && t > 0.68);
+      addPlayer(au, av, "9", "att", {pose: fell ? "fall" : "run", fallT: (t-0.68)/0.25, dir:1});
+      addPlayer(au + 0.02, av + (m==="dogso_adv_goal" && t>0.58 ? 0.14 : 0.08), "4", "def", {
+        pose:"hold", ring: t>0.48 ? "#d94848" : null
+      });
+      if(m === "dogso_adv_goal"){
+        if(t < 0.60) addBall(au, av - 0.06, 0);
+        else addBall(lerp(au, 0.08, (t-0.60)/0.40), lerp(av - 0.06, -0.02, (t-0.60)/0.40), 16);
+        if(t > 0.36 && t < 0.62) postDraw = () => drawImpact(au, av + 0.02, 26, "#28a86b", "УСТОЯЛ — ПРЕИМУЩЕСТВО!");
+      } else {
+        addBall(au + 0.05, av - 0.08, 0);
+        if(t > 0.55) postDraw = () => drawImpact(au, av + 0.02, 26, "#ff5a5a", "ЗАХВАТ ЗА МАЙКУ");
+      }
+    } else if(isClean){
+      // CLEAN SLIDE TACKLE: defender hits BALL first, knocks it away cleanly, attacker hops over!
+      const av = lerp(startV, hitV - 0.04, t);
+      const du = lerp(au + 0.34, au + 0.06, Math.min(t / hitT, 1));
+      const dv = lerp(hitV + 0.16, hitV - 0.02, Math.min(t / hitT, 1));
+      if(t > 0.34) drawSkid25D(au + 0.28, hitV + 0.12, du, dv);
+      addPlayer(au, av, "9", "att", {pose: t > hitT ? "hop" : "run"});
+      addPlayer(du, dv, "4", "def", {pose: t > 0.34 ? "slide" : "run", dir: -1, ring: t > hitT ? "#28a86b" : null});
+      if(t < hitT){
+        addBall(au, av - 0.05, 0);
+      } else {
+        const k = (t - hitT) / (1 - hitT);
+        addBall(lerp(au, au - 0.44, k), lerp(hitV - 0.04, hitV - 0.18, k), Math.sin(k*Math.PI)*10);
+        postDraw = () => drawImpact(au - 0.02, hitV - 0.03, 6, "#28a86b", "ЧИСТО В МЯЧ!");
+      }
     } else {
-      drawBall(ax, ay - 16, 0);
-    }
-    if(t > 0.68 && showLines){
-      c.beginPath(); c.arc(ax, targetY + 4, 26, 0, Math.PI*2);
-      c.strokeStyle = m === "var_second_yc" ? "#28a86b" : "#e6b94c";
-      c.lineWidth = 2.4; c.stroke();
+      // FOUL SLIDE TACKLE (Late tackle or High Studs) -> IMPACT + ATTACKER FALLS ON TURF!
+      const av = t < hitT ? lerp(startV, hitV, t / hitT) : lerp(hitV, hitV - 0.05, (t - hitT) / (1 - hitT));
+      const du = lerp(au + 0.34, au + 0.05, Math.min(t / hitT, 1));
+      const dv = lerp(hitV + 0.14, hitV + 0.02, Math.min(t / hitT, 1));
+      if(t > 0.34) drawSkid25D(au + 0.28, hitV + 0.11, du, dv);
+      addPlayer(au, av, "9", "att", {pose: t > hitT ? "fall" : "run", fallT: (t - hitT) / 0.30, dir: -1});
+      addPlayer(du, dv, isHigh ? "6" : "4", "def", {
+        pose: t > 0.34 ? "slide" : "run", dir: -1, highStuds: isHigh, ring: t > hitT ? "#d94848" : null
+      });
+      // Attacker pokes ball ahead before defender arrives late into legs!
+      if(t < hitT * 0.82) addBall(au, av - 0.05, 0);
+      else addBall(lerp(au, au - 0.10, (t - hitT*0.82)/(1 - hitT*0.82)), lerp(hitV - 0.05, hitV - 0.24, (t - hitT*0.82)/(1 - hitT*0.82)), 4);
+      if(t > hitT){
+        postDraw = () => drawImpact(au, hitV, isHigh ? 14 : 6, "#ff5a5a", isHigh ? "ШИПЫ В ГОЛЕНОСТОП!" : "КОНТАКТ ПО НОГАМ!");
+      }
     }
   }
+
+  // Z-sort all players & ball by depth v so foreground overlaps background naturally
+  drawQueue.sort((a, b) => a.v - b.v);
+  for(const item of drawQueue){
+    if(item.type === "player") renderPlayer25D(item);
+    else renderBall25D(item);
+  }
+  if(postDraw) postDraw();
 }
 
-/* CAMERA 2: BROADCAST SIDE-ELEVATION CLOSE-UP (shows arms, cleats, armpit line, goal line!) */
+/* CAMERA 2: BROADCAST SIDE-ELEVATION CLOSE-UP (shows arms, cleats, armpit line, falling!) */
 function renderSideCloseUp(c, ep, t, opts){
   const W = c.canvas.width, H = c.canvas.height;
   const showLines = opts.showLines;
   const isCalib = !!opts.calib;
-  const groundY = 315;
+  const groundY = 318;
 
-  // Stadium backdrop + pitch ground
   const sky = c.createLinearGradient(0, 0, 0, groundY);
-  sky.addColorStop(0, "#091410"); sky.addColorStop(1, "#122920");
+  sky.addColorStop(0, "#08120e"); sky.addColorStop(1, "#122a20");
   c.fillStyle = sky; c.fillRect(0, 0, W, groundY);
-  // Subtle stadium tiers
   c.fillStyle = "rgba(255,255,255,.04)";
-  c.fillRect(0, 58, W, 24); c.fillRect(0, 96, W, 30);
-  // Pitch turf cross-section
+  c.fillRect(0, 62, W, 22); c.fillRect(0, 98, W, 28);
   c.fillStyle = "#165233"; c.fillRect(0, groundY, W, H - groundY);
   c.fillStyle = "rgba(255,255,255,.78)"; c.fillRect(0, groundY - 2, W, 4);
 
   if(!ep) return;
   const m = ep.mode;
 
-  // Helper: Draw side-view silhouette runner/player
   function drawSideBody(x, y, dir, jersey, shorts, num, pose){
     const p = pose || {};
     c.save();
     c.translate(x, y);
-    // Shadow
     c.fillStyle = "rgba(0,0,0,.35)";
-    c.beginPath(); c.ellipse(0, 2, 26, 6, 0, 0, Math.PI*2); c.fill();
-
-    // Legs
+    c.beginPath(); c.ellipse(0, 2, p.slide || p.fall ? 34 : 24, 6, 0, 0, Math.PI*2); c.fill();
     c.lineCap = "round";
+
     if(p.slide){
-      // Sliding defender low to turf
+      // Vivid horizontal slide tackle
       c.strokeStyle = shorts; c.lineWidth = 14;
       c.beginPath(); c.moveTo(-24*dir, -16); c.lineTo(14*dir, -10); c.stroke();
       c.strokeStyle = "#f2c6a0"; c.lineWidth = 10;
-      c.beginPath(); c.moveTo(14*dir, -10); c.lineTo(44*dir, p.highStuds ? -34 : -8); c.stroke();
-      // Cleat / studs
-      c.fillStyle = p.highStuds ? "#ff5a5a" : "#111";
-      c.fillRect(42*dir - (dir<0?10:0), (p.highStuds ? -42 : -15), 10, 12);
-      // Torso leaning back
+      c.beginPath(); c.moveTo(14*dir, -10); c.lineTo(48*dir, p.highStuds ? -38 : -8); c.stroke();
+      c.fillStyle = p.highStuds ? "#ff4040" : "#111";
+      c.fillRect(46*dir - (dir<0?12:0), (p.highStuds ? -47 : -15), 12, 13);
       c.strokeStyle = jersey; c.lineWidth = 22;
-      c.beginPath(); c.moveTo(-24*dir, -18); c.lineTo(-44*dir, -48); c.stroke();
-      // Head
-      c.fillStyle = "#f2c6a0"; c.beginPath(); c.arc(-50*dir, -62, 11, 0, Math.PI*2); c.fill();
+      c.beginPath(); c.moveTo(-24*dir, -18); c.lineTo(-46*dir, -48); c.stroke();
+      c.fillStyle = "#f2c6a0"; c.beginPath(); c.arc(-52*dir, -62, 11, 0, Math.PI*2); c.fill();
       c.restore(); return;
     }
 
-    const stride = Math.sin((p.phase || t*8)) * 18;
-    // Back leg
+    if(p.fall){
+      const ft = Math.max(0, Math.min(1, p.fallT != null ? p.fallT : 1));
+      c.translate(ft * 26 * dir, -12 + ft * 10);
+      c.rotate(ft * 1.38 * dir);
+    }
+
+    const hop = p.hop ? Math.abs(Math.sin(t*10))*24 : 0;
+    c.translate(0, -hop);
+
+    const stride = p.still ? 0 : Math.sin((p.phase || t*8)) * 18;
     c.strokeStyle = "#d9a982"; c.lineWidth = 10;
     c.beginPath(); c.moveTo(-4*dir, -56); c.lineTo((-16 - stride)*dir, -6); c.stroke();
-    // Front leg
     c.strokeStyle = "#f2c6a0"; c.lineWidth = 11;
     c.beginPath(); c.moveTo(4*dir, -56); c.lineTo((18 + stride)*dir, -6); c.stroke();
-    // Boots
     c.fillStyle = "#111";
     c.fillRect((14 + stride)*dir, -9, 13*dir, 7);
     c.fillRect((-20 - stride)*dir, -9, 13*dir, 7);
 
-    // Shorts
-    c.fillStyle = shorts;
-    c.beginPath(); c.roundRect(-14, -74, 28, 28, 6); c.fill();
-
-    // Torso
-    c.fillStyle = jersey;
-    c.beginPath(); c.roundRect(-15, -124, 30, 54, 9); c.fill();
+    c.fillStyle = shorts; c.beginPath(); c.roundRect(-14, -74, 28, 28, 6); c.fill();
+    c.fillStyle = jersey; c.beginPath(); c.roundRect(-15, -124, 30, 54, 9); c.fill();
     c.strokeStyle = "#0a1410"; c.lineWidth = 2; c.stroke();
 
-    // Arm (normal, raised, holding, or outstretched trap!)
     c.strokeStyle = "#f2c6a0"; c.lineWidth = 9;
     c.beginPath();
-    if(p.armTrap){
-      // Extended forward/backward arm (offside trap!)
-      c.moveTo(8*dir, -112); c.lineTo(48*dir, -98);
-    } else if(p.armHigh){
-      // Unnaturally raised arm (handball!)
-      c.moveTo(10*dir, -112); c.lineTo(44*dir, -152);
-    } else if(p.armNatural){
-      c.moveTo(8*dir, -110); c.lineTo(14*dir, -76);
-    } else if(p.holdFront){
-      c.moveTo(10*dir, -110); c.lineTo(46*dir, -104);
-    } else if(p.refHand){
-      c.moveTo(8*dir, -112); c.lineTo(14*dir, -164);
-    } else {
-      c.moveTo(4*dir, -110); c.lineTo((18 - stride*0.6)*dir, -80);
-    }
+    if(p.armTrap){ c.moveTo(8*dir, -112); c.lineTo(48*dir, -98); }
+    else if(p.armHigh){ c.moveTo(10*dir, -112); c.lineTo(44*dir, -152); }
+    else if(p.armNatural){ c.moveTo(8*dir, -110); c.lineTo(14*dir, -76); }
+    else if(p.holdFront){ c.moveTo(10*dir, -110); c.lineTo(48*dir, -104); }
+    else if(p.refHand){ c.moveTo(8*dir, -112); c.lineTo(14*dir, -164); }
+    else { c.moveTo(4*dir, -110); c.lineTo((18 - stride*0.6)*dir, -80); }
     c.stroke();
 
-    // Head
-    c.fillStyle = "#f2c6a0";
-    c.beginPath(); c.arc(2*dir, -140, 12.5, 0, Math.PI*2); c.fill();
-    c.fillStyle = "#1c221f";
-    c.beginPath(); c.arc(0, -144, 12, Math.PI, Math.PI*2); c.fill();
+    c.fillStyle = "#f2c6a0"; c.beginPath(); c.arc(2*dir, -140, 12.5, 0, Math.PI*2); c.fill();
+    c.fillStyle = "#1c221f"; c.beginPath(); c.arc(0, -144, 12, Math.PI, Math.PI*2); c.fill();
 
-    // Number
     c.fillStyle = jersey === "#f0faf4" || jersey === "#ebb946" ? "#0c1713" : "#fff";
     c.font = "bold 14px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
     c.fillText(num, 0, -98);
@@ -1801,14 +2105,10 @@ function renderSideCloseUp(c, ep, t, opts){
   }
 
   if(m.startsWith("offside")){
-    // Side view: Attack goes LEFT -> RIGHT toward goal on right!
-    const defX = 300;
-    const attX = m === "offside_delib" ? 345 : 356;
-    drawSideBody(defX, groundY, 1, "#e04848", "#241616", "4", {armTrap:true, phase: 0.4});
-    drawSideBody(attX, groundY, 1, "#f0faf4", "#1b3329", "9", {phase: 0.9});
-    const defShoulderX = defX + 16; // = 316 -> 316/560 = 0.564
-    const defHandX = defX + 48;     // = 348 -> trap!
-    const attShoulderX = attX + 16;
+    const defX = 300, attX = m === "offside_delib" ? 345 : 356;
+    drawSideBody(defX, groundY, 1, "#e04848", "#241616", "4", {armTrap:true, phase: 0.4, still:true});
+    drawSideBody(attX, groundY, 1, "#f0faf4", "#1b3329", "9", {phase: 0.9, still:true});
+    const defShoulderX = defX + 16, attShoulderX = attX + 16;
 
     if(isCalib){
       const ux = varUserLine * W;
@@ -1827,25 +2127,23 @@ function renderSideCloseUp(c, ep, t, opts){
       c.strokeStyle = "#4e9af1"; c.beginPath(); c.moveTo(defShoulderX, 34); c.lineTo(defShoulderX, groundY + 8); c.stroke();
       c.strokeStyle = "#ff5a5a"; c.beginPath(); c.moveTo(attShoulderX, 34); c.lineTo(attShoulderX, groundY + 8); c.stroke();
       c.setLineDash([]); c.restore();
-      drawTag(18, 22, "Синяя = плечо/корпус ЗАЩ (рука не считается!)", "#4e9af1");
+      drawTag(18, 22, "Синяя = плечо ЗАЩ (рука не считается!)", "#4e9af1");
       drawTag(18, 50, "Красная = атакующая часть тела АТК", "#ff7676");
     }
     drawSideBall(lerp(90, 440, t), lerp(230, 210, t) - Math.sin(t*Math.PI)*55);
   } else if(m.startsWith("hand_")){
-    // Close-up showing T-shirt / armpit boundary line!
     const isNatural = (m === "hand_scorer" || m === "hand_teammate");
-    drawSideBody(280, groundY, 1, isNatural ? "#f0faf4" : "#e04848", "#1a2822", isNatural ? "9" : "5", {
-      armHigh: !isNatural, armNatural: isNatural, phase: 0
+    drawSideBody(275, groundY, 1, isNatural ? "#f0faf4" : "#e04848", "#1a2822", isNatural ? "9" : "5", {
+      armHigh: !isNatural, armNatural: isNatural, still:true
     });
     if(showLines){
-      // Armpit line
       c.save(); c.setLineDash([6,4]); c.strokeStyle = "#28a86b"; c.lineWidth = 2;
-      c.beginPath(); c.moveTo(220, groundY - 102); c.lineTo(360, groundY - 102); c.stroke();
+      c.beginPath(); c.moveTo(215, groundY - 102); c.lineTo(355, groundY - 102); c.stroke();
       c.restore();
-      drawTag(20, 24, "Зелёный пунктир = граница подмышки (выше — плечо)", "#62d198");
-      drawTag(20, 52, isNatural ? "Рука в естественном положении" : "Рука неестественно увеличивает площадь тела", isNatural ? "#e6b94c" : "#ff7676");
+      drawTag(18, 22, "Зелёный пунктир = граница подмышки (выше — плечо)", "#62d198");
+      drawTag(18, 50, isNatural ? "Рука прижата в естественном положении" : "Рука неестественно увеличена в объёме", isNatural ? "#e6b94c" : "#ff7676");
     }
-    const bx = lerp(470, isNatural ? 298 : 322, Math.min(t*1.4, 1));
+    const bx = lerp(465, isNatural ? 293 : 318, Math.min(t*1.4, 1));
     const by = lerp(190, isNatural ? groundY - 82 : groundY - 148, Math.min(t*1.4, 1));
     drawSideBall(bx, by);
     if(t > 0.65){
@@ -1853,49 +2151,51 @@ function renderSideCloseUp(c, ep, t, opts){
       c.strokeStyle = "#ff5a5a"; c.lineWidth = 3; c.stroke();
     }
   } else if(m.startsWith("timer_")){
-    // Referee raising hand with visual 5-second countdown
     const lim = m==="timer_8s" ? 8.0 : m==="timer_sub10" ? 10.0 : 5.0;
     const sec = t * (ep.timerVal || 8.6);
     const over = sec >= lim;
-    drawSideBody(190, groundY, 1, "#1c2420", "#111", "R", {refHand:true, phase:0});
-    drawSideBody(370, groundY, -1, m==="timer_sub10" ? "#e04848" : "#ebb946", "#18241e", m==="timer_sub10" ? "8" : "1", {phase: m==="timer_sub10" ? t*4 : 0});
-    if(m !== "timer_sub10") drawSideBall(345, groundY - 96);
-    drawTag(24, 24, `ВИЗУАЛЬНЫЙ ОТСЧЁТ СУДЬИ: ${sec.toFixed(1)} с (лимит ${lim} с)`, over ? "#ff7676" : "#e6b94c");
+    drawSideBody(185, groundY, 1, "#1c2420", "#111", "R", {refHand:true, still:true});
+    drawSideBody(375, groundY, -1, m==="timer_sub10" ? "#e04848" : "#ebb946", "#18241e", m==="timer_sub10" ? "8" : "1", {still: m!=="timer_sub10", phase: t*4});
+    if(m !== "timer_sub10") drawSideBall(348, groundY - 96);
+    drawTag(20, 24, `ВИЗУАЛЬНЫЙ ОТСЧЁТ СУДЬИ: ${sec.toFixed(1)} с (лимит ${lim} с)`, over ? "#ff7676" : "#e6b94c");
   } else if(m.startsWith("pen_")){
-    // Side close-up of penalty spot / double touch / goalkeeper line
-    c.fillStyle = "#fff"; c.fillRect(140, groundY - 3, 8, 6); // spot
-    drawSideBody(lerp(80, 132, Math.min(t*1.8, 1)), groundY, 1, "#f0faf4", "#1b3329", "9", {phase: t*6});
-    drawSideBody(455, groundY, -1, "#ebb946", "#18241e", "1", {phase: 0});
-    // Goal post on right
+    c.fillStyle = "#fff"; c.fillRect(140, groundY - 3, 8, 6);
+    drawSideBody(lerp(80, 132, Math.min(t*1.8, 1)), groundY, 1, "#f0faf4", "#1b3329", "9", {fall: m==="pen_double_goal" && t>0.46, fallT:(t-0.46)/0.4});
+    drawSideBody(455, groundY, -1, "#ebb946", "#18241e", "1", {still:true});
     c.strokeStyle = "#fff"; c.lineWidth = 6;
     c.beginPath(); c.moveTo(475, groundY); c.lineTo(475, 110); c.stroke();
     const bx = t < 0.45 ? 148 : lerp(148, 495, (t-0.45)/0.55);
     const by = t < 0.45 ? groundY - 10 : lerp(groundY - 10, 175, (t-0.45)/0.55);
     drawSideBall(bx, by);
-    if(m === "pen_double_goal" && t > 0.42){
-      drawTag(24, 24, "Опорная нога случайно коснулась мяча сразу после удара!", "#e6b94c");
-    } else {
-      drawTag(24, 24, "Контроль линии ворот и момента удара по мячу", "#62d198");
-    }
+    drawTag(20, 24, m==="pen_double_goal" ? "Поскользнулся — случайное двойное касание!" : "Контроль линии ворот и удара", "#e6b94c");
   } else {
-    // Tackle / Hold / Clean tackle / High studs close-up!
     const isHold = (m === "dogso_hold" || m === "hold_into_box" || m === "dogso_adv_goal");
     const isClean = (m === "var_second_yc");
     const isHigh = (m === "delayed_rc");
-    const attX = lerp(220, 315, t);
-    const defX = isHold ? attX - 46 : lerp(410, 355, t);
-    drawSideBody(attX, groundY, 1, "#f0faf4", "#1b3329", "9", {phase: t*7});
+    const hitT = 0.56;
+    const attX = lerp(200, 305, Math.min(t/0.75, 1));
+    const defX = isHold ? attX - 50 : lerp(430, 352, Math.min(t/hitT, 1));
+    const attFell = (!isClean && m !== "dogso_adv_goal" && t > hitT);
+
+    drawSideBody(attX, groundY, 1, "#f0faf4", "#1b3329", "9", {
+      fall: attFell, fallT: (t - hitT)/0.30, hop: isClean && t > hitT
+    });
     if(isHold){
-      drawSideBody(defX, groundY, 1, "#e04848", "#241616", "4", {holdFront:true, phase: t*7});
-      drawSideBall(attX + 28, groundY - 10);
-      if(showLines) drawTag(24, 24, "Захват за футболку — попытки сыграть в мяч нет!", "#ff7676");
+      drawSideBody(defX, groundY, 1, "#e04848", "#241616", "4", {holdFront:true});
+      drawSideBall(attX + 34, groundY - 10);
+      if(showLines) drawTag(20, 24, "Захват за футболку двумя руками — попытки сыграть в мяч нет!", "#ff7676");
     } else {
-      drawSideBody(defX, groundY, -1, "#e04848", "#241616", isHigh ? "6" : "4", {slide: t>0.35, highStuds: isHigh});
-      drawSideBall(isClean && t>0.6 ? attX + 75 : attX + 26, groundY - 10);
+      drawSideBody(defX, groundY, -1, "#e04848", "#241616", isHigh ? "6" : "4", {slide: t>0.32, highStuds: isHigh});
+      const ballX = isClean && t > hitT ? lerp(attX + 26, attX + 170, (t-hitT)/(1-hitT)) : attX + 30;
+      drawSideBall(ballX, groundY - 10);
+      if(t > hitT){
+        c.beginPath(); c.arc(attX + 18, groundY - (isHigh ? 36 : 12), 20, 0, Math.PI*2);
+        c.strokeStyle = isClean ? "#28a86b" : "#ff5a5a"; c.lineWidth = 3; c.stroke();
+      }
       if(showLines){
-        if(isClean) drawTag(24, 24, "Защитник чисто выбивает мяч без контакта с ногой!", "#62d198");
-        else if(isHigh) drawTag(24, 24, "Открытые шипы в голеностоп — чрезмерная сила!", "#ff7676");
-        else drawTag(24, 24, "Попытка сыграть в мяч, но запоздалый контакт с ногой", "#e6b94c");
+        if(isClean) drawTag(20, 24, "Защитник чисто выбивает мяч — нападающий перепрыгивает!", "#62d198");
+        else if(isHigh) drawTag(20, 24, "Открытые шипы в голеностоп — падение и прямая 🟥 КК!", "#ff7676");
+        else drawTag(20, 24, "Запоздалый подкат по ногам — нападающий сбит!", "#e6b94c");
       }
     }
   }
@@ -2244,8 +2544,8 @@ function resolveLiveEpisode(isOk, title, body, gradeDelta, tempDelta, shortLog){
 function toggleLiveSideReplay(){
   if(!liveMatch) return;
   liveMatch.sideReplay = !liveMatch.sideReplay;
-  document.getElementById("lvSideReplayBtn").textContent = liveMatch.sideReplay ? "Вид сверху" : "Крупно сбоку";
-  document.getElementById("lvCamTag").textContent = liveMatch.sideReplay ? "Крупный план" : "Половина поля ↑";
+  document.getElementById("lvSideReplayBtn").textContent = liveMatch.sideReplay ? "ТВ 2.5D" : "Крупно сбоку";
+  document.getElementById("lvCamTag").textContent = liveMatch.sideReplay ? "Крупный план" : "ТВ 2.5D";
 }
 
 function nextLiveEpisode(){
