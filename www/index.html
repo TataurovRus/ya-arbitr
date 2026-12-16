@@ -106,10 +106,28 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:16/10}
 
 .hidden{display:none!important}
 
+
+/* Main Menu */
+.app.is-home{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.brand{cursor:pointer}
+.menu-head{margin:2px 0 14px}
+.menu-head h1{margin:0 0 4px;font-size:21px;font-weight:800;letter-spacing:-.025em}
+.menu-head p{margin:0;font-size:13px;color:var(--muted)}
+.menu-list{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.menu-card{width:100%;text-align:left;display:flex;align-items:center;gap:13px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--text);transition:border-color .15s,background .15s}
+.menu-card:active{background:var(--panel2);border-color:var(--accent)}
+.menu-ico{flex:0 0 44px;width:44px;height:44px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent-hi)}
+.menu-ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.menu-body{flex:1;min-width:0}
+.menu-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.menu-name{font-size:16px;font-weight:750;letter-spacing:-.015em}
+.menu-sub{font-size:12.5px;color:var(--muted);line-height:1.35}
+.menu-arrow{flex:0 0 auto;color:var(--muted);font-size:20px;line-height:1;font-weight:400;padding-left:2px}
+
 /* Bottom Navigation */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
-.nav-in{max-width:740px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.nav-btn{border:0;background:transparent;color:var(--muted);padding:7px 4px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:650}
+.nav-in{max-width:740px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.nav-btn{border:0;background:transparent;color:var(--muted);padding:7px 2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:650;white-space:nowrap}
 .nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .nav-btn.active{background:var(--accent-bg);color:var(--accent-hi)}
 
@@ -124,7 +142,7 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:16/10}
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand">
+    <div class="brand" onclick="switchTab('home')" role="button" tabindex="0">
       <div class="brand-mark"><img src="icon-192.png" alt="Я — Арбитр"></div>
       <div>
         <div class="brand-title">Я — Арбитр</div>
@@ -132,12 +150,95 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:16/10}
       </div>
     </div>
     <div class="top-actions">
+      <button class="chip-btn hidden" id="topMenuBtn" onclick="switchTab('home')">← Меню</button>
       <button class="chip-btn" id="themeBtn" onclick="toggleTheme()">Светлая</button>
     </div>
   </header>
 
+  <!-- ==================== MAIN MENU ==================== -->
+  <section id="tab-home">
+    <div class="menu-head">
+      <h1>Главное меню</h1>
+      <p>Выберите раздел тренировки по Правилам игры IFAB 2026/27</p>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:14px">
+      <div class="stat-box"><b id="hmVar">0/100</b><span>2D ВАР</span></div>
+      <div class="stat-box"><b id="hmVerdict">0/40</b><span>Вердикт</span></div>
+      <div class="stat-box"><b id="hmTests">0/380</b><span>Тесты</span></div>
+    </div>
+
+    <div class="menu-list">
+      <button class="menu-card" onclick="switchTab('var')">
+        <div class="menu-ico">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
+        </div>
+        <div class="menu-body">
+          <div class="menu-top">
+            <span class="menu-name">2D ВАР</span>
+            <span class="badge green" id="hmVarBadge">100 эпизодов</span>
+          </div>
+          <div class="menu-sub">Тактический монитор, линии офсайда, таймеры 5/8/10 сек и режим «Вслепую»</div>
+        </div>
+        <span class="menu-arrow">›</span>
+      </button>
+
+      <button class="menu-card" onclick="switchTab('verdict')">
+        <div class="menu-ico">
+          <svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <div class="menu-body">
+          <div class="menu-top">
+            <span class="menu-name">Вердикт</span>
+            <span class="badge" id="hmVerdictBadge">40 ситуаций</span>
+          </div>
+          <div class="menu-sub">Пошаговое решение: возобновление, 🟨/🟥 карточка и деталь процедуры</div>
+        </div>
+        <span class="menu-arrow">›</span>
+      </button>
+
+      <button class="menu-card" onclick="switchTab('tests')">
+        <div class="menu-ico">
+          <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+        </div>
+        <div class="menu-body">
+          <div class="menu-top">
+            <span class="menu-name">Тесты</span>
+            <span class="badge" id="hmTestsBadge">380 вопросов</span>
+          </div>
+          <div class="menu-sub">Все Правила игры с пояснениями, новинки 2026/27, задачи ⭐ и экзамен</div>
+        </div>
+        <span class="menu-arrow">›</span>
+      </button>
+
+      <button class="menu-card" onclick="switchTab('stats')">
+        <div class="menu-ico">
+          <svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg>
+        </div>
+        <div class="menu-body">
+          <div class="menu-top">
+            <span class="menu-name">Статистика</span>
+            <span class="badge" id="hmAccBadge">Точность: —</span>
+          </div>
+          <div class="menu-sub">Прогресс, список ошибок, шпаргалка IFAB 2026/27 и резервная копия</div>
+        </div>
+        <span class="menu-arrow">›</span>
+      </button>
+    </div>
+
+    <div id="hmErrCard" class="card hidden" style="padding:12px 14px">
+      <div class="row">
+        <div>
+          <div style="font-weight:700;font-size:14px">Работа над ошибками</div>
+          <div class="small muted" id="hmErrText">В списке 0 вопросов</div>
+        </div>
+        <button class="btn sm" onclick="startErrorsFromStats()">Разобрать</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== TAB 1: 2D ВАР ==================== -->
-  <section id="tab-var">
+  <section id="tab-var" class="hidden">
     <div class="pills" id="varCats"></div>
 
     <div class="card">
@@ -391,9 +492,13 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:16/10}
 </div>
 
 <!-- Bottom Navigation -->
-<nav class="nav">
+<nav class="nav hidden" id="bottomNav">
   <div class="nav-in">
-    <button class="nav-btn active" data-tab="var" onclick="switchTab('var')">
+    <button class="nav-btn" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+      Меню
+    </button>
+    <button class="nav-btn" data-tab="var" onclick="switchTab('var')">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
       2D ВАР
     </button>
@@ -462,14 +567,47 @@ function toggleTheme(){
 }
 
 /* Navigation & Android hardware Back button */
-let activeTab = "var";
+let activeTab = "home";
 let lastBackPress = 0;
+
+function renderHome(){
+  const vOk = Object.values(state.varSolved).filter(Boolean).length;
+  const vdOk = Object.values(state.verdictSolved).filter(Boolean).length;
+  const tKeys = Object.keys(state.testAnswered);
+  const tVals = Object.values(state.testAnswered);
+  const tAcc = tVals.length ? Math.round(tVals.filter(Boolean).length / tVals.length * 100) + "%" : "—";
+
+  const varLen = (window.VAR_EPISODES || []).length;
+  const vdLen = (window.VERDICT_CASES || []).length;
+  const qLen = (window.QUESTIONS || []).length;
+
+  document.getElementById("hmVar").textContent = `${vOk}/${varLen}`;
+  document.getElementById("hmVerdict").textContent = `${vdOk}/${vdLen}`;
+  document.getElementById("hmTests").textContent = `${tKeys.length}/${qLen}`;
+  document.getElementById("hmVarBadge").textContent = vOk ? `Пройдено: ${vOk}/${varLen}` : `${varLen} эпизодов`;
+  document.getElementById("hmVerdictBadge").textContent = vdOk ? `Пройдено: ${vdOk}/${vdLen}` : `${vdLen} ситуаций`;
+  document.getElementById("hmTestsBadge").textContent = tKeys.length ? `Отвечено: ${tKeys.length}/${qLen}` : `${qLen} вопросов`;
+  document.getElementById("hmAccBadge").textContent = `Точность: ${tAcc}`;
+
+  const errCnt = state.testErrors.length;
+  const errCard = document.getElementById("hmErrCard");
+  errCard.classList.toggle("hidden", errCnt === 0);
+  if(errCnt > 0){
+    document.getElementById("hmErrText").textContent = `Накопилось вопросов для повторения: ${errCnt}`;
+  }
+}
+
 function switchTab(tab){
   activeTab = tab;
-  ["var","verdict","tests","stats"].forEach(t => {
+  ["home","var","verdict","tests","stats"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
   });
+  const isHome = tab === "home";
+  document.getElementById("bottomNav").classList.toggle("hidden", isHome);
+  document.getElementById("topMenuBtn").classList.toggle("hidden", isHome);
+  document.querySelector(".app").classList.toggle("is-home", isHome);
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  if(tab === "home") renderHome();
   if(tab === "stats") renderStats();
   if(tab === "verdict") renderVerdict();
   if(tab === "tests") updatePoolCount();
@@ -494,8 +632,8 @@ function switchTab(tab){
         exitTest();
         return;
       }
-      if(activeTab !== "var"){
-        switchTab("var");
+      if(activeTab !== "home"){
+        switchTab("home");
         return;
       }
       const now = Date.now();
@@ -1325,6 +1463,7 @@ applyTheme();
 initVarCats();
 loadVarEpisode();
 initTestsUI();
+switchTab("home");
 requestAnimationFrame(animLoop);
 </script>
 </body>
