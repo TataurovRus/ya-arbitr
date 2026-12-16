@@ -1,0 +1,137 @@
+name: Build Ya-Arbitr Android (APK & AAB)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform & sync web assets
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Generate Android icons and splash screen
+        run: npx capacitor-assets generate --android
+
+      - name: Configure Android version, SDK 35 and security flags
+        run: |
+          python3 - <<'PY'
+          import re
+          # 1. Set versionCode, versionName, compileSdk/targetSdk 35
+          vfile = 'android/variables.gradle'
+          with open(vfile, 'r', encoding='utf-8') as f:
+              txt = f.read()
+          txt = re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 24', txt)
+          txt = re.sub(r'compileSdkVersion\s*=\s*\d+', 'compileSdkVersion = 35', txt)
+          txt = re.sub(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 35', txt)
+          with open(vfile, 'w', encoding='utf-8') as f:
+              f.write(txt)
+
+          bfile = 'android/app/build.gradle'
+          with open(bfile, 'r', encoding='utf-8') as f:
+              btxt = f.read()
+          btxt = re.sub(r'versionCode\s+\d+', 'versionCode 1', btxt)
+          btxt = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.0.0"', btxt)
+          with open(bfile, 'w', encoding='utf-8') as f:
+              f.write(btxt)
+
+          # 2. Harden AndroidManifest.xml: allowBackup="false"
+          mfile = 'android/app/src/main/AndroidManifest.xml'
+          with open(mfile, 'r', encoding='utf-8') as f:
+              mtxt = f.read()
+          if 'android:allowBackup=' in mtxt:
+              mtxt = re.sub(r'android:allowBackup="[^"]*"', 'android:allowBackup="false"', mtxt)
+          else:
+              mtxt = mtxt.replace('<application', '<application android:allowBackup="false"')
+          with open(mfile, 'w', encoding='utf-8') as f:
+              f.write(mtxt)
+          print("Android configuration updated cleanly.")
+          PY
+
+      - name: Build Debug APK (for quick phone testing)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ya-Arbitr-Debug-Test-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: Check if Release Signing Secrets are configured
+        id: check_secrets
+        env:
+          HAS_KS: ${{ secrets.KEYSTORE_BASE64 != '' }}
+          HAS_PW: ${{ secrets.KEYSTORE_PASSWORD != '' }}
+          HAS_AL: ${{ secrets.KEY_ALIAS != '' }}
+          HAS_KP: ${{ secrets.KEY_PASSWORD != '' }}
+        run: |
+          if [ "$HAS_KS" = "true" ] && [ "$HAS_PW" = "true" ] && [ "$HAS_AL" = "true" ] && [ "$HAS_KP" = "true" ]; then
+            echo "ready=true" >> $GITHUB_OUTPUT
+          else
+            echo "ready=false" >> $GITHUB_OUTPUT
+            echo "Release signing secrets not set yet — skipping signed release build."
+          fi
+
+      - name: Build Signed Release APK (RuStore) & AAB (Google Play)
+        if: steps.check_secrets.outputs.ready == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+          cd android
+          ./gradlew assembleRelease bundleRelease \
+            -Pandroid.injected.signing.store.file=release.keystore \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          rm -f app/release.keystore
+
+      - name: Upload Signed Release APK for RuStore
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ya-Arbitr-RuStore-Release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
+
+      - name: Upload Signed Release AAB for Google Play
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ya-Arbitr-GooglePlay-Release-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
