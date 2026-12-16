@@ -94,6 +94,44 @@ button{cursor:pointer}
 .var-toggles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .var-toggles .chip-btn{width:100%;text-align:center;padding:7px 8px}
 
+
+/* Mode Switcher (2D VAR <-> Live Match) */
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:10px}
+.mode-switch button{border:0;background:transparent;color:var(--muted);padding:8px 6px;border-radius:9px;font-size:12.5px;font-weight:750;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px}
+.mode-switch button.active{background:var(--accent);color:#fff}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff5555;box-shadow:0 0 0 3px rgba(255,85,85,.25)}
+
+/* Camera & Calibration bar inside monitor */
+.cam-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;background:#0a1410;border-bottom:1px solid #1b3127}
+.cam-seg{display:inline-flex;border:1px solid #233d31;border-radius:8px;overflow:hidden;background:#13251e}
+.cam-seg button{border:0;background:transparent;color:#9eb7aa;padding:0 10px;height:28px;font-size:11.5px;font-weight:750;white-space:nowrap}
+.cam-seg button.on{background:var(--accent);color:#fff}
+canvas#pitch.calibrating{touch-action:none;cursor:ns-resize}
+canvas#pitch.calibrating-x{touch-action:none;cursor:ew-resize}
+.calib-bar{padding:8px 10px;background:#10211a;border-top:1px solid #1f392d;font-size:12px;color:#d6e6de;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* Live Match HUD & Controls */
+.score-hud{background:#0a1410;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;color:#edf4f0}
+.score-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.score-teams{font-size:15px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+.score-min{font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:800;color:#62d198;background:rgba(25,135,84,.2);padding:3px 8px;border-radius:6px}
+.score-grade{font-variant-numeric:tabular-nums;font-size:12px;font-weight:800;color:var(--yel);background:var(--yel-bg);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.temp-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#9eb7aa}
+.temp-track{flex:1;height:6px;border-radius:99px;background:#182e24;overflow:hidden}
+.temp-fill{height:100%;border-radius:99px;transition:width .35s,background .35s;background:#28a86b}
+.live-context{background:var(--panel2);border-left:3px solid var(--yel);border-radius:0 9px 9px 0;padding:8px 10px;font-size:12.5px;color:var(--text);margin-bottom:10px;line-height:1.35}
+.live-actions{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:7px;margin-top:10px}
+.live-btn{border:1px solid var(--line);border-radius:12px;padding:12px 6px;font-weight:800;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;color:#fff;transition:transform .08s,opacity .15s}
+.live-btn:active{transform:scale(.97)}
+.live-btn:disabled{opacity:.4;cursor:not-allowed}
+.live-btn.whistle{background:#c83b3b;border-color:#e05656}
+.live-btn.adv{background:#198754;border-color:#28a86b}
+.live-btn.playon{background:#1b3127;border-color:#2c4d3e;color:#e6f2ec}
+.live-btn small{font-size:10px;font-weight:600;opacity:.85}
+.match-pick-card{width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:9px;color:var(--text)}
+.match-pick-card:active{border-color:var(--accent-hi)}
+.grade-big{font-size:46px;font-weight:850;letter-spacing:-.04em;color:var(--accent-hi);line-height:1.05;margin:6px 0}
+
 /* Pitch canvas & Monitor HUD (Vertical Half-Pitch, Goal at TOP) */
 .monitor-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0a1410;margin-bottom:10px}
 .monitor-fact{padding:6px 10px;background:#0a1410;border-bottom:1px solid #1b3127;color:#dbe9e1;font-size:12px;font-weight:650;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -189,6 +227,7 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
     </div>
     <div class="top-actions">
       <button class="chip-btn hidden" id="topMenuBtn" onclick="switchTab('home')">← Меню</button>
+      <button class="chip-btn on" id="soundBtn" onclick="toggleSound()" aria-label="Звук свистка">🔊</button>
       <button class="chip-btn" id="themeBtn" onclick="toggleTheme()">Светлая</button>
     </div>
   </header>
@@ -207,16 +246,30 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
     </div>
 
     <div class="menu-list">
+      <button class="menu-card" onclick="switchTab('live')">
+        <div class="menu-ico" style="color:#ff6b6b">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <div class="menu-body">
+          <div class="menu-top">
+            <span class="menu-name">Матч Live · 90'</span>
+            <span class="badge red" id="hmLiveBadge">LIVE · Инспектор</span>
+          </div>
+          <div class="menu-sub">Свисток в реальном времени, температура матча и финальная оценка инспектора</div>
+        </div>
+        <span class="menu-arrow">›</span>
+      </button>
+
       <button class="menu-card" onclick="switchTab('var')">
         <div class="menu-ico">
           <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
         </div>
         <div class="menu-body">
           <div class="menu-top">
-            <span class="menu-name">2D ВАР</span>
+            <span class="menu-name">2D ВАР · 2 камеры</span>
             <span class="badge green" id="hmVarBadge">100 эпизодов</span>
           </div>
-          <div class="menu-sub">Половина поля крупным планом, линии офсайда, таймеры 5/8/10 сек и режим «Вслепую»</div>
+          <div class="menu-sub">Вид сверху + боковой крупный план, ручное черчение линий ВАР и режим «Вслепую»</div>
         </div>
         <span class="menu-arrow">›</span>
       </button>
@@ -291,6 +344,10 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
 
   <!-- ==================== TAB 1: 2D ВАР ==================== -->
   <section id="tab-var" class="hidden">
+    <div class="mode-switch">
+      <button class="active" onclick="switchTab('var')">2D ВАР · 2 камеры</button>
+      <button onclick="switchTab('live')"><span class="live-dot"></span> Матч Live · 90'</button>
+    </div>
     <div class="pills" id="varCats"></div>
 
     <div class="card">
@@ -321,11 +378,22 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
       </div>
 
       <div class="monitor-wrap">
+        <div class="cam-bar">
+          <div class="cam-seg" role="group" aria-label="Камера">
+            <button id="camTopBtn" class="on" onclick="setVarCam('top')">Кам 1: Сверху</button>
+            <button id="camSideBtn" onclick="setVarCam('side')">Кам 2: Сбоку</button>
+          </div>
+          <button class="mbtn hidden" id="varCalibBtn" onclick="toggleCalib()">✏️ Своя линия</button>
+        </div>
         <div class="monitor-fact">
           <span id="varFactText">Эпизод</span>
           <span class="badge green" id="varCamBadge">Штрафная ↑</span>
         </div>
         <canvas id="pitch" width="560" height="400"></canvas>
+        <div id="calibBar" class="calib-bar hidden">
+          <span id="calibHint">Тяните пальцем по полю, чтобы выставить синюю линию защитника (руки не считаются!)</span>
+          <button class="mbtn on" onclick="checkCalib()">Проверить</button>
+        </div>
         <div class="monitor-scrub">
           <input type="range" id="varScrub" class="scrub" min="0" max="1000" value="0">
         </div>
@@ -364,6 +432,140 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
       <div id="varFeedback" class="hidden"></div>
       <div id="varNextWrap" class="hidden" style="margin-top:10px">
         <button class="btn full" onclick="stepVar(1)">Далее →</button>
+      </div>
+    </div>
+  </section>
+
+    <!-- ==================== TAB LIVE: МАТЧ 90' ==================== -->
+  <section id="tab-live" class="hidden">
+    <div class="mode-switch">
+      <button onclick="switchTab('var')">2D ВАР · 2 камеры</button>
+      <button class="active" onclick="switchTab('live')"><span class="live-dot"></span> Матч Live · 90'</button>
+    </div>
+
+    <!-- Match Selection Screen -->
+    <div id="liveSelect">
+      <div class="card">
+        <div class="row-nowrap" style="margin-bottom:6px">
+          <div class="title" style="margin:0">Симулятор матча · 90 минут</div>
+          <span class="badge red">LIVE</span>
+        </div>
+        <p class="small muted" style="margin:0 0 12px">
+          Смотрите эпизод в реальной скорости и реагируйте в момент нарушения: <b>Свисток</b>, <b>Преимущество</b> или <b>Играем</b>. Ошибки повышают температуру матча и снижают оценку инспектора!
+        </p>
+
+        <button class="match-pick-card" onclick="startLiveMatch(0)">
+          <div class="row-nowrap" style="margin-bottom:4px">
+            <b>Дерби тура: «Спарта» — «Олимп»</b>
+            <span class="badge yel">8 эпизодов</span>
+          </div>
+          <div class="small muted">Борьба за золото: жёсткие стыки, офсайд-ловушки, преимущество при ЛЯВЗГ и давление трибун.</div>
+        </button>
+
+        <button class="match-pick-card" onclick="startLiveMatch(1)">
+          <div class="row-nowrap" style="margin-bottom:4px">
+            <b>Финал Кубка: «Динамо-Юг» — «Торпедо»</b>
+            <span class="badge green">IFAB 2026/27</span>
+          </div>
+          <div class="small muted">Новые таймеры 5/8/10 сек, спорный пенальти, ошибочная 2-я 🟨 и решающая концовка 90+'.</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Match Play Screen -->
+    <div id="livePlay" class="hidden">
+      <div class="score-hud">
+        <div class="score-top">
+          <span class="score-teams" id="lvTeams">СПА 0 : 0 ОЛМ</span>
+          <span class="score-min" id="lvMin">8' · Эп. 1/8</span>
+          <span class="score-grade" id="lvGrade">Инсп: 8.4</span>
+        </div>
+        <div class="temp-row">
+          <span style="white-space:nowrap">Температура:</span>
+          <div class="temp-track"><div class="temp-fill" id="lvTempFill" style="width:24%"></div></div>
+          <b id="lvTempTxt" style="white-space:nowrap;color:#edf4f0">24°</b>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="lvContext" class="live-context hidden"></div>
+
+        <div class="monitor-wrap" style="margin-bottom:8px">
+          <div class="monitor-fact">
+            <span id="lvStatusBadge">LIVE · Следите за эпизодом...</span>
+            <span class="badge green" id="lvCamTag">Сверху ↑</span>
+          </div>
+          <canvas id="livePitch" width="560" height="400"></canvas>
+        </div>
+
+        <!-- Real-Time Reaction Buttons -->
+        <div id="lvReactWrap">
+          <div class="small muted" style="text-align:center;margin-bottom:4px">Нажмите в момент нарушения или пропустите чистый момент:</div>
+          <div class="live-actions">
+            <button class="live-btn whistle" id="lvBtnWhistle" onclick="liveReact('whistle')">
+              <span>🔊 СВИСТОК</span>
+              <small>Остановить</small>
+            </button>
+            <button class="live-btn adv" id="lvBtnAdv" onclick="liveReact('adv')">
+              <span>✋ ПРЕИМУЩ.</span>
+              <small>Дать играть</small>
+            </button>
+            <button class="live-btn playon" id="lvBtnPlay" onclick="liveReact('play')">
+              <span>▶ ИГРАЕМ</span>
+              <small>Чисто</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Follow-up Whistle Decision Panel -->
+        <div id="lvFollowup" class="hidden">
+          <div class="step-block first">
+            <div class="step-label"><span class="step-num">1</span> Ваше решение после свистка</div>
+            <div class="opt-grid" id="lvResOpts"></div>
+          </div>
+          <div class="step-block">
+            <div class="step-label"><span class="step-num">2</span> Карточка</div>
+            <div class="opt-grid" id="lvCardOpts"></div>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn full" id="lvFollowConfirm" onclick="confirmLiveFollowup()" disabled>Вынести вердикт</button>
+          </div>
+        </div>
+
+        <!-- Episode Inspector Feedback -->
+        <div id="lvFeedback" class="hidden"></div>
+        <div id="lvNextWrap" class="hidden" style="margin-top:12px">
+          <div class="row-nowrap" style="gap:8px">
+            <button class="btn sec" style="flex:1" id="lvSideReplayBtn" onclick="toggleLiveSideReplay()">Крупно сбоку</button>
+            <button class="btn" style="flex:2" id="lvNextBtn" onclick="nextLiveEpisode()">Следующий эпизод →</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn ghost full sm" onclick="quitLiveMatch()">Завершить матч и вернуться к выбору</button>
+    </div>
+
+    <!-- Final Inspector Report -->
+    <div id="liveReport" class="hidden">
+      <div class="card" style="text-align:center">
+        <span class="badge green">ФИНАЛЬНЫЙ СВИСТОК · 90+3'</span>
+        <div style="font-size:15px;font-weight:750;margin-top:8px" id="repScore">СПА 2 : 1 ОЛМ</div>
+        <div class="grade-big" id="repGrade">8.5</div>
+        <div class="title" id="repVerdict">Уверенный судейский уровень</div>
+        <p class="small muted" id="repSub" style="margin:0 0 12px"></p>
+        <div class="stats-grid">
+          <div class="stat-box"><b id="repRight">0/8</b><span>точных решений</span></div>
+          <div class="stat-box"><b id="repTemp">35°</b><span>температура</span></div>
+          <div class="stat-box"><b id="repCards">0</b><span>карточек</span></div>
+        </div>
+        <div class="row-nowrap" style="gap:8px;margin-top:10px">
+          <button class="btn sec" style="flex:1" onclick="quitLiveMatch()">Выбрать матч</button>
+          <button class="btn" style="flex:1" onclick="replayCurrentMatch()">Сыграть ещё раз</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="title" style="font-size:15px">Протокол инспектора по эпизодам</div>
+        <div id="repLog"></div>
       </div>
     </div>
   </section>
@@ -572,7 +774,7 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
   <div class="nav-in">
     <button class="nav-btn" data-tab="var" onclick="switchTab('var')">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
-      2D ВАР
+      ВАР / Матч
     </button>
     <button class="nav-btn" data-tab="verdict" onclick="switchTab('verdict')">
       <svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
@@ -601,6 +803,8 @@ canvas#pitch{display:block;width:100%;height:auto;aspect-ratio:14/10;background:
 const STORE_KEY = "ya_arbitr_v1_state";
 const DEFAULT_STATE = {
   theme: "dark",
+  sound: true,
+  bestLiveGrade: 0,
   varSolved: {},
   verdictSolved: {},
   testAnswered: {},
@@ -608,6 +812,57 @@ const DEFAULT_STATE = {
   testFavs: [],
   attempts: 0
 };
+
+/* Offline Referee Whistle Synth (Web Audio API) + Haptics */
+let audioCtx = null;
+function playWhistle(kind){
+  try{ if(navigator.vibrate) navigator.vibrate(kind==="long" ? [90,40,140] : kind==="double" ? [60,50,60] : 55); }catch(e){}
+  if(!state.sound) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!audioCtx) audioCtx = new AC();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const dur = kind==="long" ? 0.42 : kind==="double" ? 0.14 : 0.22;
+
+    function chirp(start, len, baseFreq){
+      const osc = audioCtx.createOscillator();
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(baseFreq, start);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.07, start + len * 0.4);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.96, start + len);
+      lfo.frequency.value = 34; // referee pea trill
+      lfoGain.gain.value = 135;
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.16, start + 0.02);
+      gain.gain.setValueAtTime(0.14, start + len - 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + len);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(start); lfo.start(start);
+      osc.stop(start + len + 0.01); lfo.stop(start + len + 0.01);
+    }
+    chirp(now, dur, 2920);
+    if(kind === "double") chirp(now + 0.18, 0.22, 3040);
+  }catch(e){}
+}
+function applySoundUI(){
+  const b = document.getElementById("soundBtn");
+  if(!b) return;
+  b.textContent = state.sound ? "🔊" : "🔇";
+  b.classList.toggle("on", !!state.sound);
+}
+function toggleSound(){
+  state.sound = !state.sound;
+  applySoundUI(); saveState();
+  if(state.sound) playWhistle("short");
+  toast(state.sound ? "Звук свистка включён" : "Звук выключен");
+}
 
 function loadState(){
   try{
@@ -677,6 +932,8 @@ function renderHome(){
   document.getElementById("hmVerdictBadge").textContent = vdOk ? `Пройдено: ${vdOk}/${vdLen}` : `${vdLen} ситуаций`;
   document.getElementById("hmTestsBadge").textContent = tKeys.length ? `Отвечено: ${tKeys.length}/${qLen}` : `${qLen} вопросов`;
   document.getElementById("hmAccBadge").textContent = `Точность: ${tAcc}`;
+  const lb = document.getElementById("hmLiveBadge");
+  if(lb) lb.textContent = state.bestLiveGrade ? `Рекорд: ${state.bestLiveGrade.toFixed(1)}` : "LIVE · Инспектор";
 
   const errCnt = state.testErrors.length;
   const errCard = document.getElementById("hmErrCard");
@@ -688,14 +945,15 @@ function renderHome(){
 
 function switchTab(tab){
   activeTab = tab;
-  ["home","var","verdict","tests","cheats","stats"].forEach(t => {
+  ["home","var","live","verdict","tests","cheats","stats"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
   });
   const isHome = tab === "home";
   document.getElementById("bottomNav").classList.toggle("hidden", isHome);
   document.getElementById("topMenuBtn").classList.toggle("hidden", isHome);
   document.querySelector(".app").classList.toggle("is-home", isHome);
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  const navKey = tab === "live" ? "var" : tab;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === navKey));
   if(tab === "home") renderHome();
   if(tab === "cheats") renderCheats();
   if(tab === "stats") renderStats();
@@ -738,7 +996,7 @@ function switchTab(tab){
 })();
 
 /* =========================================================
-   TAB 1: 2D VAR SIMULATOR — VERTICAL HALF-PITCH (100 EPISODES)
+   TAB 1: 2D VAR SIMULATOR (DETAILED 2D + 2 CAMERAS + CALIBRATION)
    ========================================================= */
 const VAR_ALL = window.VAR_EPISODES || [];
 let varFiltered = VAR_ALL.slice();
@@ -752,14 +1010,19 @@ let varProg = 0;
 let varLastTs = 0;
 let varSel = {res:null, card:null, var:null};
 let varConfirmed = false;
+let varCam = "top"; // 'top' | 'side'
+let varCalibMode = false;
+let varUserLine = 0.50; // normalized 0..1 position
+let varCalibChecked = false;
+let varDragging = false;
 
 const VAR_RES_POOL = ["Гол засчитать","Штрафной удар","Свободный удар","11-метровый удар","Угловой удар","Удар от ворот","Повторить 11-метровый","Вбрасывание сопернику","Запасной ждёт 1 минуту","Спорный мяч (команде «А»)","Отменить удаление"];
 const VAR_CARD_POOL = ["Без карточки","🟨 Жёлтая карточка","🟨🟥 Вторая жёлтая","🟥 Прямая красная"];
 const VAR_PROTO_POOL = ["Подтвердить гол","Подтвердить решение","Не в протоколе ВАР","Вмешательство ВАР (отмена гола)","Вмешательство ВАР (11-м)","Вмешательство ВАР (КК + 11-м)","Вмешательство ВАР (прямая КК)","Вмешательство ВАР (перебить)","Вмешательство ВАР (отмена 2-й ЖК)","Вмешательство ВАР (мгновенно)"];
 
-function pickOptions(pool, correct, count){
+function pickOptions(pool, correct, count, seedBase){
   const set = [correct];
-  let seed = (varFiltered[varIdx]?.id || 1) * 17;
+  let seed = (seedBase || varFiltered[varIdx]?.id || 1) * 17;
   const others = pool.filter(x => x !== correct);
   while(set.length < count && others.length){
     seed = (seed * 31 + 7) % 997;
@@ -798,6 +1061,63 @@ function updateLinesBtn(){
   b.textContent = varLines ? "Линии ВАР: ВКЛ" : "Линии ВАР: ВЫКЛ";
   b.classList.toggle("on", varLines);
 }
+function setVarCam(cam){
+  varCam = cam;
+  document.getElementById("camTopBtn").classList.toggle("on", cam === "top");
+  document.getElementById("camSideBtn").classList.toggle("on", cam === "side");
+  updateCalibCanvasClass();
+  const ep = varFiltered[varIdx];
+  if(ep){
+    document.getElementById("varCamBadge").textContent = cam === "side"
+      ? "Крупный план"
+      : (MIDFIELD_MODES.has(ep.mode) ? "Половина поля ↑" : "Штрафная ↑");
+  }
+}
+function updateCalibCanvasClass(){
+  const c = document.getElementById("pitch");
+  c.classList.toggle("calibrating", varCalibMode && varCam === "top");
+  c.classList.toggle("calibrating-x", varCalibMode && varCam === "side");
+}
+function toggleCalib(){
+  varCalibMode = !varCalibMode;
+  varCalibChecked = false;
+  if(varCalibMode){
+    varPlaying = false;
+    varProg = 0.42;
+    scrub.value = 420;
+    document.getElementById("varPlayBtn").textContent = "▶ Пуск";
+    document.getElementById("varPlayBtn").classList.remove("on");
+    varUserLine = varCam === "side" ? 0.45 : 0.48;
+    document.getElementById("calibHint").textContent = varCam === "side"
+      ? "Тяните синюю линию по телу защитника (рука не считается!)"
+      : "Тяните пальцем вверх/вниз по плечу последнего защитника";
+  }
+  document.getElementById("varCalibBtn").classList.toggle("on", varCalibMode);
+  document.getElementById("calibBar").classList.toggle("hidden", !varCalibMode);
+  updateCalibCanvasClass();
+}
+function checkCalib(){
+  const ep = varFiltered[varIdx];
+  if(!ep) return;
+  varCalibChecked = true;
+  const sy = (ep.dx || 0) * 400 * 0.6;
+  const targetNorm = varCam === "side"
+    ? 0.565 // exact defender shoulder/knee in side elevation (arm extends to ~0.625 = trap!)
+    : ((ep.mode === "offside_ownhalf" ? 284 + sy : ep.mode === "offside_throw" ? 178 + sy : 148 + sy) / 400);
+  const diff = Math.abs(varUserLine - targetNorm);
+  if(varCam === "side" && varUserLine > 0.595 && varUserLine < 0.66){
+    document.getElementById("calibHint").innerHTML = `<b style="color:#ff8484">Ловушка!</b> Вы провели линию по вытянутой руке защитника — руки при офсайде не учитываются.`;
+    playWhistle("short");
+    return;
+  }
+  const acc = Math.max(0, Math.round(100 - diff * 320));
+  if(acc >= 88){
+    document.getElementById("calibHint").innerHTML = `<b style="color:#62d198">Точность ${acc}%!</b> Отличная калибровка ВАР (допуск ±${Math.round(diff*140)} см).`;
+  } else {
+    document.getElementById("calibHint").innerHTML = `<b style="color:#e6b94c">Точность ${acc}%.</b> Зелёная пунктирная — эталонная точка по плечу/корпусу защитника.`;
+  }
+}
+
 function togglePlay(){
   varPlaying = !varPlaying;
   const b = document.getElementById("varPlayBtn");
@@ -843,18 +1163,27 @@ function loadVarEpisode(keepProg){
     pb.textContent = "⏸ Пауза"; pb.classList.add("on");
     varSel = {res:null, card:null, var:null};
     varConfirmed = false;
+    varCalibMode = false; varCalibChecked = false;
+    document.getElementById("varCalibBtn").classList.remove("on");
+    document.getElementById("calibBar").classList.add("hidden");
+    updateCalibCanvasClass();
   }
+  const isOff = ep.mode.startsWith("offside");
+  document.getElementById("varCalibBtn").classList.toggle("hidden", !isOff);
+
   document.getElementById("varCounter").textContent = `Эпизод №${ep.id} (${varIdx+1}/${varFiltered.length})`;
   document.getElementById("varMinute").textContent = `${ep.minute} · ${ep.cat}`;
   document.getElementById("varTitle").textContent = ep.title;
   document.getElementById("varDesc").textContent = ep.desc;
   document.getElementById("varFactText").textContent = ep.blindFact;
-  document.getElementById("varCamBadge").textContent = MIDFIELD_MODES.has(ep.mode) ? "Половина поля ↑" : "Штрафная ↑";
+  document.getElementById("varCamBadge").textContent = varCam === "side"
+    ? "Крупный план"
+    : (MIDFIELD_MODES.has(ep.mode) ? "Половина поля ↑" : "Штрафная ↑");
   document.getElementById("varHeaderInfo").classList.toggle("hidden", varBlind && !varConfirmed);
   document.getElementById("varBlindNotice").classList.toggle("hidden", !varBlind || varConfirmed);
 
-  const resOpts = pickOptions(VAR_RES_POOL, ep.verdict.res, 4);
-  const protoOpts = pickOptions(VAR_PROTO_POOL, ep.verdict.var, 4);
+  const resOpts = pickOptions(VAR_RES_POOL, ep.verdict.res, 4, ep.id);
+  const protoOpts = pickOptions(VAR_PROTO_POOL, ep.verdict.var, 4, ep.id);
 
   document.getElementById("varResOpts").innerHTML = resOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('res',this)">${esc(o)}</button>`).join("");
   document.getElementById("varCardOpts").innerHTML = VAR_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('card',this)">${esc(shortCard(o))}</button>`).join("");
@@ -881,6 +1210,7 @@ function confirmVar(){
   document.getElementById("varBlindNotice").classList.add("hidden");
 
   const allOk = varSel.res === ep.verdict.res && varSel.card === ep.verdict.card && varSel.var === ep.verdict.var;
+  playWhistle(allOk ? "short" : "double");
 
   [["varResOpts", ep.verdict.res, varSel.res],
    ["varCardOpts", ep.verdict.card, varSel.card],
@@ -905,7 +1235,7 @@ function confirmVar(){
   document.getElementById("varNextWrap").classList.remove("hidden");
 }
 
-/* 2D Tactical Vertical Half-Pitch Renderer (Goal at TOP — optimal for smartphones!) */
+/* Pointer events for Manual VAR Line Calibration on #pitch */
 const canvas = document.getElementById("pitch");
 const ctx = canvas.getContext("2d");
 const scrub = document.getElementById("varScrub");
@@ -916,40 +1246,68 @@ scrub.addEventListener("input", () => {
   pb.textContent = "▶ Пуск"; pb.classList.remove("on");
 });
 
+function updateUserLineFromEvent(e){
+  const rect = canvas.getBoundingClientRect();
+  if(varCam === "side"){
+    varUserLine = Math.max(0.12, Math.min(0.88, (e.clientX - rect.left) / rect.width));
+  } else {
+    varUserLine = Math.max(0.10, Math.min(0.90, (e.clientY - rect.top) / rect.height));
+  }
+  varCalibChecked = false;
+}
+canvas.addEventListener("pointerdown", e => {
+  if(!varCalibMode) return;
+  varDragging = true;
+  canvas.setPointerCapture(e.pointerId);
+  updateUserLineFromEvent(e);
+});
+canvas.addEventListener("pointermove", e => {
+  if(!varCalibMode || !varDragging) return;
+  updateUserLineFromEvent(e);
+});
+canvas.addEventListener("pointerup", () => { varDragging = false; });
+canvas.addEventListener("pointercancel", () => { varDragging = false; });
+
 function lerp(a,b,t){ return a + (b-a)*Math.max(0,Math.min(1,t)); }
 
-function drawPitchScene(ep, t){
-  const W = canvas.width, H = canvas.height;
-  // Horizontal mowed grass stripes
+/* =========================================================
+   SHARED DETAILED 2D ENGINE (TOP-DOWN + SIDE CLOSE-UP)
+   ========================================================= */
+function renderDetailedTopDown(c, ep, t, opts){
+  const W = c.canvas.width, H = c.canvas.height;
+  const showLines = opts.showLines;
+  const isCalib = !!opts.calib;
+
+  // Mowed grass stripes with subtle stadium vignette
   const stripes = 8;
   for(let i=0;i<stripes;i++){
-    ctx.fillStyle = i%2===0 ? "#14492d" : "#185334";
-    ctx.fillRect(0, i*(H/stripes), W, H/stripes + 1);
+    c.fillStyle = i%2===0 ? "#13472c" : "#175233";
+    c.fillRect(0, i*(H/stripes), W, H/stripes + 1);
   }
 
   const m = ep ? ep.mode : "";
   const isMid = MIDFIELD_MODES.has(m);
 
-  // Field lines
+  // Field markings
   const topY = 26, padX = 20;
-  ctx.strokeStyle = "rgba(255,255,255,.72)";
-  ctx.lineWidth = 2.2;
+  c.strokeStyle = "rgba(255,255,255,.74)";
+  c.lineWidth = 2.2;
+  c.beginPath();
+  c.moveTo(padX, H - 10); c.lineTo(padX, topY);
+  c.lineTo(W - padX, topY); c.lineTo(W - padX, H - 10);
+  c.stroke();
 
-  // Outer pitch frame (top goal line + left/right touchlines)
-  ctx.beginPath();
-  ctx.moveTo(padX, H - 10);
-  ctx.lineTo(padX, topY);
-  ctx.lineTo(W - padX, topY);
-  ctx.lineTo(W - padX, H - 10);
-  ctx.stroke();
-
-  // Top goal net
+  // Goal net with mesh texture
   const goalW = W * 0.22;
-  ctx.fillStyle = "rgba(255,255,255,.22)";
-  ctx.fillRect(W/2 - goalW/2, 10, goalW, 16);
-  ctx.strokeRect(W/2 - goalW/2, 10, goalW, 16);
+  c.fillStyle = "rgba(255,255,255,.16)";
+  c.fillRect(W/2 - goalW/2, 9, goalW, 17);
+  c.strokeRect(W/2 - goalW/2, 9, goalW, 17);
+  c.strokeStyle = "rgba(255,255,255,.25)"; c.lineWidth = 1;
+  for(let gx = W/2 - goalW/2 + 12; gx < W/2 + goalW/2; gx += 12){
+    c.beginPath(); c.moveTo(gx, 9); c.lineTo(gx, 26); c.stroke();
+  }
+  c.strokeStyle = "rgba(255,255,255,.74)"; c.lineWidth = 2.2;
 
-  // Penalty area & goal area (scaled slightly tighter when showing halfway line)
   const boxH = isMid ? 142 : 172;
   const boxW = isMid ? W * 0.64 : W * 0.72;
   const gBoxH = isMid ? 46 : 56;
@@ -957,154 +1315,218 @@ function drawPitchScene(ep, t){
   const penY = topY + (isMid ? 100 : 120);
   const arcR = isMid ? 52 : 64;
 
-  // Penalty box
-  ctx.strokeRect(W/2 - boxW/2, topY, boxW, boxH);
-  // Goal area
-  ctx.strokeRect(W/2 - gBoxW/2, topY, gBoxW, gBoxH);
-  // Penalty spot
-  ctx.fillStyle = "#fff";
-  ctx.beginPath(); ctx.arc(W/2, penY, 3.5, 0, Math.PI*2); ctx.fill();
-  // Penalty arc (clip below box line)
-  ctx.save();
-  ctx.beginPath(); ctx.rect(0, topY + boxH, W, H); ctx.clip();
-  ctx.beginPath(); ctx.arc(W/2, penY, arcR, 0, Math.PI*2); ctx.stroke();
-  ctx.restore();
+  c.strokeRect(W/2 - boxW/2, topY, boxW, boxH);
+  c.strokeRect(W/2 - gBoxW/2, topY, gBoxW, gBoxH);
+  c.fillStyle = "#fff";
+  c.beginPath(); c.arc(W/2, penY, 3.5, 0, Math.PI*2); c.fill();
+  c.save();
+  c.beginPath(); c.rect(0, topY + boxH, W, H); c.clip();
+  c.beginPath(); c.arc(W/2, penY, arcR, 0, Math.PI*2); c.stroke();
+  c.restore();
 
-  // Corner arcs at top
-  ctx.beginPath(); ctx.arc(padX, topY, 12, 0, Math.PI*0.5); ctx.stroke();
-  ctx.beginPath(); ctx.arc(W - padX, topY, 12, Math.PI*0.5, Math.PI); ctx.stroke();
+  c.beginPath(); c.arc(padX, topY, 12, 0, Math.PI*0.5); c.stroke();
+  c.beginPath(); c.arc(W - padX, topY, 12, Math.PI*0.5, Math.PI); c.stroke();
 
-  // Halfway line for midfield/sub/ownhalf modes
   const midY = 318;
   if(isMid){
-    ctx.beginPath(); ctx.moveTo(padX, midY); ctx.lineTo(W - padX, midY); ctx.stroke();
-    ctx.beginPath(); ctx.arc(W/2, midY, 54, 0, Math.PI*2); ctx.stroke();
-    ctx.fillStyle = "#fff";
-    ctx.beginPath(); ctx.arc(W/2, midY, 3, 0, Math.PI*2); ctx.fill();
+    c.beginPath(); c.moveTo(padX, midY); c.lineTo(W - padX, midY); c.stroke();
+    c.beginPath(); c.arc(W/2, midY, 54, 0, Math.PI*2); c.stroke();
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(W/2, midY, 3, 0, Math.PI*2); c.fill();
   }
 
   if(!ep) return;
-  const sx = (ep.dy || 0) * W * 1.1; // lateral variation across width
-  const sy = (ep.dx || 0) * H * 0.6; // slight vertical variation
+  const sx = (ep.dy || 0) * W * 1.05;
+  const sy = (ep.dx || 0) * H * 0.55;
 
-  function drawPlayer(x, y, num, team, ring){
-    ctx.save();
-    if(ring){
-      ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI*2);
-      ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.stroke();
+  /* Stylized Top-Down Player with Shoulders, Head, Arms, Leg & Ground Shadow */
+  function drawPlayer(x, y, num, team, pOpts){
+    const o = pOpts || {};
+    const ang = o.ang != null ? o.ang : (team==="def" || team==="gk" ? Math.PI/2 : -Math.PI/2);
+    const jersey = team==="att" ? "#effaf4" : team==="def" ? "#e04848" : team==="gk" ? "#ebb946" : "#151c19";
+    const numCol = (team==="att" || team==="gk") ? "#0b1612" : "#ffffff";
+
+    c.save();
+    c.translate(x, y);
+
+    // Highlight ring if needed
+    if(o.ring){
+      c.beginPath(); c.arc(0, 0, 23, 0, Math.PI*2);
+      c.strokeStyle = o.ring; c.lineWidth = 2.6; c.stroke();
     }
-    ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI*2);
-    ctx.fillStyle = team==="att" ? "#f0faf4" : team==="def" ? "#e04848" : team==="gk" ? "#ebb946" : "#111815";
-    ctx.fill();
-    ctx.lineWidth = 2.4; ctx.strokeStyle = "#0a1410"; ctx.stroke();
-    ctx.fillStyle = (team==="att" || team==="gk") ? "#0b1612" : "#fff";
-    ctx.font = "bold 12px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(num, x, y + 0.5);
-    ctx.restore();
+    // Soft ground shadow
+    c.fillStyle = "rgba(0,0,0,.32)";
+    c.beginPath(); c.ellipse(3, 5, 16, 11, 0, 0, Math.PI*2); c.fill();
+
+    c.rotate(ang);
+
+    // Slide tackle extended leg + cleat
+    if(o.tackle){
+      c.strokeStyle = "#0c1713"; c.lineWidth = 7; c.lineCap = "round";
+      c.beginPath(); c.moveTo(4, 4); c.lineTo(25, 2); c.stroke();
+      c.strokeStyle = "#f2c6a0"; c.lineWidth = 4.5;
+      c.beginPath(); c.moveTo(4, 4); c.lineTo(23, 2); c.stroke();
+      c.fillStyle = "#111"; c.beginPath(); c.arc(26, 2, 3.5, 0, Math.PI*2); c.fill();
+    }
+    // Outstretched hand (handball or holding jersey)
+    if(o.armOut){
+      c.strokeStyle = "#0c1713"; c.lineWidth = 6; c.lineCap = "round";
+      c.beginPath(); c.moveTo(0, -11); c.lineTo(o.armOut === "front" ? 21 : 4, o.armOut === "front" ? -4 : -24); c.stroke();
+      c.strokeStyle = "#f2c6a0"; c.lineWidth = 3.6;
+      c.beginPath(); c.moveTo(0, -11); c.lineTo(o.armOut === "front" ? 21 : 4, o.armOut === "front" ? -4 : -24); c.stroke();
+    }
+    // Torso / Shoulders oval
+    c.fillStyle = jersey;
+    c.strokeStyle = "#0a1410"; c.lineWidth = 2.2;
+    c.beginPath(); c.ellipse(0, 0, 10.5, 16.5, 0, 0, Math.PI*2); c.fill(); c.stroke();
+
+    // Subtle sleeve stripes
+    c.fillStyle = team==="att" ? "#28a86b" : team==="def" ? "#991f1f" : team==="gk" ? "#b38010" : "#3a4a42";
+    c.beginPath(); c.arc(0, -13, 3.8, 0, Math.PI*2); c.fill();
+    c.beginPath(); c.arc(0, 13, 3.8, 0, Math.PI*2); c.fill();
+
+    // Head offset slightly forward
+    c.fillStyle = "#202724";
+    c.beginPath(); c.arc(4.5, 0, 6.2, 0, Math.PI*2); c.fill();
+    c.strokeStyle = "#0a1410"; c.lineWidth = 1.4; c.stroke();
+
+    // Unrotate to draw readable jersey number on back
+    c.rotate(-ang);
+    c.fillStyle = numCol;
+    c.font = "bold 10.5px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(num, -Math.cos(ang)*2.5, -Math.sin(ang)*2.5 + 0.5);
+    c.restore();
   }
 
-  function drawBall(x, y){
-    ctx.save();
-    ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI*2);
-    ctx.fillStyle = "#ffffff"; ctx.fill();
-    ctx.strokeStyle = "#0b1612"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.beginPath(); ctx.arc(x, y, 2.3, 0, Math.PI*2);
-    ctx.fillStyle = "#12221c"; ctx.fill();
-    ctx.restore();
+  function drawSkid(x1, y1, x2, y2){
+    c.save();
+    c.strokeStyle = "rgba(8,28,16,.55)"; c.lineWidth = 6; c.lineCap = "round";
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    c.restore();
+  }
+
+  function drawBall(x, y, alt, prevX, prevY){
+    const h = alt || 0;
+    c.save();
+    if(prevX != null){
+      c.strokeStyle = "rgba(255,255,255,.28)"; c.lineWidth = 2; c.setLineDash([4,4]);
+      c.beginPath(); c.moveTo(prevX, prevY); c.lineTo(x, y); c.stroke();
+      c.setLineDash([]);
+    }
+    // Ground shadow
+    c.fillStyle = "rgba(0,0,0,.35)";
+    c.beginPath(); c.ellipse(x + 3 + h*7, y + 4 + h*9, 6.5 - h*1.5, 4.5 - h, 0, 0, Math.PI*2); c.fill();
+    // Ball lifted by altitude
+    const r = 6.5 + h * 3.5;
+    c.beginPath(); c.arc(x, y - h*8, r, 0, Math.PI*2);
+    c.fillStyle = "#ffffff"; c.fill();
+    c.strokeStyle = "#0b1612"; c.lineWidth = 1.8; c.stroke();
+    c.beginPath(); c.arc(x, y - h*8, 2.2 + h*0.8, 0, Math.PI*2);
+    c.fillStyle = "#14261f"; c.fill();
+    c.restore();
   }
 
   function drawOffsideLines(defY, attY){
-    if(!varLines) return;
-    ctx.save();
-    ctx.setLineDash([8,5]);
-    ctx.lineWidth = 2.4;
-    ctx.strokeStyle = "#4e9af1";
-    ctx.beginPath(); ctx.moveTo(padX, defY); ctx.lineTo(W - padX, defY); ctx.stroke();
-    ctx.strokeStyle = "#ff5a5a";
-    ctx.beginPath(); ctx.moveTo(padX, attY); ctx.lineTo(W - padX, attY); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.font = "bold 10px system-ui";
-    ctx.fillStyle = "#4e9af1"; ctx.fillText("ЗАЩ", padX + 6, defY - 5);
-    ctx.fillStyle = "#ff7676"; ctx.fillText("АТК", padX + 6, attY - 5);
-    ctx.restore();
+    if(isCalib){
+      const uy = varUserLine * H;
+      c.save();
+      c.strokeStyle = "#4e9af1"; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(padX, uy); c.lineTo(W - padX, uy); c.stroke();
+      c.fillStyle = "#4e9af1"; c.fillRect(W - padX - 88, uy - 20, 86, 18);
+      c.fillStyle = "#fff"; c.font = "bold 10.5px system-ui"; c.fillText("ВАША ЛИНИЯ", W - padX - 82, uy - 8);
+      if(varCalibChecked){
+        c.setLineDash([7,4]); c.strokeStyle = "#28a86b"; c.lineWidth = 2.4;
+        c.beginPath(); c.moveTo(padX, defY); c.lineTo(W - padX, defY); c.stroke();
+        c.fillStyle = "#62d198"; c.fillText("ЭТАЛОН", padX + 6, defY - 5);
+      }
+      c.restore();
+      return;
+    }
+    if(!showLines) return;
+    c.save();
+    c.setLineDash([8,5]); c.lineWidth = 2.4;
+    c.strokeStyle = "#4e9af1"; c.beginPath(); c.moveTo(padX, defY); c.lineTo(W - padX, defY); c.stroke();
+    c.strokeStyle = "#ff5a5a"; c.beginPath(); c.moveTo(padX, attY); c.lineTo(W - padX, attY); c.stroke();
+    c.setLineDash([]);
+    c.font = "bold 10px system-ui";
+    c.fillStyle = "#4e9af1"; c.fillText("ЗАЩ", padX + 6, defY - 5);
+    c.fillStyle = "#ff7676"; c.fillText("АТК", padX + 6, attY - 5);
+    c.restore();
   }
 
   function drawTimerPill(secStr, isOver){
-    ctx.save();
+    c.save();
     const txt = `ТАЙМЕР: ${secStr} с`;
-    ctx.font = "bold 14px system-ui";
-    const tw = ctx.measureText(txt).width + 22;
+    c.font = "bold 14px system-ui";
+    const tw = c.measureText(txt).width + 22;
     const px = 28, py = H - 46;
-    ctx.fillStyle = isOver ? "rgba(217,72,72,.95)" : "rgba(10,20,16,.90)";
-    ctx.fillRect(px, py, tw, 30);
-    ctx.strokeStyle = isOver ? "#ff9e9e" : "rgba(255,255,255,.28)";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(px, py, tw, 30);
-    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    ctx.fillText(txt, px + 11, py + 15);
-    ctx.restore();
+    c.fillStyle = isOver ? "rgba(217,72,72,.95)" : "rgba(10,20,16,.90)";
+    c.fillRect(px, py, tw, 30);
+    c.strokeStyle = isOver ? "#ff9e9e" : "rgba(255,255,255,.28)"; c.lineWidth = 1.5;
+    c.strokeRect(px, py, tw, 30);
+    c.fillStyle = "#fff"; c.textAlign = "left"; c.textBaseline = "middle";
+    c.fillText(txt, px + 11, py + 15);
+    c.restore();
   }
 
-  const gkX = W/2 + sx*0.15, gkY = topY + 18;
+  const gkX = W/2 + sx*0.15, gkY = topY + 20;
   const boxBottomY = topY + boxH;
 
   if(m.startsWith("offside")){
     if(m === "offside_ownhalf"){
       const defY = 284 + sy, attStartY = 252 + sy;
       drawPlayer(gkX, gkY, "1", "gk");
-      drawPlayer(W*0.42 + sx, defY, "4", "def");
+      drawPlayer(W*0.42 + sx, defY, "4", "def", {armOut:"side"});
       drawPlayer(W*0.64 + sx, defY + 10, "5", "def");
       const px = W*0.32 + sx*0.5, py = 352;
-      drawPlayer(px, py, "10", "att");
+      drawPlayer(px, py, "10", "att", {ang:-Math.PI*0.35});
       const ay = lerp(attStartY, 344, t);
       const ax = W*0.54 + sx*0.4;
-      drawPlayer(ax, ay, "9", "att", varLines && t>0.4 ? "#e6b94c" : null);
+      drawPlayer(ax, ay, "9", "att", {ang:Math.PI/2, ring: showLines && t>0.4 ? "#e6b94c" : null});
       drawOffsideLines(defY, attStartY);
-      drawBall(lerp(px, ax, t), lerp(py - 10, ay, t));
+      drawBall(lerp(px, ax, t), lerp(py - 10, ay, t), Math.sin(t*Math.PI)*0.4, px, py-10);
     } else if(m === "offside_throw"){
       const defY = 178 + sy, attY0 = 194 + sy, attY1 = 132 + sy;
       drawPlayer(gkX, gkY, "1", "gk");
       drawPlayer(W*0.42 + sx, defY, "4", "def");
       drawPlayer(W*0.64 + sx, defY + 14, "5", "def");
       const throwX = W*0.50, throwY = 345;
-      drawPlayer(throwX, throwY, "1", "att", "#e6b94c");
+      drawPlayer(throwX, throwY, "1", "att", {ring:"#e6b94c", armOut:"front"});
       const ay = lerp(attY0, attY1, Math.min(t*1.4, 1));
       const ax = W*0.55 + sx*0.5;
-      drawPlayer(ax, ay, "11", "att", t > 0.35 && varLines ? "#ff5a5a" : null);
-      if(t > 0.35) drawOffsideLines(defY, lerp(attY0, attY1, 0.55));
+      drawPlayer(ax, ay, "11", "att", {ring: t>0.35 && showLines ? "#ff5a5a" : null});
+      if(t > 0.35 || isCalib) drawOffsideLines(defY, lerp(attY0, attY1, 0.55));
       const bx = t < 0.35 ? throwX : lerp(throwX, ax, (t-0.35)/0.65);
-      const by = t < 0.35 ? throwY - 12 : lerp(throwY - 12, ay, (t-0.35)/0.65);
-      drawBall(bx, by);
+      const by = t < 0.35 ? throwY - 14 : lerp(throwY - 14, ay, (t-0.35)/0.65);
+      drawBall(bx, by, t<0.35 ? 0.3 : Math.sin(((t-0.35)/0.65)*Math.PI)*0.9, throwX, throwY-14);
     } else {
       const defY = 148 + sy, attStartY = 104 + sy;
       drawPlayer(gkX, gkY, "1", "gk");
       const d4x = W*0.40 + sx*0.6, d5x = W*0.65 + sx*0.5;
-      drawPlayer(d4x, defY, "4", "def");
+      drawPlayer(d4x, defY, "4", "def", {armOut:"side"});
       drawPlayer(d5x, defY + 18, "5", "def");
       const pX = W*0.44 + sx*0.5, pY = lerp(296, 256, Math.min(t*2, 1));
       drawPlayer(pX, pY, "10", "att");
       const aX = m==="offside_sight" ? W*0.49 + sx*0.2 : W*0.56 + sx*0.5;
       const aY = m==="offside_sight" ? 96 + sy : lerp(attStartY, 72 + sy, t);
-      drawPlayer(aX, aY, "9", "att", varLines && t>0.3 ? "#e6b94c" : null);
+      drawPlayer(aX, aY, "9", "att", {ring: showLines && t>0.3 ? "#e6b94c" : null});
 
-      if(m==="offside_sight" && varLines){
-        ctx.fillStyle = "rgba(230,185,76,.20)";
-        ctx.beginPath(); ctx.moveTo(gkX, gkY); ctx.lineTo(pX - 42, pY); ctx.lineTo(pX + 42, pY); ctx.closePath(); ctx.fill();
+      if(m==="offside_sight" && showLines){
+        c.fillStyle = "rgba(230,185,76,.20)";
+        c.beginPath(); c.moveTo(gkX, gkY); c.lineTo(pX - 42, pY); c.lineTo(pX + 42, pY); c.closePath(); c.fill();
       }
       drawOffsideLines(defY, attStartY);
 
-      let bx, by;
+      let bx, by, alt = Math.sin(t*Math.PI)*0.45;
       if(m==="offside_sight"){
-        bx = lerp(pX, W*0.56, t); by = lerp(pY - 12, 16, t);
+        bx = lerp(pX, W*0.56, t); by = lerp(pY - 14, 16, t);
       } else if(m==="offside_save"){
-        if(t < 0.55){ bx = lerp(pX, gkX, t/0.55); by = lerp(pY - 12, gkY + 12, t/0.55); }
-        else { bx = lerp(gkX, aX, (t-0.55)/0.45); by = lerp(gkY + 12, aY, (t-0.55)/0.45); }
+        if(t < 0.55){ bx = lerp(pX, gkX, t/0.55); by = lerp(pY - 14, gkY + 12, t/0.55); }
+        else { bx = lerp(gkX, aX, (t-0.55)/0.45); by = lerp(gkY + 12, aY, (t-0.55)/0.45); alt = 0.15; }
       } else {
-        // offside_delib
-        if(t < 0.5){ bx = lerp(pX, d4x, t/0.5); by = lerp(pY - 12, defY, t/0.5); }
-        else { bx = lerp(d4x, aX, (t-0.5)/0.5); by = lerp(defY, aY, (t-0.5)/0.5); }
+        if(t < 0.5){ bx = lerp(pX, d4x, t/0.5); by = lerp(pY - 14, defY, t/0.5); }
+        else { bx = lerp(d4x, aX, (t-0.5)/0.5); by = lerp(defY, aY, (t-0.5)/0.5); alt = 0.1; }
       }
-      drawBall(bx, by);
+      drawBall(bx, by, alt, pX, pY - 14);
     }
   } else if(m.startsWith("timer_")){
     const lim = m==="timer_8s" ? 8.0 : m==="timer_sub10" ? 10.0 : 5.0;
@@ -1113,153 +1535,794 @@ function drawPitchScene(ep, t){
     drawPlayer(W*0.38 + sx*0.5, 225, "9", "att");
     drawPlayer(W*0.62 + sx*0.5, 205, "4", "def");
     if(m === "timer_throw5"){
-      drawPlayer(W - padX, 220, "2", "def", over ? "#d94848" : "#e6b94c");
-      drawBall(W - padX - 14, 220);
+      drawPlayer(W - padX, 220, "2", "def", {ang:Math.PI, ring: over ? "#d94848" : "#e6b94c"});
+      drawBall(W - padX - 14, 220, 0.5);
       drawPlayer(gkX, gkY, "1", "gk");
     } else if(m === "timer_sub10"){
       drawPlayer(gkX, gkY, "1", "gk");
-      drawPlayer(lerp(W*0.44, W - 46, t), lerp(240, midY - 6, t), "8", "def", over ? "#d94848" : "#e6b94c");
-      drawPlayer(W - 8, midY + 18, "18", "def");
-      drawBall(W*0.32, 265);
+      drawPlayer(lerp(W*0.44, W - 46, t), lerp(240, midY - 6, t), "8", "def", {ang:0.3, ring: over ? "#d94848" : "#e6b94c"});
+      drawPlayer(W - 8, midY + 18, "18", "def", {ang:Math.PI});
+      drawBall(W*0.32, 265, 0);
     } else if(m === "timer_gk5"){
-      drawPlayer(W*0.62, topY + gBoxH + 14, "1", "gk", over ? "#d94848" : "#e6b94c");
-      drawBall(W*0.62, topY + gBoxH);
+      drawPlayer(W*0.62, topY + gBoxH + 16, "1", "gk", {ring: over ? "#d94848" : "#e6b94c"});
+      drawBall(W*0.62, topY + gBoxH, 0);
     } else {
-      drawPlayer(W/2 + sx*0.3, 98, "1", "gk", over ? "#d94848" : "#e6b94c");
-      drawBall(W/2 + sx*0.3 + 12, 104);
+      drawPlayer(W/2 + sx*0.3, 98, "1", "gk", {ring: over ? "#d94848" : "#e6b94c"});
+      drawBall(W/2 + sx*0.3 + 12, 104, 0.35);
     }
     drawTimerPill(curSec.toFixed(1), over);
   } else if(m.startsWith("pen_")){
-    drawPlayer(W/2, topY + 10, "1", "gk");
+    drawPlayer(W/2, topY + 14, "1", "gk");
     drawPlayer(W/2, lerp(penY + 56, penY + 14, Math.min(t*1.8, 1)), "9", "att");
-    const encY = lerp(boxBottomY + 12, boxBottomY - 34, Math.min(t*2, 1));
-    drawPlayer(W*0.34, encY, "10", "att", varLines ? "#e6b94c" : null);
-    drawPlayer(W*0.66, boxBottomY + 12, "4", "def");
-    let bx = W/2, by = penY;
+    const encY = lerp(boxBottomY + 14, boxBottomY - 34, Math.min(t*2, 1));
+    drawPlayer(W*0.34, encY, "10", "att", {ring: showLines ? "#e6b94c" : null});
+    drawPlayer(W*0.66, boxBottomY + 14, "4", "def");
+    let bx = W/2, by = penY, alt = 0;
     if(t > 0.45){
       const k = (t - 0.45) / 0.55;
       if(m === "pen_encroach_yes"){
-        if(k < 0.5){ bx = lerp(W/2, W*0.46, k/0.5); by = lerp(penY, topY + 18, k/0.5); }
+        if(k < 0.5){ bx = lerp(W/2, W*0.46, k/0.5); by = lerp(penY, topY + 20, k/0.5); alt = 0.25; }
         else {
           const rx = lerp(W*0.34, W*0.43, (k-0.5)/0.5);
           const ry = lerp(boxBottomY - 34, topY + 62, (k-0.5)/0.5);
-          drawPlayer(rx, ry, "10", "att", "#d94848");
-          bx = lerp(W*0.46, W*0.54, (k-0.5)/0.5);
-          by = lerp(topY + 18, 16, (k-0.5)/0.5);
+          drawPlayer(rx, ry, "10", "att", {ring:"#d94848"});
+          bx = lerp(W*0.46, W*0.54, (k-0.5)/0.5); by = lerp(topY + 20, 16, (k-0.5)/0.5); alt = 0.2;
         }
       } else {
         bx = lerp(W/2, W*0.56 + (m==="pen_double_goal" ? Math.sin(k*14)*10 : 0), k);
-        by = lerp(penY, 16, k);
+        by = lerp(penY, 16, k); alt = Math.sin(k*Math.PI)*0.5;
       }
     }
-    drawBall(bx, by);
-    if(varLines){
-      ctx.save();
-      ctx.strokeStyle = "#e6b94c"; ctx.lineWidth = 2.4; ctx.setLineDash([6,4]);
-      ctx.beginPath(); ctx.moveTo(W/2 - boxW/2, boxBottomY); ctx.lineTo(W/2 + boxW/2, boxBottomY); ctx.stroke();
-      ctx.setLineDash([]); ctx.restore();
+    drawBall(bx, by, alt, W/2, penY);
+    if(showLines){
+      c.save(); c.strokeStyle = "#e6b94c"; c.lineWidth = 2.4; c.setLineDash([6,4]);
+      c.beginPath(); c.moveTo(W/2 - boxW/2, boxBottomY); c.lineTo(W/2 + boxW/2, boxBottomY); c.stroke();
+      c.setLineDash([]); c.restore();
     }
   } else if(m === "ref_hit"){
     drawPlayer(gkX, gkY, "1", "gk");
     const rx = W*0.50 + sx*0.3, ry = 248;
     const ax = W*0.26, ay = 300;
     const dxp = W*0.74, dyp = 195;
-    drawPlayer(ax, ay, "10", "att");
-    drawPlayer(dxp, dyp, "7", "def");
-    drawPlayer(rx, ry, "R", "ref", "#e6b94c");
+    drawPlayer(ax, ay, "10", "att", {ang:-0.6});
+    drawPlayer(dxp, dyp, "7", "def", {ang:2.4});
+    drawPlayer(rx, ry, "R", "ref", {ring:"#e6b94c"});
     const bx = t < 0.5 ? lerp(ax+12, rx, t*2) : lerp(rx, dxp, (t-0.5)*2);
     const by = t < 0.5 ? lerp(ay-8, ry, t*2) : lerp(ry, dyp, (t-0.5)*2);
-    drawBall(bx, by);
+    drawBall(bx, by, 0.15, ax+12, ay-8);
   } else if(m === "var_corner"){
     drawPlayer(gkX, gkY, "1", "gk");
     const ax = W*0.76, ay = 52;
-    drawPlayer(ax, ay, "9", "att", varLines ? "#e6b94c" : null);
+    drawPlayer(ax, ay, "9", "att", {ring: showLines ? "#e6b94c" : null});
     drawPlayer(W*0.70, 74, "4", "def");
-    const bx = lerp(W*0.62, W*0.80, t);
-    const by = lerp(115, 10, t);
-    drawBall(bx, by);
+    drawBall(lerp(W*0.62, W*0.80, t), lerp(115, 10, t), 0.2, W*0.62, 115);
   } else if(m === "hold_into_box"){
     drawPlayer(gkX, gkY, "1", "gk");
     const x = W*0.64 + sx*0.4;
-    const ay = lerp(220, 126, t);
-    const dyP = ay + 24;
-    if(varLines){
-      ctx.save();
-      ctx.strokeStyle = "rgba(217,72,72,.8)"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(x, 220); ctx.lineTo(x, ay); ctx.stroke();
-      ctx.restore();
+    const ay = lerp(224, 126, t);
+    const dyP = ay + 26;
+    if(showLines){
+      c.save(); c.strokeStyle = "rgba(217,72,72,.8)"; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(x, 224); c.lineTo(x, ay); c.stroke(); c.restore();
     }
     drawPlayer(x, ay, "7", "att");
-    drawPlayer(x + 6, dyP, "4", "def", ay < boxBottomY ? "#d94848" : "#e6b94c");
-    drawBall(x - 10, ay - 14);
+    drawPlayer(x + 5, dyP, "4", "def", {ang:-Math.PI/2, armOut:"front", ring: ay < boxBottomY ? "#d94848" : "#e6b94c"});
+    drawBall(x - 10, ay - 16, 0);
   } else if(m.startsWith("hand_")){
     drawPlayer(W*0.40, topY + 20, "1", "gk");
     if(m === "hand_dogso_delib" || m === "hand_dogso_unint"){
-      const sx0 = W*0.46 + sx*0.4, sy0 = 188;
+      const sx0 = W*0.46 + sx*0.4, sy0 = 192;
       const defX = W*0.54 + sx*0.3, defY = topY + gBoxH - 4;
       drawPlayer(sx0, sy0, "9", "att");
-      drawPlayer(defX, defY, "5", "def", t > 0.55 ? "#d94848" : null);
+      drawPlayer(defX, defY, "5", "def", {armOut:"side", ring: t > 0.55 ? "#d94848" : null});
       const bx = t < 0.6 ? lerp(sx0, defX, t/0.6) : lerp(defX, defX + 36, (t-0.6)/0.4);
-      const by = t < 0.6 ? lerp(sy0 - 12, defY + 6, t/0.6) : lerp(defY + 6, defY + 34, (t-0.6)/0.4);
-      drawBall(bx, by);
+      const by = t < 0.6 ? lerp(sy0 - 14, defY + 6, t/0.6) : lerp(defY + 6, defY + 34, (t-0.6)/0.4);
+      drawBall(bx, by, 0.35, sx0, sy0-14);
     } else if(m === "hand_teammate"){
       const p9x = W*0.42, p9y = 148, p10x = W*0.60, p10y = 116;
-      drawPlayer(p9x, p9y, "9", "att", varLines ? "#e6b94c" : null);
+      drawPlayer(p9x, p9y, "9", "att", {ring: showLines ? "#e6b94c" : null});
       drawPlayer(p10x, p10y, "10", "att");
       drawPlayer(W*0.50, 146, "4", "def");
       let bx, by;
       if(t < 0.45){ bx = lerp(W*0.24, p9x, t/0.45); by = lerp(210, p9y, t/0.45); }
       else if(t < 0.72){ bx = lerp(p9x, p10x, (t-0.45)/0.27); by = lerp(p9y, p10y, (t-0.45)/0.27); }
       else { bx = lerp(p10x, W*0.54, (t-0.72)/0.28); by = lerp(p10y, 16, (t-0.72)/0.28); }
-      drawBall(bx, by);
+      drawBall(bx, by, 0.25);
     } else {
       const p9x = W*0.52, p9y = 112;
-      drawPlayer(p9x, p9y, "9", "att", t > 0.45 ? "#d94848" : null);
+      drawPlayer(p9x, p9y, "9", "att", {ring: t > 0.45 ? "#d94848" : null});
       drawPlayer(W*0.46, 128, "4", "def");
       const bx = t < 0.5 ? lerp(W*0.80, p9x, t*2) : lerp(p9x, W*0.54, (t-0.5)*2);
       const by = t < 0.5 ? lerp(165, p9y, t*2) : lerp(p9y, 16, (t-0.5)*2);
-      drawBall(bx, by);
+      drawBall(bx, by, 0.25, W*0.80, 165);
     }
   } else {
-    // DOGSO attempt / hold / outside / adv_goal / delayed_rc / var_second_yc
+    // DOGSO / Slide tackle / Clean tackle / Advantage goal / Delayed RC
     drawPlayer(gkX, gkY, "1", "gk");
     const targetY = (m === "dogso_outside" || m === "var_second_yc") ? (boxBottomY + 34) : (m === "delayed_rc" ? 215 : 122);
     const startY = isMid ? 305 : 275;
     const ax = W*0.50 + sx*0.5;
     const ay = lerp(startY, targetY, t);
-    const dxp = ax + (m === "dogso_attempt" || m === "var_second_yc" ? 20 : 4);
-    const dyp = ay + (m === "dogso_attempt" || m === "var_second_yc" ? 8 : 22);
+    const isSlide = (m === "dogso_attempt" || m === "var_second_yc" || m === "delayed_rc");
+    const isHold = (m === "dogso_hold" || m === "dogso_adv_goal");
+    const dxp = ax + (isSlide ? 24 : 4);
+    const dyp = ay + (isSlide ? 10 : 25);
+
+    if(isSlide && t > 0.45){
+      drawSkid(dxp + 18, dyp + 20, dxp, dyp);
+    }
     drawPlayer(ax, ay, "9", "att");
-    drawPlayer(dxp, dyp, m === "delayed_rc" ? "6" : "4", "def", t > 0.65 ? (m === "var_second_yc" ? "#28a86b" : "#d94848") : null);
+    drawPlayer(dxp, dyp, m === "delayed_rc" ? "6" : "4", "def", {
+      ang: isSlide ? Math.PI * 1.15 : -Math.PI/2,
+      tackle: isSlide && t > 0.5,
+      armOut: isHold ? "front" : null,
+      ring: t > 0.65 ? (m === "var_second_yc" ? "#28a86b" : "#d94848") : null
+    });
     if(m === "dogso_adv_goal"){
       const bx = t < 0.55 ? ax : lerp(ax, W*0.53, (t-0.55)/0.45);
-      const by = t < 0.55 ? ay - 14 : lerp(ay - 14, 16, (t-0.55)/0.45);
-      drawBall(bx, by);
+      const by = t < 0.55 ? ay - 16 : lerp(ay - 16, 16, (t-0.55)/0.45);
+      drawBall(bx, by, t>0.55 ? 0.35 : 0);
     } else if(m === "var_second_yc"){
-      const bx = t < 0.65 ? ax : lerp(ax, ax - 60, (t-0.65)/0.35);
-      const by = t < 0.65 ? ay - 14 : lerp(ay - 14, ay - 35, (t-0.65)/0.35);
-      drawBall(bx, by);
+      const bx = t < 0.65 ? ax : lerp(ax, ax - 64, (t-0.65)/0.35);
+      const by = t < 0.65 ? ay - 16 : lerp(ay - 16, ay - 38, (t-0.65)/0.35);
+      drawBall(bx, by, 0.1);
     } else {
-      drawBall(ax, ay - 15);
+      drawBall(ax, ay - 16, 0);
     }
-    if(t > 0.68 && varLines){
-      ctx.beginPath(); ctx.arc(ax, targetY + 4, 24, 0, Math.PI*2);
-      ctx.strokeStyle = m === "var_second_yc" ? "#28a86b" : "#e6b94c";
-      ctx.lineWidth = 2.4; ctx.stroke();
+    if(t > 0.68 && showLines){
+      c.beginPath(); c.arc(ax, targetY + 4, 26, 0, Math.PI*2);
+      c.strokeStyle = m === "var_second_yc" ? "#28a86b" : "#e6b94c";
+      c.lineWidth = 2.4; c.stroke();
     }
   }
 }
 
+/* CAMERA 2: BROADCAST SIDE-ELEVATION CLOSE-UP (shows arms, cleats, armpit line, goal line!) */
+function renderSideCloseUp(c, ep, t, opts){
+  const W = c.canvas.width, H = c.canvas.height;
+  const showLines = opts.showLines;
+  const isCalib = !!opts.calib;
+  const groundY = 315;
+
+  // Stadium backdrop + pitch ground
+  const sky = c.createLinearGradient(0, 0, 0, groundY);
+  sky.addColorStop(0, "#091410"); sky.addColorStop(1, "#122920");
+  c.fillStyle = sky; c.fillRect(0, 0, W, groundY);
+  // Subtle stadium tiers
+  c.fillStyle = "rgba(255,255,255,.04)";
+  c.fillRect(0, 58, W, 24); c.fillRect(0, 96, W, 30);
+  // Pitch turf cross-section
+  c.fillStyle = "#165233"; c.fillRect(0, groundY, W, H - groundY);
+  c.fillStyle = "rgba(255,255,255,.78)"; c.fillRect(0, groundY - 2, W, 4);
+
+  if(!ep) return;
+  const m = ep.mode;
+
+  // Helper: Draw side-view silhouette runner/player
+  function drawSideBody(x, y, dir, jersey, shorts, num, pose){
+    const p = pose || {};
+    c.save();
+    c.translate(x, y);
+    // Shadow
+    c.fillStyle = "rgba(0,0,0,.35)";
+    c.beginPath(); c.ellipse(0, 2, 26, 6, 0, 0, Math.PI*2); c.fill();
+
+    // Legs
+    c.lineCap = "round";
+    if(p.slide){
+      // Sliding defender low to turf
+      c.strokeStyle = shorts; c.lineWidth = 14;
+      c.beginPath(); c.moveTo(-24*dir, -16); c.lineTo(14*dir, -10); c.stroke();
+      c.strokeStyle = "#f2c6a0"; c.lineWidth = 10;
+      c.beginPath(); c.moveTo(14*dir, -10); c.lineTo(44*dir, p.highStuds ? -34 : -8); c.stroke();
+      // Cleat / studs
+      c.fillStyle = p.highStuds ? "#ff5a5a" : "#111";
+      c.fillRect(42*dir - (dir<0?10:0), (p.highStuds ? -42 : -15), 10, 12);
+      // Torso leaning back
+      c.strokeStyle = jersey; c.lineWidth = 22;
+      c.beginPath(); c.moveTo(-24*dir, -18); c.lineTo(-44*dir, -48); c.stroke();
+      // Head
+      c.fillStyle = "#f2c6a0"; c.beginPath(); c.arc(-50*dir, -62, 11, 0, Math.PI*2); c.fill();
+      c.restore(); return;
+    }
+
+    const stride = Math.sin((p.phase || t*8)) * 18;
+    // Back leg
+    c.strokeStyle = "#d9a982"; c.lineWidth = 10;
+    c.beginPath(); c.moveTo(-4*dir, -56); c.lineTo((-16 - stride)*dir, -6); c.stroke();
+    // Front leg
+    c.strokeStyle = "#f2c6a0"; c.lineWidth = 11;
+    c.beginPath(); c.moveTo(4*dir, -56); c.lineTo((18 + stride)*dir, -6); c.stroke();
+    // Boots
+    c.fillStyle = "#111";
+    c.fillRect((14 + stride)*dir, -9, 13*dir, 7);
+    c.fillRect((-20 - stride)*dir, -9, 13*dir, 7);
+
+    // Shorts
+    c.fillStyle = shorts;
+    c.beginPath(); c.roundRect(-14, -74, 28, 28, 6); c.fill();
+
+    // Torso
+    c.fillStyle = jersey;
+    c.beginPath(); c.roundRect(-15, -124, 30, 54, 9); c.fill();
+    c.strokeStyle = "#0a1410"; c.lineWidth = 2; c.stroke();
+
+    // Arm (normal, raised, holding, or outstretched trap!)
+    c.strokeStyle = "#f2c6a0"; c.lineWidth = 9;
+    c.beginPath();
+    if(p.armTrap){
+      // Extended forward/backward arm (offside trap!)
+      c.moveTo(8*dir, -112); c.lineTo(48*dir, -98);
+    } else if(p.armHigh){
+      // Unnaturally raised arm (handball!)
+      c.moveTo(10*dir, -112); c.lineTo(44*dir, -152);
+    } else if(p.armNatural){
+      c.moveTo(8*dir, -110); c.lineTo(14*dir, -76);
+    } else if(p.holdFront){
+      c.moveTo(10*dir, -110); c.lineTo(46*dir, -104);
+    } else if(p.refHand){
+      c.moveTo(8*dir, -112); c.lineTo(14*dir, -164);
+    } else {
+      c.moveTo(4*dir, -110); c.lineTo((18 - stride*0.6)*dir, -80);
+    }
+    c.stroke();
+
+    // Head
+    c.fillStyle = "#f2c6a0";
+    c.beginPath(); c.arc(2*dir, -140, 12.5, 0, Math.PI*2); c.fill();
+    c.fillStyle = "#1c221f";
+    c.beginPath(); c.arc(0, -144, 12, Math.PI, Math.PI*2); c.fill();
+
+    // Number
+    c.fillStyle = jersey === "#f0faf4" || jersey === "#ebb946" ? "#0c1713" : "#fff";
+    c.font = "bold 14px system-ui"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(num, 0, -98);
+    c.restore();
+  }
+
+  function drawSideBall(x, y){
+    c.save();
+    c.beginPath(); c.arc(x, y, 10, 0, Math.PI*2);
+    c.fillStyle = "#fff"; c.fill();
+    c.strokeStyle = "#0a1410"; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.arc(x, y, 3.5, 0, Math.PI*2); c.fillStyle = "#12221c"; c.fill();
+    c.restore();
+  }
+
+  function drawTag(x, y, txt, col){
+    c.save();
+    c.font = "bold 11.5px system-ui";
+    const w = c.measureText(txt).width + 14;
+    c.fillStyle = "rgba(10,20,16,.88)"; c.fillRect(x, y, w, 22);
+    c.strokeStyle = col || "#28a86b"; c.lineWidth = 1.5; c.strokeRect(x, y, w, 22);
+    c.fillStyle = col || "#edf4f0"; c.textAlign = "left"; c.textBaseline = "middle";
+    c.fillText(txt, x + 7, y + 11);
+    c.restore();
+  }
+
+  if(m.startsWith("offside")){
+    // Side view: Attack goes LEFT -> RIGHT toward goal on right!
+    const defX = 300;
+    const attX = m === "offside_delib" ? 345 : 356;
+    drawSideBody(defX, groundY, 1, "#e04848", "#241616", "4", {armTrap:true, phase: 0.4});
+    drawSideBody(attX, groundY, 1, "#f0faf4", "#1b3329", "9", {phase: 0.9});
+    const defShoulderX = defX + 16; // = 316 -> 316/560 = 0.564
+    const defHandX = defX + 48;     // = 348 -> trap!
+    const attShoulderX = attX + 16;
+
+    if(isCalib){
+      const ux = varUserLine * W;
+      c.save();
+      c.strokeStyle = "#4e9af1"; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(ux, 30); c.lineTo(ux, groundY + 12); c.stroke();
+      drawTag(Math.min(W-120, Math.max(12, ux - 45)), 34, "ВАША ЛИНИЯ", "#4e9af1");
+      if(varCalibChecked){
+        c.setLineDash([7,4]); c.strokeStyle = "#28a86b"; c.lineWidth = 2.5;
+        c.beginPath(); c.moveTo(defShoulderX, 30); c.lineTo(defShoulderX, groundY + 12); c.stroke();
+        drawTag(defShoulderX - 95, 64, "ЭТАЛОН (ПЛЕЧО)", "#62d198");
+      }
+      c.restore();
+    } else if(showLines){
+      c.save(); c.setLineDash([7,5]); c.lineWidth = 2.6;
+      c.strokeStyle = "#4e9af1"; c.beginPath(); c.moveTo(defShoulderX, 34); c.lineTo(defShoulderX, groundY + 8); c.stroke();
+      c.strokeStyle = "#ff5a5a"; c.beginPath(); c.moveTo(attShoulderX, 34); c.lineTo(attShoulderX, groundY + 8); c.stroke();
+      c.setLineDash([]); c.restore();
+      drawTag(18, 22, "Синяя = плечо/корпус ЗАЩ (рука не считается!)", "#4e9af1");
+      drawTag(18, 50, "Красная = атакующая часть тела АТК", "#ff7676");
+    }
+    drawSideBall(lerp(90, 440, t), lerp(230, 210, t) - Math.sin(t*Math.PI)*55);
+  } else if(m.startsWith("hand_")){
+    // Close-up showing T-shirt / armpit boundary line!
+    const isNatural = (m === "hand_scorer" || m === "hand_teammate");
+    drawSideBody(280, groundY, 1, isNatural ? "#f0faf4" : "#e04848", "#1a2822", isNatural ? "9" : "5", {
+      armHigh: !isNatural, armNatural: isNatural, phase: 0
+    });
+    if(showLines){
+      // Armpit line
+      c.save(); c.setLineDash([6,4]); c.strokeStyle = "#28a86b"; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(220, groundY - 102); c.lineTo(360, groundY - 102); c.stroke();
+      c.restore();
+      drawTag(20, 24, "Зелёный пунктир = граница подмышки (выше — плечо)", "#62d198");
+      drawTag(20, 52, isNatural ? "Рука в естественном положении" : "Рука неестественно увеличивает площадь тела", isNatural ? "#e6b94c" : "#ff7676");
+    }
+    const bx = lerp(470, isNatural ? 298 : 322, Math.min(t*1.4, 1));
+    const by = lerp(190, isNatural ? groundY - 82 : groundY - 148, Math.min(t*1.4, 1));
+    drawSideBall(bx, by);
+    if(t > 0.65){
+      c.beginPath(); c.arc(bx, by, 22, 0, Math.PI*2);
+      c.strokeStyle = "#ff5a5a"; c.lineWidth = 3; c.stroke();
+    }
+  } else if(m.startsWith("timer_")){
+    // Referee raising hand with visual 5-second countdown
+    const lim = m==="timer_8s" ? 8.0 : m==="timer_sub10" ? 10.0 : 5.0;
+    const sec = t * (ep.timerVal || 8.6);
+    const over = sec >= lim;
+    drawSideBody(190, groundY, 1, "#1c2420", "#111", "R", {refHand:true, phase:0});
+    drawSideBody(370, groundY, -1, m==="timer_sub10" ? "#e04848" : "#ebb946", "#18241e", m==="timer_sub10" ? "8" : "1", {phase: m==="timer_sub10" ? t*4 : 0});
+    if(m !== "timer_sub10") drawSideBall(345, groundY - 96);
+    drawTag(24, 24, `ВИЗУАЛЬНЫЙ ОТСЧЁТ СУДЬИ: ${sec.toFixed(1)} с (лимит ${lim} с)`, over ? "#ff7676" : "#e6b94c");
+  } else if(m.startsWith("pen_")){
+    // Side close-up of penalty spot / double touch / goalkeeper line
+    c.fillStyle = "#fff"; c.fillRect(140, groundY - 3, 8, 6); // spot
+    drawSideBody(lerp(80, 132, Math.min(t*1.8, 1)), groundY, 1, "#f0faf4", "#1b3329", "9", {phase: t*6});
+    drawSideBody(455, groundY, -1, "#ebb946", "#18241e", "1", {phase: 0});
+    // Goal post on right
+    c.strokeStyle = "#fff"; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(475, groundY); c.lineTo(475, 110); c.stroke();
+    const bx = t < 0.45 ? 148 : lerp(148, 495, (t-0.45)/0.55);
+    const by = t < 0.45 ? groundY - 10 : lerp(groundY - 10, 175, (t-0.45)/0.55);
+    drawSideBall(bx, by);
+    if(m === "pen_double_goal" && t > 0.42){
+      drawTag(24, 24, "Опорная нога случайно коснулась мяча сразу после удара!", "#e6b94c");
+    } else {
+      drawTag(24, 24, "Контроль линии ворот и момента удара по мячу", "#62d198");
+    }
+  } else {
+    // Tackle / Hold / Clean tackle / High studs close-up!
+    const isHold = (m === "dogso_hold" || m === "hold_into_box" || m === "dogso_adv_goal");
+    const isClean = (m === "var_second_yc");
+    const isHigh = (m === "delayed_rc");
+    const attX = lerp(220, 315, t);
+    const defX = isHold ? attX - 46 : lerp(410, 355, t);
+    drawSideBody(attX, groundY, 1, "#f0faf4", "#1b3329", "9", {phase: t*7});
+    if(isHold){
+      drawSideBody(defX, groundY, 1, "#e04848", "#241616", "4", {holdFront:true, phase: t*7});
+      drawSideBall(attX + 28, groundY - 10);
+      if(showLines) drawTag(24, 24, "Захват за футболку — попытки сыграть в мяч нет!", "#ff7676");
+    } else {
+      drawSideBody(defX, groundY, -1, "#e04848", "#241616", isHigh ? "6" : "4", {slide: t>0.35, highStuds: isHigh});
+      drawSideBall(isClean && t>0.6 ? attX + 75 : attX + 26, groundY - 10);
+      if(showLines){
+        if(isClean) drawTag(24, 24, "Защитник чисто выбивает мяч без контакта с ногой!", "#62d198");
+        else if(isHigh) drawTag(24, 24, "Открытые шипы в голеностоп — чрезмерная сила!", "#ff7676");
+        else drawTag(24, 24, "Попытка сыграть в мяч, но запоздалый контакт с ногой", "#e6b94c");
+      }
+    }
+  }
+}
+
+/* =========================================================
+   LIVE MATCH SIMULATOR (90 MINUTES ON PULSE)
+   ========================================================= */
+const LIVE_MATCHES = [
+  {
+    id: 0, home: "СПА", away: "ОЛМ", title: "Дерби тура: «Спарта» — «Олимп»",
+    episodes: [
+      {
+        min: "8'", mode: "var_second_yc", title: "Жёсткий подкат на фланге",
+        context: "Начало дерби, высокий темп. Защитник №4 летит в подкат против вингера.",
+        winStart: 0.42, winEnd: 0.94, bestAction: "play",
+        res: "Продолжить игру", card: "Без карточки",
+        goalTeam: null, law: "Правило 12.1 — Чистый отбор",
+        explain: "Защитник чисто выбил мяч без контакта с ногой соперника. Свисток здесь был бы ошибкой — нужно давать играть!"
+      },
+      {
+        min: "21'", mode: "dogso_attempt", title: "Выход один на один в штрафной",
+        context: "Форвард №9 прокидывает мяч в штрафной, защитник №4 в подкате пытается достать мяч, но сбивает его.",
+        winStart: 0.45, winEnd: 0.95, bestAction: "whistle",
+        res: "11-метровый удар", card: "🟨 Жёлтая карточка",
+        goalTeam: "home", law: "Правило 12.3 — ЛЯВЗГ с попыткой сыграть в мяч",
+        explain: "Чёткий 11-метровый удар! Так как защитник пытался сыграть в мяч, красная карточка смягчается до 🟨 ЖК. (Запомните: №4 теперь на жёлтой!)"
+      },
+      {
+        min: "34'", mode: "offside_sight", title: "Удар из-за штрафной и игрок перед вратарём",
+        context: "После углового полузащитник №10 мощно бьёт в угол. №9 стоит прямо перед вратарём.",
+        winStart: 0.35, winEnd: 0.95, bestAction: "whistle",
+        res: "Свободный удар", card: "Без карточки",
+        goalTeam: null, law: "Правило 11.2 — Перекрытие обзора вратарю",
+        explain: "№9 в положении «вне игры» перекрыл линию обзора вратарю. Гол не засчитывается, назначается свободный удар."
+      },
+      {
+        min: "44'", mode: "dogso_adv_goal", title: "Захват на подходе к штрафной — форвард устоял!",
+        context: "Контратака! Защитник хватает №9 за футболку, но №9 вырывается к пустым воротам!",
+        winStart: 0.35, winEnd: 0.88, bestAction: "adv",
+        res: "Гол засчитать", card: "Без карточки",
+        goalTeam: "away", law: "Правило 12.3 (IFAB 2026/27) — Преимущество при ЛЯВЗГ",
+        explain: "Блестящий принцип преимущества! Атака завершилась голом — по новинкам IFAB 2026/27 🟨 ЖК за ЛЯВЗГ при забитом голе НЕ выносится!"
+      },
+      {
+        min: "58'", mode: "hand_teammate", title: "Рикошет от прижатой руки и пас партнёру",
+        context: "В штрафной мяч случайно задевает прижатую руку №9, отскакивает к №10, и тот забивает!",
+        winStart: 0.40, winEnd: 0.94, bestAction: "play",
+        res: "Гол засчитать", card: "Без карточки",
+        goalTeam: "home", law: "Правило 12.1 — Случайная рука партнёра",
+        explain: "Случайная рука перед передачей партнёру не является нарушением — отменяется только гол, забитый тем же игроком. Гол засчитан!"
+      },
+      {
+        min: "71'", mode: "hold_into_box", title: "Задержка началась до штрафной и продолжилась внутри",
+        context: "№4 (уже имеет 🟨!) хватает соперника до линии штрафной и тянет его внутрь площади.",
+        winStart: 0.48, winEnd: 0.95, bestAction: "whistle",
+        res: "11-метровый удар", card: "🟨🟥 Вторая жёлтая",
+        goalTeam: "away", law: "Правило 12.4 — Продолжающаяся задержка",
+        explain: "Если задержка продолжается внутри штрафной, назначается 11-метровый удар! За срыв атаки (СПА) без попытки сыграть в мяч №4 получает 2-ю 🟨🟥 и удаляется!"
+      },
+      {
+        min: "83'", mode: "delayed_rc", title: "Грубый подкат с открытыми шипами!",
+        context: "Страсти накалены — №6 летит шипами в голеностоп соперника в центре поля!",
+        winStart: 0.45, winEnd: 0.95, bestAction: "whistle",
+        res: "Штрафной удар", card: "🟥 Прямая красная",
+        goalTeam: null, law: "Правило 12.3 — Серьёзное нарушение правил",
+        explain: "Прямая 🟥 КК за чрезмерную силу и угрозу безопасности соперника + штрафной удар. Здесь преимущество не применяется!"
+      },
+      {
+        min: "90+2'", mode: "hand_dogso_delib", title: "Развязка дерби на линии ворот!",
+        context: "Последняя минута! Вратарь отыгран, мяч летит в пустой угол — защитник №5 в прыжке выбивает его ладонью!",
+        winStart: 0.48, winEnd: 0.96, bestAction: "whistle",
+        res: "11-метровый удар", card: "🟥 Прямая красная",
+        goalTeam: "home", law: "Правило 12.3 — Умышленная рука при ЛЯВЗГ",
+        explain: "Бесспорный 11-метровый и прямая 🟥 КК за умышленную игру рукой на линии ворот. Точное решение в концовке дерби!"
+      }
+    ]
+  },
+  {
+    id: 1, home: "ДИН", away: "ТОР", title: "Финал Кубка: «Динамо-Юг» — «Торпедо»",
+    episodes: [
+      {
+        min: "11'", mode: "offside_delib", title: "Срезка защитника назад на форварда",
+        context: "Длинный пас к штрафной. Защитник №4 спокойно контролирует мяч и неуклюже отдаёт назад на №9.",
+        winStart: 0.42, winEnd: 0.94, bestAction: "play",
+        res: "Гол засчитать", card: "Без карточки",
+        goalTeam: "home", law: "Правило 11.2 — Умышленная игра защитника",
+        explain: "Защитник сыграл умышленно и под контролем — положение «вне игры» обнулилось. Чистый гол!"
+      },
+      {
+        min: "26'", mode: "timer_8s", title: "Вратарь держит мяч слишком долго",
+        context: "Вратарь поймал мяч и тянет время. Вы уже подняли руку на отсчёт последних 5 секунд!",
+        winStart: 0.72, winEnd: 0.99, bestAction: "whistle",
+        res: "Угловой удар", card: "Без карточки",
+        goalTeam: null, law: "Правило 12.2 (IFAB 2025/26–2026/27) — 8 секунд вратаря",
+        explain: "Превышение 8 секунд наказывается УГЛОВЫМ ударом с ближайшей стороны (без карточки при первом нарушении)."
+      },
+      {
+        min: "39'", mode: "hand_dogso_unint", title: "Отставленная рука в подкате у ворот",
+        context: "Удар в пустой угол — защитник в подкате неумышленно, но отставленной рукой блокирует мяч.",
+        winStart: 0.48, winEnd: 0.95, bestAction: "whistle",
+        res: "11-метровый удар", card: "🟨 Жёлтая карточка",
+        goalTeam: "away", law: "Правило 12.3 (IFAB 2024–2026/27) — Неумышленная рука при ЛЯВЗГ",
+        explain: "11-метровый удар и 🟨 ЖК (а не красная!), так как игра рукой была неумышленной, хоть и в неестественном положении."
+      },
+      {
+        min: "52'", mode: "pen_encroach_no", title: "11-метровый удар и ранний вход",
+        context: "Игрок атаки на полшага заступил в штрафную до удара, но мяч точно влетел в девятку без помех.",
+        winStart: 0.45, winEnd: 0.95, bestAction: "play",
+        res: "Гол засчитать", card: "Без карточки",
+        goalTeam: "home", law: "Правило 14.2 (IFAB 2024–2026/27) — Вход без влияния",
+        explain: "Вбежавший игрок не повлиял на вратаря и не участвовал в добивании — гол засчитывается!"
+      },
+      {
+        min: "64'", mode: "ref_hit", title: "Мяч попал в вас в центре поля!",
+        context: "Сильный пас «Динамо» попадает прямо в арбитра и отскакивает сопернику в контратаку.",
+        winStart: 0.46, winEnd: 0.96, bestAction: "whistle",
+        res: "Спорный мяч (команде «А»)", card: "Без карточки",
+        goalTeam: null, law: "Правило 8.2 и 9.1 (IFAB 2026/27) — Контакт с судьёй",
+        explain: "Произошла смена владения после контакта с официальным лицом — немедленный свисток и спорный мяч в точке контакта!"
+      },
+      {
+        min: "76'", mode: "timer_throw5", title: "Затяжка вбрасывания на фланге",
+        context: "Команда ведёт в счёте и демонстративно затягивает вбрасывание. 5-секундный отсчёт подходит к нулю!",
+        winStart: 0.72, winEnd: 0.99, bestAction: "whistle",
+        res: "Вбрасывание сопернику", card: "Без карточки",
+        goalTeam: null, law: "Правило 15 (IFAB 2026/27) — 5 секунд на вбрасывание",
+        explain: "Новинка IFAB 2026/27: время отсчёта истекло — право вбрасывания передаётся сопернику!"
+      },
+      {
+        min: "84'", mode: "timer_sub10", title: "Заменяемый игрок не уходит за 10 секунд",
+        context: "Табло поднято, но №8 медленно идёт к бровке. На таймере уже больше 10 секунд!",
+        winStart: 0.72, winEnd: 0.99, bestAction: "whistle",
+        res: "Запасной ждёт 1 минуту", card: "Без карточки",
+        goalTeam: null, law: "Правило 3.3 (IFAB 2026/27) — Лимит 10 секунд на замену",
+        explain: "По IFAB 2026/27 заменяемый покидает поле, но запасной сможет войти только в первую остановку после 1 минуты игры."
+      },
+      {
+        min: "90+3'", mode: "pen_double_goal", title: "Решающий пенальти: бьющий поскользнулся!",
+        context: "Финальная секунда! Бьющий поскальзывается, мяч случайно задевает опорную ногу и залетает в сетку!",
+        winStart: 0.46, winEnd: 0.96, bestAction: "whistle",
+        res: "Повторить 11-метровый", card: "Без карточки",
+        goalTeam: null, law: "Правило 14.1 (IFAB 2025/26–2026/27) — Случайное двойное касание",
+        explain: "По актуальным Правилам при СЛУЧАЙНОМ двойном касании и забитом голе 11-метровый ПЕРЕБИВАЕТСЯ (при промахе был бы свободный удар)."
+      }
+    ]
+  }
+];
+
+let liveMatch = null;
+let lvCanvas = null, lvCtx = null;
+
+function startLiveMatch(matchIdx){
+  const tpl = LIVE_MATCHES[matchIdx] || LIVE_MATCHES[0];
+  liveMatch = {
+    tpl,
+    epIdx: 0,
+    scoreH: 0, scoreA: 0,
+    grade: 8.4,
+    temp: 24,
+    rightCount: 0,
+    cardsShown: 0,
+    prog: 0,
+    playing: true,
+    phase: "live", // 'live' | 'followup' | 'done'
+    sideReplay: false,
+    selRes: null, selCard: null,
+    lastPressureNote: "",
+    log: []
+  };
+  document.getElementById("liveSelect").classList.add("hidden");
+  document.getElementById("liveReport").classList.add("hidden");
+  document.getElementById("livePlay").classList.remove("hidden");
+  playWhistle("short");
+  loadLiveEpisode();
+}
+
+function replayCurrentMatch(){
+  if(liveMatch) startLiveMatch(liveMatch.tpl.id);
+}
+function quitLiveMatch(){
+  liveMatch = null;
+  document.getElementById("livePlay").classList.add("hidden");
+  document.getElementById("liveReport").classList.add("hidden");
+  document.getElementById("liveSelect").classList.remove("hidden");
+}
+
+function updateLiveHud(){
+  if(!liveMatch) return;
+  const ep = liveMatch.tpl.episodes[liveMatch.epIdx];
+  document.getElementById("lvTeams").textContent = `${liveMatch.tpl.home} ${liveMatch.scoreH} : ${liveMatch.scoreA} ${liveMatch.tpl.away}`;
+  document.getElementById("lvMin").textContent = `${ep.min} · Эп. ${liveMatch.epIdx+1}/${liveMatch.tpl.episodes.length}`;
+  document.getElementById("lvGrade").textContent = `Инсп: ${liveMatch.grade.toFixed(1)}`;
+  const t = Math.max(15, Math.min(100, Math.round(liveMatch.temp)));
+  const tf = document.getElementById("lvTempFill");
+  tf.style.width = t + "%";
+  tf.style.background = t < 45 ? "#28a86b" : t < 75 ? "#e6b94c" : "#d94848";
+  document.getElementById("lvTempTxt").textContent = `${t}°`;
+}
+
+function loadLiveEpisode(){
+  const ep = liveMatch.tpl.episodes[liveMatch.epIdx];
+  liveMatch.prog = 0;
+  liveMatch.playing = true;
+  liveMatch.phase = "live";
+  liveMatch.sideReplay = false;
+  liveMatch.selRes = null;
+  liveMatch.selCard = null;
+  updateLiveHud();
+
+  const ctxBox = document.getElementById("lvContext");
+  const fullCtx = (liveMatch.lastPressureNote ? liveMatch.lastPressureNote + " " : "") + ep.context;
+  ctxBox.textContent = fullCtx;
+  ctxBox.classList.remove("hidden");
+
+  document.getElementById("lvStatusBadge").textContent = `LIVE · ${ep.title}`;
+  document.getElementById("lvCamTag").textContent = MIDFIELD_MODES.has(ep.mode) ? "Половина поля ↑" : "Штрафная ↑";
+  document.getElementById("lvReactWrap").classList.remove("hidden");
+  document.getElementById("lvFollowup").classList.add("hidden");
+  document.getElementById("lvFeedback").classList.add("hidden");
+  document.getElementById("lvNextWrap").classList.add("hidden");
+  document.getElementById("lvSideReplayBtn").textContent = "Крупно сбоку";
+}
+
+function liveReact(action){
+  if(!liveMatch || liveMatch.phase !== "live") return;
+  const ep = liveMatch.tpl.episodes[liveMatch.epIdx];
+  const p = liveMatch.prog;
+
+  if(action === "whistle"){
+    playWhistle("short");
+    liveMatch.playing = false;
+    if(ep.bestAction === "whistle" && p < ep.winStart - 0.14){
+      // Too early whistle!
+      resolveLiveEpisode(false, "Слишком ранний свисток!", "Вы свистнули до фактического контакта или истечения лимита времени. В реальном матче важно дождаться самого нарушения.", -0.2, 12, "Свисток слишком рано");
+      return;
+    }
+    if(ep.bestAction === "adv"){
+      resolveLiveEpisode(false, "Сорвано преимущество!", "Вы остановили игру свистком, хотя атакующий устоял и выходил на пустые ворота. Нужно было показать «Преимущество»!", -0.3, 16, "Свисток вместо преимущества");
+      return;
+    }
+    if(ep.bestAction === "play"){
+      resolveLiveEpisode(false, "Ошибочный свисток!", ep.explain, -0.3, 18, "Ошибочный свисток на чистом моменте");
+      return;
+    }
+    // Correct whistle -> ask quick follow-up decision!
+    liveMatch.phase = "followup";
+    document.getElementById("lvStatusBadge").textContent = "СВИСТОК! Вынесите решение:";
+    document.getElementById("lvReactWrap").classList.add("hidden");
+    document.getElementById("lvFollowup").classList.remove("hidden");
+
+    const resOpts = pickOptions(VAR_RES_POOL, ep.res, 4, liveMatch.epIdx + 41);
+    document.getElementById("lvResOpts").innerHTML = resOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickLiveOpt('res',this)">${esc(o)}</button>`).join("");
+    document.getElementById("lvCardOpts").innerHTML = VAR_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickLiveOpt('card',this)">${esc(shortCard(o))}</button>`).join("");
+    document.getElementById("lvFollowConfirm").disabled = true;
+    return;
+  }
+
+  if(action === "adv"){
+    liveMatch.playing = false;
+    if(ep.bestAction === "adv"){
+      resolveLiveEpisode(true, "Отличное преимущество!", ep.explain, +0.2, -6, "Преимущество -> Гол");
+    } else if(ep.bestAction === "play"){
+      resolveLiveEpisode(false, "Здесь не было фола", "Преимущество показывается только при наличии нарушения. Здесь отбор/эпизод был чистым — достаточно «Играем».", -0.1, 6, "Лишнее преимущество");
+    } else {
+      resolveLiveEpisode(false, "Нужен был свисток!", "В этой ситуации преимущество не работает — игру следовало остановить. " + ep.explain, -0.3, 18, "Пропущен свисток");
+    }
+    return;
+  }
+
+  if(action === "play"){
+    liveMatch.playing = false;
+    if(ep.bestAction === "play"){
+      resolveLiveEpisode(true, "Точно! Играем дальше", ep.explain, +0.1, -5, "Чистый эпизод — верно");
+    } else if(ep.bestAction === "adv"){
+      resolveLiveEpisode(true, "Атака продолжилась, но лучше жест «Преимущество»", ep.explain, +0.1, 0, "Игра продолжилась");
+    } else {
+      resolveLiveEpisode(false, "Пропущено нарушение!", ep.explain, -0.4, 22, "Пропущен фол/нарушение");
+    }
+  }
+}
+
+function pickLiveOpt(group, btn){
+  if(!liveMatch || liveMatch.phase !== "followup") return;
+  if(group === "res") liveMatch.selRes = btn.dataset.v;
+  else liveMatch.selCard = btn.dataset.v;
+  btn.parentElement.querySelectorAll(".opt-btn").forEach(b => b.classList.toggle("sel", b === btn));
+  document.getElementById("lvFollowConfirm").disabled = !(liveMatch.selRes && liveMatch.selCard);
+}
+
+function confirmLiveFollowup(){
+  const ep = liveMatch.tpl.episodes[liveMatch.epIdx];
+  const okRes = liveMatch.selRes === ep.res;
+  const okCard = liveMatch.selCard === ep.card;
+  if(liveMatch.selCard && liveMatch.selCard !== "Без карточки") liveMatch.cardsShown++;
+
+  [["lvResOpts", ep.res, liveMatch.selRes],
+   ["lvCardOpts", ep.card, liveMatch.selCard]].forEach(([id, corr, chosen]) => {
+    document.getElementById(id).querySelectorAll(".opt-btn").forEach(b => {
+      b.classList.remove("sel");
+      if(b.dataset.v === corr) b.classList.add("ok");
+      else if(b.dataset.v === chosen && chosen !== corr) b.classList.add("bad");
+    });
+  });
+
+  if(okRes && okCard){
+    resolveLiveEpisode(true, "Точный вердикт арбитра!", ep.explain, +0.15, -5, `${ep.res} · ${shortCard(ep.card)}`);
+  } else if(okRes || okCard){
+    resolveLiveEpisode(false, "Частично верно", `${ep.explain} (Эталон: ${ep.res} · ${ep.card})`, -0.15, 10, `Ошибка в деталях: ${liveMatch.selRes} / ${shortCard(liveMatch.selCard)}`);
+  } else {
+    resolveLiveEpisode(false, "Неверное решение после свистка", `${ep.explain} (Эталон: ${ep.res} · ${ep.card})`, -0.35, 20, `Ошибка: ${liveMatch.selRes} / ${shortCard(liveMatch.selCard)}`);
+  }
+}
+
+function resolveLiveEpisode(isOk, title, body, gradeDelta, tempDelta, shortLog){
+  const ep = liveMatch.tpl.episodes[liveMatch.epIdx];
+  liveMatch.phase = "done";
+  liveMatch.playing = false;
+  liveMatch.prog = 0.72;
+  liveMatch.grade = Math.max(5.5, Math.min(9.5, liveMatch.grade + gradeDelta));
+  liveMatch.temp = Math.max(15, Math.min(100, liveMatch.temp + tempDelta));
+  if(isOk) liveMatch.rightCount++;
+  if(ep.goalTeam === "home") liveMatch.scoreH++;
+  if(ep.goalTeam === "away") liveMatch.scoreA++;
+
+  liveMatch.lastPressureNote = liveMatch.temp >= 70
+    ? "🔥 Накал на пределе — игроки спорят с каждым решением!"
+    : (!isOk ? "⚠️ После прошлого эпизода трибуны и скамейка давят на вас." : "");
+
+  liveMatch.log.push({min: ep.min, title: ep.title, ok: isOk, note: shortLog, law: ep.law, explain: ep.explain});
+  updateLiveHud();
+
+  document.getElementById("lvReactWrap").classList.add("hidden");
+  document.getElementById("lvFollowup").classList.add("hidden");
+  const fb = document.getElementById("lvFeedback");
+  fb.className = "explain-box" + (isOk ? "" : " err");
+  const deltaStr = gradeDelta >= 0 ? `+${gradeDelta.toFixed(1)}` : gradeDelta.toFixed(1);
+  fb.innerHTML = `<div class="explain-title">${esc(title)} (${deltaStr} инспектор) · ${esc(ep.law)}</div><div>${esc(body)}</div>`;
+  fb.classList.remove("hidden");
+
+  const isLast = liveMatch.epIdx >= liveMatch.tpl.episodes.length - 1;
+  document.getElementById("lvNextBtn").textContent = isLast ? "Финальный протокол →" : "Следующий эпизод →";
+  document.getElementById("lvNextWrap").classList.remove("hidden");
+}
+
+function toggleLiveSideReplay(){
+  if(!liveMatch) return;
+  liveMatch.sideReplay = !liveMatch.sideReplay;
+  document.getElementById("lvSideReplayBtn").textContent = liveMatch.sideReplay ? "Вид сверху" : "Крупно сбоку";
+  document.getElementById("lvCamTag").textContent = liveMatch.sideReplay ? "Крупный план" : "Половина поля ↑";
+}
+
+function nextLiveEpisode(){
+  if(!liveMatch) return;
+  if(liveMatch.epIdx < liveMatch.tpl.episodes.length - 1){
+    liveMatch.epIdx++;
+    loadLiveEpisode();
+  } else {
+    finishLiveMatch();
+  }
+}
+
+function finishLiveMatch(){
+  playWhistle("long");
+  const g = liveMatch.grade;
+  if(g > (state.bestLiveGrade || 0)){
+    state.bestLiveGrade = g;
+    saveState();
+  }
+  document.getElementById("livePlay").classList.add("hidden");
+  document.getElementById("liveReport").classList.remove("hidden");
+
+  document.getElementById("repScore").textContent = `${liveMatch.tpl.home} ${liveMatch.scoreH} : ${liveMatch.scoreA} ${liveMatch.tpl.away}`;
+  document.getElementById("repGrade").textContent = g.toFixed(1);
+  document.getElementById("repGrade").style.color = g >= 8.3 ? "#62d198" : g >= 7.7 ? "#e6b94c" : "#ff6b6b";
+
+  let verd = "Нужна дополнительная практика";
+  if(g >= 8.6) verd = "Уровень ФИФА / РПЛ — блестящее судейство!";
+  else if(g >= 8.2) verd = "Уверенная работа — матч под полным контролем";
+  else if(g >= 7.8) verd = "Хороший матч, но есть шероховатости";
+  document.getElementById("repVerdict").textContent = verd;
+  document.getElementById("repSub").textContent = liveMatch.tpl.title;
+
+  document.getElementById("repRight").textContent = `${liveMatch.rightCount}/${liveMatch.tpl.episodes.length}`;
+  document.getElementById("repTemp").textContent = `${Math.round(liveMatch.temp)}°`;
+  document.getElementById("repCards").textContent = String(liveMatch.cardsShown);
+
+  document.getElementById("repLog").innerHTML = liveMatch.log.map(item =>
+    `<div class="cheat-item">` +
+    `<div class="row-nowrap"><b>${esc(item.min)} · ${esc(item.title)}</b><span class="badge ${item.ok?'green':'red'}">${item.ok?'Точно':'Ошибка'}</span></div>` +
+    `<div class="small" style="margin:3px 0;color:${item.ok?'var(--accent-hi)':'var(--red)'}">${esc(item.note)} · ${esc(item.law)}</div>` +
+    `<div class="small muted">${esc(item.explain)}</div></div>`
+  ).join("");
+}
+
+/* Unified 60fps Animation Loop for both 2D VAR and Live Match */
 function animLoop(ts){
   if(!varLastTs) varLastTs = ts;
-  const dt = (ts - varLastTs) / 1000;
+  const dt = Math.min(0.08, (ts - varLastTs) / 1000);
   varLastTs = ts;
-  if(activeTab === "var" && varPlaying){
-    varProg += dt * 0.28 * varSpeed;
-    if(varProg >= 1) varProg = 0;
-    scrub.value = Math.round(varProg * 1000);
+
+  if(activeTab === "var"){
+    if(varPlaying && !varCalibMode){
+      varProg += dt * 0.25 * varSpeed;
+      if(varProg >= 1) varProg = 0;
+      scrub.value = Math.round(varProg * 1000);
+    }
+    const ep = varFiltered[varIdx];
+    if(varCam === "side") renderSideCloseUp(ctx, ep, varProg, {showLines: varLines, calib: varCalibMode});
+    else renderDetailedTopDown(ctx, ep, varProg, {showLines: varLines, calib: varCalibMode});
+  } else if(activeTab === "live" && liveMatch){
+    if(!lvCanvas){ lvCanvas = document.getElementById("livePitch"); lvCtx = lvCanvas.getContext("2d"); }
+    const ep = liveMatch.tpl.episodes[liveMatch.epIdx];
+    if(liveMatch.phase === "live" && liveMatch.playing){
+      liveMatch.prog += dt * 0.20; // ~5 seconds live clip
+      if(liveMatch.prog >= 1){
+        liveMatch.prog = 1;
+        liveReact("play"); // time elapsed without whistle -> treated as play on
+      }
+    }
+    if(ep){
+      const showL = liveMatch.phase === "done";
+      const fakeEp = {mode: ep.mode, dx: 0, dy: 0, timerVal: ep.mode==="timer_8s"?8.6:ep.mode==="timer_sub10"?11.4:5.4};
+      if(liveMatch.sideReplay) renderSideCloseUp(lvCtx, fakeEp, liveMatch.prog, {showLines: showL, calib: false});
+      else renderDetailedTopDown(lvCtx, fakeEp, liveMatch.prog, {showLines: showL, calib: false});
+    }
   }
-  if(activeTab === "var") drawPitchScene(varFiltered[varIdx], varProg);
   requestAnimationFrame(animLoop);
 }
 
@@ -1847,6 +2910,7 @@ function resetProgress(){
 
 /* Boot */
 applyTheme();
+applySoundUI();
 initVarCats();
 loadVarEpisode();
 initTestsUI();
