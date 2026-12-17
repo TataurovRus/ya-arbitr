@@ -21,7 +21,7 @@ jobs:
           node-version: 22
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -44,7 +44,6 @@ jobs:
         run: |
           python3 - <<'PY'
           import re
-          # 1. Set versionCode, versionName, compileSdk/targetSdk 35
           vfile = 'android/variables.gradle'
           with open(vfile, 'r', encoding='utf-8') as f:
               txt = f.read()
@@ -62,7 +61,6 @@ jobs:
           with open(bfile, 'w', encoding='utf-8') as f:
               f.write(btxt)
 
-          # 2. Harden AndroidManifest.xml: allowBackup="false"
           mfile = 'android/app/src/main/AndroidManifest.xml'
           with open(mfile, 'r', encoding='utf-8') as f:
               mtxt = f.read()
