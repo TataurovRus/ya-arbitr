@@ -176,6 +176,15 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
 .speed-seg button{border:0;background:transparent;color:#a8bfb3;padding:0 8px;height:28px;font-size:11.5px;font-weight:700;white-space:nowrap}
 .speed-seg button.on{background:var(--accent);color:#fff}
 
+
+@keyframes stepReveal{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.step-reveal{animation:stepReveal .22s cubic-bezier(.22,1,.36,1) both}
+.live-bar{height:4px;background:#0a1410;overflow:hidden}
+.live-bar i{display:block;height:100%;width:0%;background:var(--accent-hi);transition:width .06s linear}
+
 /* Decision options — airy, readable step blocks */
 .situation-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:18px}
 .situation-box .title{margin:0;font-size:15.5px;line-height:1.45}
@@ -482,22 +491,22 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
         </div>
       </div>
 
-      <div class="step-block first">
+      <div class="step-block first" id="varStep1">
         <div class="step-label"><span class="step-num">1</span> Решение на поле</div>
         <div class="opt-grid" id="varResOpts"></div>
       </div>
 
-      <div class="step-block">
+      <div class="step-block hidden" id="varStep2">
         <div class="step-label"><span class="step-num">2</span> Дисциплинарная санкция</div>
         <div class="opt-grid" id="varCardOpts"></div>
       </div>
 
-      <div class="step-block">
+      <div class="step-block hidden" id="varStep3">
         <div class="step-label"><span class="step-num">3</span> Протокол ВАР</div>
         <div class="opt-grid" id="varProtoOpts"></div>
       </div>
 
-      <div id="varActions" style="margin-top:20px">
+      <div id="varActions" class="hidden" style="margin-top:20px">
         <button class="btn full" id="varConfirmBtn" onclick="confirmVar()" disabled>Подтвердить вердикт</button>
       </div>
 
@@ -572,15 +581,22 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
 
         <div class="monitor-wrap" style="margin-bottom:8px">
           <div class="monitor-fact">
-            <span id="lvStatusBadge">LIVE · Следите за эпизодом...</span>
+            <span id="lvStatusBadge">LIVE · Прочитайте вводную</span>
             <span class="badge green" id="lvCamTag">ТВ 2.5D</span>
           </div>
           <canvas id="livePitch" width="560" height="400"></canvas>
+          <div class="live-bar"><i id="lvTimeBar"></i></div>
+        </div>
+
+        <!-- Ready / Start Episode Briefing Panel -->
+        <div id="lvReadyWrap">
+          <div class="small muted" style="text-align:center;margin-bottom:8px">Прочитайте вводную выше и запустите момент — дальше реагируйте в реальном времени</div>
+          <button class="btn full" id="lvStartEpBtn" onclick="startLiveEpisode()">▶ Начать эпизод</button>
         </div>
 
         <!-- Real-Time Reaction Buttons -->
-        <div id="lvReactWrap">
-          <div class="small muted" style="text-align:center;margin-bottom:4px">Нажмите в момент нарушения или пропустите чистый момент:</div>
+        <div id="lvReactWrap" class="hidden">
+          <div class="small muted" style="text-align:center;margin-bottom:4px">Реагируйте в момент нарушения или дайте доиграть чистый эпизод:</div>
           <div class="live-actions">
             <button class="live-btn whistle" id="lvBtnWhistle" onclick="liveReact('whistle')">
               <span>🔊 СВИСТОК</span>
@@ -599,15 +615,15 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
 
         <!-- Follow-up Whistle Decision Panel -->
         <div id="lvFollowup" class="hidden">
-          <div class="step-block first">
+          <div class="step-block first" id="lvStep1">
             <div class="step-label"><span class="step-num">1</span> Ваше решение после свистка</div>
             <div class="opt-grid" id="lvResOpts"></div>
           </div>
-          <div class="step-block">
+          <div class="step-block hidden" id="lvStep2">
             <div class="step-label"><span class="step-num">2</span> Карточка</div>
             <div class="opt-grid" id="lvCardOpts"></div>
           </div>
-          <div style="margin-top:16px">
+          <div id="lvFollowBtnWrap" class="hidden" style="margin-top:16px">
             <button class="btn full" id="lvFollowConfirm" onclick="confirmLiveFollowup()" disabled>Вынести вердикт</button>
           </div>
         </div>
@@ -672,22 +688,22 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
         <div class="title" id="vText"></div>
       </div>
 
-      <div class="step-block first">
+      <div class="step-block first" id="vStep1">
         <div class="step-label"><span class="step-num">1</span> Возобновление / действие судьи</div>
         <div class="opt-grid" id="vResOpts"></div>
       </div>
 
-      <div class="step-block">
+      <div class="step-block hidden" id="vStep2">
         <div class="step-label"><span class="step-num">2</span> Карточка</div>
         <div class="opt-grid" id="vCardOpts"></div>
       </div>
 
-      <div class="step-block">
+      <div class="step-block hidden" id="vStep3">
         <div class="step-label"><span class="step-num">3</span> Ключевая деталь процедуры</div>
         <div class="opt-grid single" id="vDetOpts"></div>
       </div>
 
-      <div style="margin-top:20px" id="vConfirmWrap">
+      <div class="hidden" style="margin-top:20px" id="vConfirmWrap">
         <button class="btn full" id="vConfirmBtn" onclick="confirmVerdict()" disabled>Подтвердить вердикт</button>
       </div>
 
@@ -868,7 +884,7 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
       <input type="file" id="impFile" accept="application/json" class="hidden" onchange="importData(event)">
       <div class="divider"></div>
       <div class="row-nowrap small muted">
-        <span>Я — Арбитр · v1.0.0</span>
+        <span>Я — Арбитр · v1.0.1</span>
         <a href="privacy.html" style="color:var(--accent-hi);text-decoration:none;font-weight:600;white-space:nowrap">Политика конфиденциальности</a>
       </div>
     </div>
@@ -1040,6 +1056,21 @@ function discussCurrentVar(){
   const ep = varFiltered[varIdx];
   if(!ep) return;
   openTelegramChat(`Я — Арбитр · 2D ВАР Эпизод №${ep.id} (${ep.title}): ${ep.desc}`);
+}
+
+
+function revealStep(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(el.classList.contains("hidden")){
+    el.classList.remove("hidden");
+    el.classList.remove("step-reveal");
+    void el.offsetWidth;
+    el.classList.add("step-reveal");
+    setTimeout(() => {
+      try{ el.scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(e){}
+    }, 40);
+  }
 }
 
 /* Theme */
@@ -1334,7 +1365,9 @@ function loadVarEpisode(keepProg){
   document.getElementById("varProtoOpts").innerHTML = protoOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('var',this)">${esc(shortProto(o))}</button>`).join("");
 
   document.getElementById("varConfirmBtn").disabled = true;
-  document.getElementById("varActions").classList.remove("hidden");
+  document.getElementById("varStep2").classList.toggle("hidden", !varSel.res && !varConfirmed);
+  document.getElementById("varStep3").classList.toggle("hidden", !varSel.card && !varConfirmed);
+  document.getElementById("varActions").classList.toggle("hidden", !(varSel.res && varSel.card && varSel.var) || varConfirmed);
   document.getElementById("varFeedback").classList.add("hidden");
   document.getElementById("varNextWrap").classList.add("hidden");
 }
@@ -1343,7 +1376,12 @@ function pickVar(group, btn){
   if(varConfirmed) return;
   varSel[group] = btn.dataset.v;
   btn.parentElement.querySelectorAll(".opt-btn").forEach(b => b.classList.toggle("sel", b === btn));
-  document.getElementById("varConfirmBtn").disabled = !(varSel.res && varSel.card && varSel.var);
+  if(group === "res") revealStep("varStep2");
+  if(group === "card") revealStep("varStep3");
+  if(varSel.res && varSel.card && varSel.var){
+    document.getElementById("varConfirmBtn").disabled = false;
+    revealStep("varActions");
+  }
 }
 
 function confirmVar(){
@@ -1598,7 +1636,7 @@ function renderDetailedTopDown(c, ep, t, opts){
       c.lineTo(ix + Math.cos(a)*17*pt.sc, iy + Math.sin(a)*17*pt.sc);
       c.stroke();
     }
-    if(label){
+    if(label && showLines){
       c.font = "bold 10.5px system-ui";
       const tw = c.measureText(label).width + 10;
       c.fillStyle = "rgba(10,20,16,.9)";
@@ -2663,9 +2701,9 @@ function updateLiveHud(){
 
 function loadLiveEpisode(){
   const ep = liveMatch.tpl.episodes[liveMatch.epIdx];
-  liveMatch.prog = 0;
-  liveMatch.playing = true;
-  liveMatch.phase = "live";
+  liveMatch.prog = 0.04;
+  liveMatch.playing = false;
+  liveMatch.phase = "ready";
   liveMatch.sideReplay = false;
   liveMatch.selRes = null;
   liveMatch.selCard = null;
@@ -2676,13 +2714,29 @@ function loadLiveEpisode(){
   ctxBox.textContent = fullCtx;
   ctxBox.classList.remove("hidden");
 
-  document.getElementById("lvStatusBadge").textContent = `LIVE · ${ep.title}`;
+  document.getElementById("lvStatusBadge").textContent = `Вводная · ${ep.title}`;
   document.getElementById("lvCamTag").textContent = MIDFIELD_MODES.has(ep.mode) ? "Половина поля ↑" : "Штрафная ↑";
-  document.getElementById("lvReactWrap").classList.remove("hidden");
+  document.getElementById("lvTimeBar").style.width = "0%";
+  document.getElementById("lvReadyWrap").classList.remove("hidden");
+  document.getElementById("lvReadyWrap").classList.add("hidden");
+  document.getElementById("lvReactWrap").classList.add("hidden");
   document.getElementById("lvFollowup").classList.add("hidden");
+  document.getElementById("lvStep2").classList.add("hidden");
+  document.getElementById("lvFollowBtnWrap").classList.add("hidden");
   document.getElementById("lvFeedback").classList.add("hidden");
   document.getElementById("lvNextWrap").classList.add("hidden");
   document.getElementById("lvSideReplayBtn").textContent = "Крупно сбоку";
+}
+
+function startLiveEpisode(){
+  if(!liveMatch || liveMatch.phase !== "ready") return;
+  const ep = liveMatch.tpl.episodes[liveMatch.epIdx];
+  liveMatch.prog = 0;
+  liveMatch.playing = true;
+  liveMatch.phase = "live";
+  document.getElementById("lvStatusBadge").textContent = `LIVE · ${ep.title}`;
+  document.getElementById("lvReadyWrap").classList.add("hidden");
+  revealStep("lvReactWrap");
 }
 
 function liveReact(action){
@@ -2706,11 +2760,13 @@ function liveReact(action){
       resolveLiveEpisode(false, "Ошибочный свисток!", ep.explain, -0.3, 18, "Ошибочный свисток на чистом моменте");
       return;
     }
-    // Correct whistle -> ask quick follow-up decision!
+    // Correct whistle -> ask quick step-by-step follow-up decision!
     liveMatch.phase = "followup";
     document.getElementById("lvStatusBadge").textContent = "СВИСТОК! Вынесите решение:";
     document.getElementById("lvReactWrap").classList.add("hidden");
-    document.getElementById("lvFollowup").classList.remove("hidden");
+    document.getElementById("lvStep2").classList.add("hidden");
+    document.getElementById("lvFollowBtnWrap").classList.add("hidden");
+    revealStep("lvFollowup");
 
     const resOpts = pickOptions(VAR_RES_POOL, ep.res, 4, liveMatch.epIdx + 41);
     document.getElementById("lvResOpts").innerHTML = resOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickLiveOpt('res',this)">${esc(o)}</button>`).join("");
@@ -2745,10 +2801,17 @@ function liveReact(action){
 
 function pickLiveOpt(group, btn){
   if(!liveMatch || liveMatch.phase !== "followup") return;
-  if(group === "res") liveMatch.selRes = btn.dataset.v;
-  else liveMatch.selCard = btn.dataset.v;
+  if(group === "res"){
+    liveMatch.selRes = btn.dataset.v;
+    revealStep("lvStep2");
+  } else {
+    liveMatch.selCard = btn.dataset.v;
+  }
   btn.parentElement.querySelectorAll(".opt-btn").forEach(b => b.classList.toggle("sel", b === btn));
-  document.getElementById("lvFollowConfirm").disabled = !(liveMatch.selRes && liveMatch.selCard);
+  if(liveMatch.selRes && liveMatch.selCard){
+    document.getElementById("lvFollowConfirm").disabled = false;
+    revealStep("lvFollowBtnWrap");
+  }
 }
 
 function confirmLiveFollowup(){
@@ -2875,7 +2938,9 @@ function animLoop(ts){
     if(!lvCanvas){ lvCanvas = document.getElementById("livePitch"); lvCtx = lvCanvas.getContext("2d"); }
     const ep = liveMatch.tpl.episodes[liveMatch.epIdx];
     if(liveMatch.phase === "live" && liveMatch.playing){
-      liveMatch.prog += dt * 0.20; // ~5 seconds live clip
+      liveMatch.prog += dt * 0.165; // ~6 seconds live clip after user hits Start
+      const tb = document.getElementById("lvTimeBar");
+      if(tb) tb.style.width = Math.min(100, liveMatch.prog * 100) + "%";
       if(liveMatch.prog >= 1){
         liveMatch.prog = 1;
         liveReact("play"); // time elapsed without whistle -> treated as play on
@@ -2963,8 +3028,10 @@ function renderVerdict(keepSel){
     document.getElementById("vResOpts").innerHTML = rSet.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('res',this)">${esc(o)}</button>`).join("");
     document.getElementById("vCardOpts").innerHTML = V_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('card',this)">${esc(shortCard(o))}</button>`).join("");
     document.getElementById("vDetOpts").innerHTML = dSet.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('detail',this)">${esc(o)}</button>`).join("");
+    document.getElementById("vStep2").classList.add("hidden");
+    document.getElementById("vStep3").classList.add("hidden");
     document.getElementById("vConfirmBtn").disabled = true;
-    document.getElementById("vConfirmWrap").classList.remove("hidden");
+    document.getElementById("vConfirmWrap").classList.add("hidden");
     document.getElementById("vFeedback").classList.add("hidden");
     document.getElementById("vNextWrap").classList.add("hidden");
   }
@@ -2974,7 +3041,12 @@ function pickV(group, btn){
   if(vConfirmed) return;
   vSel[group] = btn.dataset.v;
   btn.parentElement.querySelectorAll(".opt-btn").forEach(b => b.classList.toggle("sel", b === btn));
-  document.getElementById("vConfirmBtn").disabled = !(vSel.res && vSel.card && vSel.detail);
+  if(group === "res") revealStep("vStep2");
+  if(group === "card") revealStep("vStep3");
+  if(vSel.res && vSel.card && vSel.detail){
+    document.getElementById("vConfirmBtn").disabled = false;
+    revealStep("vConfirmWrap");
+  }
 }
 
 function confirmVerdict(){
