@@ -286,7 +286,7 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
 
     <div class="stats-grid" style="margin-bottom:13px">
       <div class="stat-box"><b id="hmVar">0/100</b><span>2D ВАР</span></div>
-      <div class="stat-box"><b id="hmVerdict">0/40</b><span>Вердикт</span></div>
+      <div class="stat-box"><b id="hmVerdict">0/70</b><span>Вердикт</span></div>
       <div class="stat-box"><b id="hmTests">0/380</b><span>Тесты</span></div>
     </div>
 
@@ -326,9 +326,9 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
         <div class="menu-body">
           <div class="menu-top">
             <span class="menu-name">Вердикт</span>
-            <span class="badge" id="hmVerdictBadge">40 ситуаций</span>
+            <span class="badge" id="hmVerdictBadge">70 ситуаций</span>
           </div>
-          <div class="menu-sub">Пошаговое решение: возобновление, 🟨/🟥 карточка и деталь процедуры</div>
+          <div class="menu-sub">Случайная выдача, сложные комбо-ситуации: возобновление, 🟨/🟥 и деталь процедуры</div>
         </div>
         <span class="menu-arrow">›</span>
       </button>
@@ -668,12 +668,20 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
 
   <!-- ==================== TAB 2: ВЕРДИКТ ==================== -->
   <section id="tab-verdict" class="hidden">
+    <div class="pills" id="vFilterPills">
+      <button class="pill active" onclick="setVFilter('all',this)">Все (70)</button>
+      <button class="pill" onclick="setVFilter('combo',this)">🔥 Комбо / Сложные (30)</button>
+      <button class="pill" onclick="setVFilter('unsolved',this)">Нерешённые</button>
+      <button class="pill" onclick="setVFilter('ifab26',this)">IFAB 2026/27</button>
+    </div>
+
     <div class="card">
       <div class="row-nowrap" style="margin-bottom:8px">
-        <span class="badge green" id="vCounter">Ситуация 1 / 40</span>
+        <span class="badge green" id="vCounter">1 / 70 · №1</span>
         <div class="hud-group">
           <span class="timer-pill hidden" id="vTimerPill">15 с</span>
           <span class="badge blue" id="vCatBadge">11-метровый</span>
+          <button class="chip-btn" style="padding:4px 9px;font-size:12px" onclick="reshuffleVerdicts(true)" title="Перемешать список" aria-label="Перемешать список">🔀</button>
         </div>
       </div>
 
@@ -835,7 +843,7 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
   <section id="tab-stats" class="hidden">
     <div class="stats-grid">
       <div class="stat-box"><b id="stVar">0/100</b><span>2D ВАР</span></div>
-      <div class="stat-box"><b id="stVerdict">0/40</b><span>Вердикт</span></div>
+      <div class="stat-box"><b id="stVerdict">0/70</b><span>Вердикт</span></div>
       <div class="stat-box"><b id="stTests">0%</b><span>Точность тестов</span></div>
     </div>
 
@@ -884,7 +892,7 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
       <input type="file" id="impFile" accept="application/json" class="hidden" onchange="importData(event)">
       <div class="divider"></div>
       <div class="row-nowrap small muted">
-        <span>Я — Арбитр · v1.0.1</span>
+        <span>Я — Арбитр · v1.0.2</span>
         <a href="privacy.html" style="color:var(--accent-hi);text-decoration:none;font-weight:600;white-space:nowrap">Политика конфиденциальности</a>
       </div>
     </div>
@@ -1095,7 +1103,7 @@ function renderHome(){
   const tAcc = tVals.length ? Math.round(tVals.filter(Boolean).length / tVals.length * 100) + "%" : "—";
 
   const varLen = (window.VAR_EPISODES || []).length;
-  const vdLen = (window.VERDICT_CASES || []).length;
+  const vdLen = VERDICTS.length;
   const qLen = (window.QUESTIONS || []).length;
 
   document.getElementById("hmVar").textContent = `${vOk}/${varLen}`;
@@ -1130,7 +1138,7 @@ function switchTab(tab){
   if(tab === "home") renderHome();
   if(tab === "cheats") renderCheats();
   if(tab === "stats") renderStats();
-  if(tab === "verdict") renderVerdict();
+  if(tab === "verdict") onEnterVerdictTab();
   if(tab === "tests") updatePoolCount();
   window.scrollTo({top:0, behavior:"instant"});
 }
@@ -2957,14 +2965,292 @@ function animLoop(ts){
 }
 
 /* =========================================================
-   TAB 2: VERDICT TRAINER (40 SITUATIONS)
+   TAB 2: VERDICT TRAINER (70 SITUATIONS: 40 BASE + 30 HARD COMBO + RANDOM QUEUE)
    ========================================================= */
-const VERDICTS = window.VERDICT_CASES || [];
-let vIdx = 0, vHard = false, vTimerOn = false, vSec = 15, vInterval = null;
+const EXTRA_VERDICT_CASES = [
+  {
+    id: 41, cat: "Комбо · ЛЯВЗГ", hard: true, ifab26: true,
+    law: "Правило 12.3 (IFAB 2026/27)",
+    text: "У защитника уже есть 🟨. Вне штрафной он хватает за майку форварда, выходящего один на один (ЛЯВЗГ). Судья даёт преимущество — форвард вырывается и забивает гол!",
+    res: "Гол засчитать", card: "Без карточки",
+    detail: "При забитом голе после преимущества 🟨 за ЛЯВЗГ не выносится — 2-й 🟨 и удаления нет (IFAB 2026/27)."
+  },
+  {
+    id: 42, cat: "Комбо · ЛЯВЗГ", hard: true, ifab26: true,
+    law: "Правило 12.3 (IFAB 2026/27)",
+    text: "У защитника уже есть 🟨. Вне штрафной он сбивает форварда в ситуации ЛЯВЗГ. Судья применяет преимущество, мяч отскакивает к партнёру форварда, но тот бьёт выше ворот.",
+    res: "Удар от ворот", card: "🟨🟥 Вторая жёлтая",
+    detail: "Гол не забит — после остановки игры за ЛЯВЗГ при преимуществе выносится 🟨 (здесь 2-я 🟨 → удаление)."
+  },
+  {
+    id: 43, cat: "Комбо · Преимущество", hard: true,
+    law: "Правило 12.3 — СПА и повторный фол",
+    text: "Защитник срывает перспективную атаку (СПА), судья даёт преимущество. Через 2 секунды этот же защитник безрассудно бьёт соперника по ногам уже внутри своей штрафной.",
+    res: "11-метровый удар", card: "🟨 Жёлтая карточка",
+    detail: "За СПА при преимуществе 🟨 отменяется — выносится только одна 🟨 за безрассудный подкат."
+  },
+  {
+    id: 44, cat: "Комбо · Преимущество", hard: true,
+    law: "Правило 12.3 — Два безрассудных фола",
+    text: "Полузащитник делает безрассудный подкат, судья даёт преимущество. В той же атаке этот же игрок снова безрассудно сбивает другого соперника за пределами штрафной.",
+    res: "Штрафной удар", card: "🟨🟥 Вторая жёлтая",
+    detail: "Обе 🟨 за безрассудство суммируются при следующей остановке игры — удаление за 2-ю 🟨."
+  },
+  {
+    id: 45, cat: "Комбо · 2 фола", hard: true,
+    law: "Правило 5.3 и 12.3 — Одновременные нарушения",
+    text: "В штрафной одновременно происходят два нарушения разных команд: защитник «А» с чрезмерной силой бьёт соперника по ногам, а форвард «Б» хватает другого защитника за майку (СПА).",
+    res: "11-метровый удар", card: "🟥 Прямая красная",
+    detail: "Наказывается более тяжкое нарушение (чрезмерная сила → 11-м и 🟥); игроку «Б» отдельно выносится 🟨."
+  },
+  {
+    id: 46, cat: "Комбо · Офсайд + Фол", hard: true,
+    law: "Правило 11.4 и 12.1 — Порядок нарушений",
+    text: "Нападающий находится в положении «вне игры» в штрафной, мяч ещё далеко в воздухе и борьбы за него нет. В этот момент защитник безрассудно бьёт его локтем в корпус.",
+    res: "11-метровый удар", card: "🟨 Жёлтая карточка",
+    detail: "Фол защитника совершён до фактического вмешательства в игру — наказывается первое нарушение (11-м + 🟨)."
+  },
+  {
+    id: 47, cat: "Комбо · Офсайд + Фол", hard: true,
+    law: "Правило 11.4 — Вмешательство раньше фола",
+    text: "Нападающий в положении «вне игры» уже вступил в активную борьбу за мяч с защитником внутри штрафной, и защитник в этой борьбе неосторожно сбивает его.",
+    res: "Свободный удар", card: "Без карточки",
+    detail: "Нарушение «вне игры» (вмешательство в соперника) зафиксировано раньше неосторожного подката."
+  },
+  {
+    id: 48, cat: "Комбо · Офсайд + 🟥", hard: true,
+    law: "Правило 11.4 и 12.3 — Офсайд и агрессия",
+    text: "Нападающий в положении «вне игры» уже вступил в борьбу за мяч в штрафной, и защитник в ответ умышленно бьёт его кулаком в лицо.",
+    res: "Свободный удар", card: "🟥 Прямая красная",
+    detail: "Игра возобновляется за первое нарушение (свободный удар за офсайд), но агрессивное поведение всегда карается 🟥."
+  },
+  {
+    id: 49, cat: "Комбо · Запасной", hard: true,
+    law: "Правило 3.7 и 12.3 — Вмешательство запасного",
+    text: "Вратарь отыгран, мяч катится в пустые ворота. Запасной игрок обороняющейся команды выбегает на поле без разрешения и выбивает мяч ногой с линии ворот (до пересечения линии).",
+    res: "11-метровый удар", card: "🟥 Прямая красная",
+    detail: "Запасной вмешался в игру в штрафной и лишил явной возможности забить гол: 11-метровый и прямая 🟥."
+  },
+  {
+    id: 50, cat: "Комбо · Запасной", hard: true,
+    law: "Правило 3.7 — Мяч всё равно в воротах",
+    text: "Запасной игрок обороняющейся команды без разрешения выбегает на поле, пытается выбить мяч с линии ворот, слегка касается его, но мяч всё равно залетает в сетку.",
+    res: "Гол засчитать", card: "🟨 Жёлтая карточка",
+    detail: "Помеха не предотвратила гол и не помешала защитникам — гол засчитан, запасному 🟨 за выход на поле."
+  },
+  {
+    id: 51, cat: "Комбо · 11-метровый", hard: true, ifab26: true,
+    law: "Правило 14.2 (IFAB 2024–2026/27)",
+    text: "При 11-метровом до удара в штрафную одновременно вбегают защитник и партнёр бьющего. Бьющий попадает в штангу, и мяч сразу уходит за линию ворот — вбежавшие ни на что не повлияли.",
+    res: "Удар от ворот", card: "Без карточки",
+    detail: "По актуальным Правилам ранний вход полевых игроков наказывается только при реальном влиянии на эпизод."
+  },
+  {
+    id: 52, cat: "Комбо · 11-метровый", hard: true,
+    law: "Правило 14.2 — Двойное нарушение защиты",
+    text: "При 11-метровом вратарь сходит с линии обеими ногами до удара, а защитник раньше времени вбегает в штрафную — при этом бьющий отправляет мяч точно в сетку.",
+    res: "Гол засчитать", card: "Без карточки",
+    detail: "Нарушения вратаря и защитников при забитом 11-метровом не отменяют гол — преимущество для бьющей команды."
+  },
+  {
+    id: 53, cat: "Комбо · 11-метровый", hard: true,
+    law: "Правило 14.2 — Одновременное нарушение",
+    text: "При 11-метровом бьющий делает запрещённый ложный замах в конце разбега, и в этот же момент вратарь сходит с линии до удара. Мяч влетает в ворота.",
+    res: "Свободный удар", card: "🟨 Жёлтая карточка",
+    detail: "Если нарушили одновременно бьющий и вратарь, наказывается бьющий: 🟨 и свободный удар обороняющимся."
+  },
+  {
+    id: 54, cat: "Комбо · 11-метровый", hard: true, ifab26: true,
+    law: "Правило 14.1 (IFAB 2025/26–2026/27)",
+    text: "В основное время матча бьющий поскальзывается на 11-метровом, случайно касается мяча опорной ногой сразу после удара, и мяч пролетает мимо ворот.",
+    res: "Свободный удар", card: "Без карточки",
+    detail: "При случайном двойном касании перебивается только забитый гол; при промахе назначается свободный удар."
+  },
+  {
+    id: 55, cat: "Комбо · Серия 11-м", hard: true, ifab26: true,
+    law: "Правило 10.3 и 14.1 (IFAB 2025/26–2026/27)",
+    text: "В послематчевой серии 11-метровых бьющий поскальзывается, случайно задевает мяч обеими ногами, и мяч влетает в ворота.",
+    res: "Повторить 11-метровый", card: "Без карточки",
+    detail: "Правило случайного двойного касания действует и в серии 11-м: при забитом мяче удар перебивается."
+  },
+  {
+    id: 56, cat: "Комбо · Серия 11-м", hard: true,
+    law: "Правило 10.3 и 14.2 — Карточки в серии",
+    text: "Вратарь получил 🟨 ещё в основное время. В серии послематчевых 11-метровых он ПЕРВЫЙ раз сходит с линии до удара и отбивает мяч.",
+    res: "Повторить 11-метровый", card: "Без карточки",
+    detail: "Жёлтые карточки из матча в серию 11-м не переносятся; за первый сход с линии вратарю объявляется устное замечание."
+  },
+  {
+    id: 57, cat: "Комбо · Вратарь", hard: true,
+    law: "Правило 16.2 и 12.2 — 2-е касание вратаря",
+    text: "Вратарь неудачно разыграл удар от ворот — мяч еле откатился на 3 метра в штрафной. На мяч летит форвард к пустым воротам, и вратарь ловит мяч руками (второе касание).",
+    res: "Свободный удар", card: "Без карточки",
+    detail: "Второе касание вратаря руками в своей штрафной после возобновления — всегда свободный удар и без карточки (даже при ЛЯВЗГ)."
+  },
+  {
+    id: 58, cat: "Комбо · Возобновление", hard: true,
+    law: "Правило 16.2 и 12.3 — 2-е касание полевого",
+    text: "Полевой защитник разыграл удар от ворот в своей штрафной, мяч остался перед ним, к мячу рвётся форвард на пустые ворота, и этот же защитник умышленно ловит мяч руками.",
+    res: "11-метровый удар", card: "🟥 Прямая красная",
+    detail: "Полевой игрок совершил умышленную игру рукой (ЛЯВЗГ) при повторном касании в своей штрафной — 11-метровый и прямая 🟥."
+  },
+  {
+    id: 59, cat: "Комбо · Пас назад", hard: true,
+    law: "Правило 12.2 и 12.3 — Трюк обхода",
+    text: "Защитник на своей половине поля подбрасывает мяч ногой себе на голову и сбрасывает своему вратарю, чтобы обойти правило паса назад. Вратарь даже НЕ коснулся мяча руками.",
+    res: "Свободный удар", card: "🟨 Жёлтая карточка",
+    detail: "Умышленный трюк для обхода правила паса назад наказывается 🟨 и свободным ударом независимо от того, взял ли вратарь мяч."
+  },
+  {
+    id: 60, cat: "Комбо · Техзона", hard: true,
+    law: "Правило 12.4 — Бросок предмета тренером",
+    text: "Мяч в игре в штрафной обороняющихся. Главный тренер защиты в эмоциях бросает бутылку с водой из технической зоны и попадает в мяч внутри штрафной, срывая атаку.",
+    res: "11-метровый удар", card: "🟥 Прямая красная",
+    detail: "Вмешательство официального лица команды предметом в мяч внутри своей штрафной — 11-метровый удар и 🟥 тренеру."
+  },
+  {
+    id: 61, cat: "Комбо · За полем", hard: true,
+    law: "Правило 12.4 — Фол за пределами поля",
+    text: "Мяч в игре. Защитник по инерции выбежал за линию ворот напротив своей штрафной площади и там умышленно ударил соперника ногой (агрессивное поведение).",
+    res: "11-метровый удар", card: "🟥 Прямая красная",
+    detail: "Фол против соперника за полем при мяче в игре возобновляется с ближайшей точки границы: на линии своей штрафной → 11-метровый + 🟥."
+  },
+  {
+    id: 62, cat: "Комбо · Автогол", hard: true,
+    law: "Правило 15 — Вбрасывание в свои ворота",
+    text: "Защитник сильно бросает мяч со вбрасывания назад своему вратарю. Вратарь машет ногой мимо, мяч никого не касается и влетает в собственные ворота.",
+    res: "Угловой удар", card: "Без карточки",
+    detail: "Прямой автогол с любого возобновления (включая вбрасывание) не засчитывается — назначается угловой удар."
+  },
+  {
+    id: 63, cat: "Комбо · Судья", hard: true,
+    law: "Правило 9.1 и 8.2 — Рикошет от судьи в ворота",
+    text: "Вратарь выбивает мяч из штрафной, мяч попадает в спину главного арбитра на линии штрафной и отскакивает прямо в сетку ворот!",
+    res: "Спорный мяч", card: "Без карточки",
+    detail: "Мяч попал в ворота после контакта с официальным лицом — гол не засчитывается, спорный мяч вратарю обороняющихся."
+  },
+  {
+    id: 64, cat: "Комбо · IFAB 2026/27", hard: true, ifab26: true,
+    law: "Правило 8.2 (IFAB 2025/26–2026/27)",
+    text: "Судья остановил игру из-за травмы, когда мяч был в 10 метрах от штрафной. Последним мяча коснулся игрок «А», но мяч точно летел в ноги свободному игроку «Б» без помех.",
+    res: "Спорный мяч", card: "Без карточки",
+    detail: "По актуальным Правилам спорный мяч вне штрафной отдаётся команде «Б», которая явно получила бы владение."
+  },
+  {
+    id: 65, cat: "Комбо · IFAB 2026/27", hard: true, ifab26: true,
+    law: "Правило 5.3 (IFAB 2026/27) — 1 минута вне поля",
+    text: "Защитник получил травму после безрассудного фола соперника (нарушителю показана 🟨). Врачи быстро оказали помощь на поле. Нужно ли пострадавшему уходить на 1 минуту?",
+    res: "Штрафной удар", card: "🟨 Жёлтая карточка",
+    detail: "Если соперник получил 🟨 или 🟥 за фол, пострадавший вправе остаться на поле — правило 1 минуты вне поля не применяется."
+  },
+  {
+    id: 66, cat: "Комбо · IFAB 2026/27", hard: true, ifab26: true,
+    law: "Правило 5.3 (IFAB 2026/27) — Исключение для вратаря",
+    text: "Вратарь получил ушиб в игровом столкновении в центре штрафной (фола не было). Судья остановил игру, врачи помогли ему 30 секунд. Уходит ли вратарь на 1 минуту?",
+    res: "Спорный мяч", card: "Без карточки",
+    detail: "Вратарь является исключением из правила 1 минуты вне поля — он остаётся в воротах, игра возобновляется спорным мячом."
+  },
+  {
+    id: 67, cat: "Комбо · IFAB 2026/27", hard: true, ifab26: true,
+    law: "Правило 3.3 (IFAB 2026/27) — Лимит 10 сек",
+    text: "Заменяемый игрок покидал поле 14 секунд (превысил лимит 10 сек). Через 30 секунд после возобновления мяч вышел в аут, и запасной просит разрешения выйти на поле.",
+    res: "Запасной ждёт 1 минуту", card: "Без карточки",
+    detail: "При нарушении 10-секундного лимита запасной может войти только в первую остановку ПОСЛЕ 1 минуты игры."
+  },
+  {
+    id: 68, cat: "Комбо · ВАР 2026/27", hard: true, ifab26: true,
+    law: "Протокол ВАР (IFAB 2026/27) — 2-я жёлтая",
+    text: "У защитника уже есть 🟨. Он в подкате чисто выбивает мяч без контакта с соперником, но судья ошибочно показывает ему 2-ю 🟨 и удаляет. Как действует ВАР?",
+    res: "Отменить удаление", card: "Без карточки",
+    detail: "С сезона 2026/27 ВАР вмешивается при явно ошибочной 2-й 🟨 — после просмотра удаление и 2-я 🟨 отменяются."
+  },
+  {
+    id: 69, cat: "Комбо · Свободный", hard: true,
+    law: "Правило 13.1 — Прямой гол со свободного",
+    text: "Пока рука судьи поднята на свободный удар, полузащитник с 18 метров бьёт напрямую в девятку чужих ворот — мяч никого не касается и влетает в сетку.",
+    res: "Удар от ворот", card: "Без карточки",
+    detail: "Прямой гол со свободного удара в чужие ворота (без второго касания) не засчитывается — назначается удар от ворот."
+  },
+  {
+    id: 70, cat: "Комбо · 8 сек + 🟥", hard: true, ifab26: true,
+    law: "Правило 12.2 и 12.3 — Совпадение нарушений",
+    text: "Вратарь держит мяч руками 8,5 сек (судья ещё не успел дать свисток за 8 сек) и в раздражении с чрезмерной силой швыряет мяч в лицо сопернику внутри своей штрафной.",
+    res: "11-метровый удар", card: "🟥 Прямая красная",
+    detail: "Мяч был в игре — наказывается более тяжкое нарушение (агрессивное поведение внутри штрафной → 11-м и прямая 🟥)."
+  }
+];
+
+const VERDICTS = [...(window.VERDICT_CASES || []), ...EXTRA_VERDICT_CASES];
+let vFilter = "all";
+let vQueue = [];
+let vPos = 0;
+let vHard = false, vTimerOn = false, vSec = 15, vInterval = null;
 let vSel = {res:null, card:null, detail:null}, vConfirmed = false;
 
-const V_RES_POOL = ["Гол засчитать","Штрафной удар","Свободный удар","11-метровый удар","Угловой удар","Удар от ворот","Повторить 11-метровый","Вбрасывание сопернику","Запасной ждёт 1 минуту","Продолжить игру","Отменить удаление","По ситуации игры"];
+const V_RES_POOL = ["Гол засчитать","Штрафной удар","Свободный удар","11-метровый удар","Угловой удар","Удар от ворот","Повторить 11-метровый","Вбрасывание сопернику","Запасной ждёт 1 минуту","Спорный мяч","Продолжить игру","Отменить удаление","По ситуации игры"];
 const V_CARD_POOL = ["Без карточки","🟨 Жёлтая карточка","🟨🟥 Вторая жёлтая","🟥 Прямая красная"];
+
+function shuffleArr(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getFilteredVerdicts(){
+  if(vFilter === "combo") return VERDICTS.filter(x => x.hard);
+  if(vFilter === "unsolved"){
+    const u = VERDICTS.filter(x => !state.verdictSolved[x.id]);
+    return u.length ? u : VERDICTS.slice();
+  }
+  if(vFilter === "ifab26"){
+    return VERDICTS.filter(x => x.ifab26 || /2026|2025|2024/.test(x.law || ""));
+  }
+  return VERDICTS.slice();
+}
+
+function buildVerdictQueue(preferUnsolved){
+  const pool = getFilteredVerdicts();
+  if(preferUnsolved && vFilter !== "unsolved"){
+    // Unsolved / mistaken first (in random order), then solved (in random order)
+    const unsolved = shuffleArr(pool.filter(x => !state.verdictSolved[x.id]));
+    const solved = shuffleArr(pool.filter(x => state.verdictSolved[x.id]));
+    vQueue = [...unsolved, ...solved];
+  } else {
+    vQueue = shuffleArr(pool);
+  }
+  vPos = 0;
+}
+
+function setVFilter(f, btn){
+  vFilter = f;
+  document.querySelectorAll("#vFilterPills .pill").forEach(p => p.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  if(f === "unsolved" && VERDICTS.every(x => state.verdictSolved[x.id])){
+    toast("Все 70 ситуаций решены — показываем случайный список");
+  }
+  buildVerdictQueue(true);
+  renderVerdict();
+}
+
+function reshuffleVerdicts(showToast){
+  buildVerdictQueue(false);
+  renderVerdict();
+  if(showToast) toast("Список ситуаций перемешан случайно");
+}
+
+function onEnterVerdictTab(){
+  // If user is not mid-answer on a card, give a fresh randomized order every visit!
+  const midAnswer = !vConfirmed && (vSel.res || vSel.card || vSel.detail);
+  if(!vQueue.length || !midAnswer){
+    buildVerdictQueue(true);
+    renderVerdict();
+  } else {
+    renderVerdict(true);
+  }
+}
 
 function toggleVHard(){
   vHard = !vHard;
@@ -2999,32 +3285,28 @@ function startVTimer(){
 }
 
 function renderVerdict(keepSel){
-  const item = VERDICTS[vIdx];
+  if(!vQueue.length) buildVerdictQueue(true);
+  const item = vQueue[vPos];
   if(!item) return;
   if(!keepSel){
     vSel = {res:null, card:null, detail:null}; vConfirmed = false;
     if(vTimerOn) startVTimer();
   }
-  document.getElementById("vCounter").textContent = `Ситуация ${vIdx+1} / ${VERDICTS.length}`;
+  document.getElementById("vCounter").textContent = `${vPos+1} / ${vQueue.length} · №${item.id}`;
   const catB = document.getElementById("vCatBadge");
   catB.textContent = item.cat;
+  catB.className = "badge " + (item.hard ? "yel" : "blue");
   catB.classList.toggle("hidden", vHard && !vConfirmed);
-  document.getElementById("vProg").style.width = ((vIdx+1)/VERDICTS.length*100) + "%";
+  document.getElementById("vProg").style.width = ((vPos+1)/vQueue.length*100) + "%";
   document.getElementById("vText").textContent = item.text;
 
-  const seed = item.id * 29;
-  const rSet = [item.res];
-  const rOthers = V_RES_POOL.filter(x => x !== item.res);
-  let s = seed;
-  while(rSet.length < 4 && rOthers.length){ s = (s*19+5)%991; rSet.push(rOthers.splice(s%rOthers.length,1)[0]); }
-  rSet.sort((a,b) => ((a.length*7+seed)%17) - ((b.length*7+seed)%17));
-
-  const dOthers = VERDICTS.filter(x => x.id !== item.id).map(x => x.detail);
-  const dSet = [item.detail];
-  while(dSet.length < 3 && dOthers.length){ s = (s*23+11)%991; dSet.push(dOthers.splice(s%dOthers.length,1)[0]); }
-  dSet.sort((a,b) => ((a.length*11+seed)%19) - ((b.length*11+seed)%19));
-
   if(!keepSel){
+    const rOthers = shuffleArr(V_RES_POOL.filter(x => x !== item.res)).slice(0, 3);
+    const rSet = shuffleArr([item.res, ...rOthers]);
+
+    const dOthers = shuffleArr(VERDICTS.filter(x => x.id !== item.id && x.detail !== item.detail).map(x => x.detail)).slice(0, 2);
+    const dSet = shuffleArr([item.detail, ...dOthers]);
+
     document.getElementById("vResOpts").innerHTML = rSet.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('res',this)">${esc(o)}</button>`).join("");
     document.getElementById("vCardOpts").innerHTML = V_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('card',this)">${esc(shortCard(o))}</button>`).join("");
     document.getElementById("vDetOpts").innerHTML = dSet.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('detail',this)">${esc(o)}</button>`).join("");
@@ -3049,12 +3331,19 @@ function pickV(group, btn){
   }
 }
 
+function discussCurrentVerdict(){
+  const item = vQueue[vPos];
+  if(!item) return;
+  openTelegramChat(`Я — Арбитр · Вердикт №${item.id}: ${item.text}`);
+}
+
 function confirmVerdict(){
-  const item = VERDICTS[vIdx];
+  const item = vQueue[vPos];
   vConfirmed = true;
   clearInterval(vInterval);
   document.getElementById("vCatBadge").classList.remove("hidden");
   const allOk = vSel.res===item.res && vSel.card===item.card && vSel.detail===item.detail;
+  playWhistle(allOk ? "short" : "double");
 
   [["vResOpts", item.res, vSel.res],
    ["vCardOpts", item.card, vSel.card],
@@ -3073,13 +3362,19 @@ function confirmVerdict(){
   fb.className = "explain-box" + (allOk ? "" : " err");
   fb.innerHTML = `<div class="explain-title">${allOk ? "Безупречное решение!" : "Сверьтесь с эталоном"} · ${esc(item.law)}</div>` +
     `<div><b>${esc(item.res)}</b> · <b>${esc(item.card)}</b></div>` +
-    `<div class="small muted" style="margin-top:4px">${esc(item.detail)}</div>`;
+    `<div class="small muted" style="margin-top:4px">${esc(item.detail)}</div>` +
+    `<div class="discuss-link"><span class="small muted">Спорная ситуация?</span><button type="button" class="discuss-btn" onclick="discussCurrentVerdict()">Обсудить в Telegram →</button></div>`;
   fb.classList.remove("hidden");
   document.getElementById("vConfirmWrap").classList.add("hidden");
   document.getElementById("vNextWrap").classList.remove("hidden");
 }
+
 function nextVerdict(){
-  vIdx = (vIdx + 1) % VERDICTS.length;
+  vPos++;
+  if(vPos >= vQueue.length){
+    toast("Круг пройден — список перемешан заново!");
+    buildVerdictQueue(false);
+  }
   renderVerdict();
 }
 
