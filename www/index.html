@@ -2718,7 +2718,6 @@ function loadLiveEpisode(){
   document.getElementById("lvCamTag").textContent = MIDFIELD_MODES.has(ep.mode) ? "Половина поля ↑" : "Штрафная ↑";
   document.getElementById("lvTimeBar").style.width = "0%";
   document.getElementById("lvReadyWrap").classList.remove("hidden");
-  document.getElementById("lvReadyWrap").classList.add("hidden");
   document.getElementById("lvReactWrap").classList.add("hidden");
   document.getElementById("lvFollowup").classList.add("hidden");
   document.getElementById("lvStep2").classList.add("hidden");
@@ -2856,6 +2855,7 @@ function resolveLiveEpisode(isOk, title, body, gradeDelta, tempDelta, shortLog){
   liveMatch.log.push({min: ep.min, title: ep.title, ok: isOk, note: shortLog, law: ep.law, explain: ep.explain});
   updateLiveHud();
 
+  document.getElementById("lvReadyWrap").classList.add("hidden");
   document.getElementById("lvReactWrap").classList.add("hidden");
   document.getElementById("lvFollowup").classList.add("hidden");
   const fb = document.getElementById("lvFeedback");
