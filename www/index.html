@@ -31,14 +31,15 @@
   --blue:#1f68c1;--blue-bg:rgba(78,154,241,.12);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--font);min-height:100dvh;overscroll-behavior-y:none;overflow-x:hidden;max-width:100%}
+html{margin:0;padding:0;background:var(--bg)}
+body{margin:0;padding:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--font);min-height:100dvh;overflow-x:clip;-webkit-overflow-scrolling:touch}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 
 /* Solid shield under Android 15 edge-to-edge status bar so scrolled content never overlaps clock/battery */
 .safe-top-mask{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:40;pointer-events:none}
 
-.app{width:100%;max-width:740px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(82px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+.app{width:100%;max-width:740px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(82px + env(safe-area-inset-bottom,0px));overflow-x:clip}
 .app.is-home{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
@@ -51,7 +52,7 @@ button{cursor:pointer}
 .chip-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:650;white-space:nowrap}
 .chip-btn.on{border-color:var(--accent);color:var(--accent-hi);background:var(--accent-bg)}
 
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px;margin-bottom:11px;max-width:100%;overflow:hidden}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px;margin-bottom:11px;max-width:100%;overflow:clip}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .row-nowrap{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap}
 .title{font-size:16.5px;font-weight:750;margin:0 0 5px;letter-spacing:-.02em;line-height:1.28}
