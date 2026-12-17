@@ -3,9 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self'; connect-src 'none';">
 <meta name="theme-color" content="#0c1713">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Я — Арбитр">
 <meta name="description" content="Я — Арбитр: бесплатный тренажёр футбольного судьи по Правилам игры IFAB 2026/27">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <title>Я — Арбитр</title>
 <style>
@@ -366,6 +372,16 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
           <div class="small muted" id="hmErrText">В списке 0 вопросов</div>
         </div>
         <button class="btn sm" onclick="startErrorsFromStats()">Разобрать</button>
+      </div>
+    </div>
+
+    <div id="iosInstallCard" class="card hidden" style="padding:12px 13px;border-color:rgba(25,135,84,.4)">
+      <div class="row-nowrap" style="align-items:flex-start;gap:10px">
+        <div style="min-width:0">
+          <div style="font-weight:750;font-size:13.5px;margin-bottom:3px">Установить на экран iPhone</div>
+          <div class="small muted">Нажмите <b>«Поделиться»</b> (квадрат со стрелкой внизу Safari) → <b>«На экран „Домой“»</b>, чтобы запускать тренажёр как приложение и без интернета.</div>
+        </div>
+        <button class="chip-btn" type="button" onclick="dismissIosHint()" aria-label="Скрыть">✕</button>
       </div>
     </div>
 
@@ -3461,6 +3477,37 @@ function resetProgress(){
   saveState(); renderStats();
   toast("Статистика сброшена");
 }
+
+/* Web / iOS PWA Offline Support & Install Hint */
+function dismissIosHint(){
+  try{ localStorage.setItem("ya_arbitr_ios_hint_off", "1"); }catch(e){}
+  const el = document.getElementById("iosInstallCard");
+  if(el) el.classList.add("hidden");
+}
+(function initWebPwa(){
+  const cap = window.Capacitor;
+  const isNative = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
+  if(isNative) return;
+
+  // Register Service Worker for offline web & iPhone PWA mode
+  if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  // Show gentle install hint only on iPhone/iPad Safari when not yet added to Home Screen
+  const ua = navigator.userAgent || "";
+  const isIos = /iPhone|iPad|iPod/i.test(ua);
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const isTg = /Telegram/i.test(ua) || !!(window.Telegram && window.Telegram.WebApp);
+  let dismissed = false;
+  try{ dismissed = localStorage.getItem("ya_arbitr_ios_hint_off") === "1"; }catch(e){}
+  if(isIos && !isStandalone && !isTg && !dismissed){
+    const card = document.getElementById("iosInstallCard");
+    if(card) card.classList.remove("hidden");
+  }
+})();
 
 /* Boot */
 applyTheme();
