@@ -170,6 +170,46 @@ button{cursor:pointer}
 .ar-btn.play{background:linear-gradient(135deg,#198754,#146c43);border-color:#28a86b}
 .ar-btn small{font-size:11px;font-weight:600;opacity:.88}
 
+
+/* Verdict 2-Tile Hub & Express Cards Reflex Module */
+.verdict-hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.verdict-tile{position:relative;width:100%;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-height:146px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:13px 13px 15px;color:var(--text);overflow:hidden;transition:transform .12s,border-color .15s,background .15s}
+.verdict-tile:active{transform:scale(.975);background:var(--panel2);border-color:var(--accent)}
+.verdict-tile.express-accent{background:linear-gradient(150deg,rgba(230,185,76,.13) 0%,var(--panel) 64%);border-color:rgba(230,185,76,.36)}
+[data-theme="light"] .verdict-tile.express-accent{background:linear-gradient(150deg,rgba(230,185,76,.12) 0%,var(--panel) 66%);border-color:rgba(158,113,11,.28)}
+.verdict-tile.express-accent:active{border-color:var(--yel)}
+.card-pair-ico{display:inline-flex;align-items:center;justify-content:center;position:relative;width:22px;height:20px}
+.card-pair-ico i{display:block;width:11px;height:15px;border-radius:2.5px;border:1px solid rgba(0,0,0,.35)}
+.card-pair-ico i:first-child{background:#ecc04c;transform:rotate(-8deg) translateX(2px)}
+.card-pair-ico i:last-child{background:#dc4444;transform:rotate(8deg) translate(-2px,2px)}
+
+.ex-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:11px}
+.ex-seg button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:10px;padding:9px 6px;font-size:12.5px;font-weight:700;white-space:nowrap;transition:all .15s}
+.ex-seg button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-hi)}
+
+.ex-timer-track{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:8px 0 14px}
+.ex-timer-bar{height:100%;width:100%;background:var(--accent-hi);border-radius:99px;transition:background .18s}
+
+.ex-prompt-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:26px 14px;margin-bottom:14px;text-align:center;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.ex-prompt-main{font-size:19.5px;font-weight:820;letter-spacing:-.025em;line-height:1.25;color:var(--text)}
+.ex-prompt-sub{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.3}
+
+.ex-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ex-btn{border:1px solid var(--line);border-radius:14px;padding:13px 6px;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:12.5px;font-weight:800;background:var(--panel2);color:var(--text);transition:transform .08s,border-color .15s,background .15s,opacity .15s}
+.ex-btn:active{transform:scale(.95)}
+.ex-btn:disabled{cursor:default}
+.ex-btn .ex-card-glyph{width:22px;height:30px;border-radius:4px;display:grid;place-items:center;font-weight:900;font-size:15px}
+.ex-btn.none .ex-card-glyph{background:var(--panel);border:1.5px dashed var(--muted);color:var(--muted)}
+.ex-btn.yel{border-color:rgba(230,185,76,.42);background:rgba(230,185,76,.11)}
+.ex-btn.yel .ex-card-glyph{background:linear-gradient(155deg,#f3cd62,#d8a427);border:1px solid rgba(0,0,0,.22);box-shadow:0 2px 6px rgba(230,185,76,.28)}
+.ex-btn.red{border-color:rgba(217,72,72,.44);background:rgba(217,72,72,.12)}
+.ex-btn.red .ex-card-glyph{background:linear-gradient(155deg,#ec5858,#c02d2d);border:1px solid rgba(0,0,0,.22);box-shadow:0 2px 6px rgba(217,72,72,.28)}
+.ex-btn.is-ok{border-color:var(--accent-hi)!important;background:var(--accent-bg)!important;box-shadow:0 0 0 2px rgba(40,168,107,.35)}
+.ex-btn.is-bad{border-color:var(--red)!important;background:var(--red-bg)!important;box-shadow:0 0 0 2px rgba(217,72,72,.35)}
+.ex-btn.is-dim{opacity:.38}
+
+.ex-ok-strip{margin-top:11px;padding:9px 12px;border-radius:11px;background:var(--accent-bg);border:1px solid rgba(40,168,107,.38);color:var(--accent-hi);font-size:13px;font-weight:750;text-align:center;cursor:pointer}
+
 /* Cheatsheets Hub (2x3 Grid + Wide Match Management Card) */
 .cheat-hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .cheat-tile{width:100%;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-height:108px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 12px 13px;color:var(--text);transition:transform .12s,border-color .15s,background .15s}
@@ -432,7 +472,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
         </div>
         <div>
           <div class="tile-name">Вердикт</div>
-          <div class="tile-sub">Комбо · 🟨/🟥</div>
+          <div class="tile-sub">Ситуации · Экспресс 🟨/🟥</div>
         </div>
         <div class="tile-prog"><i id="hmVerdictBar"></i></div>
       </button>
@@ -786,13 +826,13 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <span class="badge yel">IFAB 2026/27</span>
         </div>
         <p class="small muted" style="margin:0 0 12px">
-          Серия из 10 острых эпизодов с боковой линии: сначала <b>1,8 сек разгона</b> (держите линию), затем момент паса и <b>2,6 сек окна Wait &amp; See</b> — успейте оценить рикошет, сейв, руку или свою половину!
+          Серия из 10 случайных эпизодов с боковой линии: <b>1,8 сек разгона</b> (держите линию), момент паса и <b>2,8 сек окна Wait &amp; See</b> — возвратный офсайд, рикошет, сейв, штанга, угловой и выход 2 в 0!
         </p>
 
         <div class="ar-hud" style="margin-bottom:12px">
           <div class="ar-pill"><b id="arBestAcc">—</b><span>рекорд точности</span></div>
           <div class="ar-pill"><b id="arBestMs">—</b><span>лучшая реакция</span></div>
-          <div class="ar-pill"><b>12</b><span>типов ловушек</span></div>
+          <div class="ar-pill"><b>18</b><span>типов моментов</span></div>
         </div>
 
         <button class="match-pick-card" style="border-color:var(--accent);background:var(--accent-bg)" onclick="startArSeries(false)">
@@ -886,61 +926,242 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
 
   <!-- ==================== TAB 2: ВЕРДИКТ ==================== -->
   <section id="tab-verdict" class="hidden">
-    <div class="pills" id="vFilterPills">
-      <button class="pill active" onclick="setVFilter('all',this)">Все (70)</button>
-      <button class="pill" onclick="setVFilter('combo',this)">🔥 Комбо / Сложные (30)</button>
-      <button class="pill" onclick="setVFilter('unsolved',this)">Нерешённые</button>
-      <button class="pill" onclick="setVFilter('ifab26',this)">IFAB 2026/27</button>
+    <!-- Hub: Choose between 2 tiles -->
+    <div id="verdictHub">
+      <div class="menu-head">
+        <h1>Вердикт арбитра</h1>
+        <span>2 режима · IFAB 2026/27</span>
+      </div>
+
+      <div class="verdict-hub-grid">
+        <button class="verdict-tile" onclick="openVerdictMode('cases')">
+          <div class="tile-head">
+            <div class="tile-ico">
+              <svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <span class="tile-stat green" id="vhCasesBadge">0/70</span>
+          </div>
+          <div>
+            <div class="tile-name">Разбор ситуации</div>
+            <div class="tile-sub">70 эпизодов · решение, карточка и деталь</div>
+          </div>
+          <div class="tile-prog"><i id="vhCasesBar"></i></div>
+        </button>
+
+        <button class="verdict-tile express-accent" onclick="openVerdictMode('express')">
+          <div class="tile-head">
+            <div class="tile-ico yel">
+              <span class="card-pair-ico" aria-hidden="true"><i></i><i></i></span>
+            </div>
+            <span class="tile-stat yel" id="vhExpressBadge">4–5 сек</span>
+          </div>
+          <div>
+            <div class="tile-name">Экспресс: карточки</div>
+            <div class="tile-sub">Рефлекс на карман · понижения ЛЯВЗГ и СПА</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="card" style="padding:12px 13px">
+        <div class="small muted" id="vhExpressSummary" style="line-height:1.45">
+          Тренируйте автоматическую связку «признак → карточка» за 4–5 секунд без сюжета и возобновления игры.
+        </div>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="row-nowrap" style="margin-bottom:8px">
-        <span class="badge green" id="vCounter">1 / 70 · №1</span>
-        <div class="hud-group">
-          <span class="timer-pill hidden" id="vTimerPill">15 с</span>
-          <span class="badge blue" id="vCatBadge">11-метровый</span>
-          <button class="chip-btn" style="padding:4px 9px;font-size:12px" onclick="reshuffleVerdicts(true)" title="Перемешать список" aria-label="Перемешать список">🔀</button>
+    <!-- Mode 1: Full 3-step Verdict Cases (existing 70 situations) -->
+    <div id="verdictCasesView" class="hidden">
+      <div class="cheat-back-bar">
+        <button class="cheat-back-btn" onclick="closeVerdictSubView()">← К выбору режима</button>
+        <span class="badge green">Разбор ситуации</span>
+      </div>
+
+      <div class="pills" id="vFilterPills">
+        <button class="pill active" onclick="setVFilter('all',this)">Все (70)</button>
+        <button class="pill" onclick="setVFilter('combo',this)">🔥 Комбо / Сложные (30)</button>
+        <button class="pill" onclick="setVFilter('unsolved',this)">Нерешённые</button>
+        <button class="pill" onclick="setVFilter('ifab26',this)">IFAB 2026/27</button>
+      </div>
+
+      <div class="card">
+        <div class="row-nowrap" style="margin-bottom:8px">
+          <span class="badge green" id="vCounter">1 / 70 · №1</span>
+          <div class="hud-group">
+            <span class="timer-pill hidden" id="vTimerPill">15 с</span>
+            <span class="badge blue" id="vCatBadge">11-метровый</span>
+            <button class="chip-btn" style="padding:4px 9px;font-size:12px" onclick="reshuffleVerdicts(true)" title="Перемешать список" aria-label="Перемешать список">🔀</button>
+          </div>
+        </div>
+
+        <div class="var-toggles" style="margin-bottom:8px">
+          <button class="chip-btn" id="vTimerBtn" onclick="toggleVTimer()">Таймер 15с: ВЫКЛ</button>
+          <button class="chip-btn" id="vHardBtn" onclick="toggleVHard()">Сложный: ВЫКЛ</button>
+        </div>
+
+        <div class="progress-bar"><i id="vProg" style="width:2.5%"></i></div>
+
+        <div class="situation-box" style="margin-bottom:12px">
+          <div class="title" id="vText"></div>
+        </div>
+
+        <div class="v-rail" id="vRail">
+          <div class="v-rail-item active" id="vRail1">1 · Решение</div>
+          <div class="v-rail-item" id="vRail2">2 · Карточка</div>
+          <div class="v-rail-item" id="vRail3">3 · Деталь</div>
+        </div>
+
+        <div class="step-block first" id="vStep1">
+          <div class="step-label"><span class="step-num">1</span> <span id="vStep1Title">Возобновление / решение судьи</span></div>
+          <div class="opt-grid" id="vResOpts"></div>
+          <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">Выбор окончательный — после нажатия откроется следующий шаг</div>
+        </div>
+
+        <div class="step-block first hidden" id="vStep2">
+          <div class="step-label"><span class="step-num">2</span> <span id="vStep2Title">Карточка</span></div>
+          <div class="opt-grid" id="vCardOpts"></div>
+          <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">Выбор окончательный — вернуться к шагу 1 нельзя</div>
+        </div>
+
+        <div class="step-block first hidden" id="vStep3">
+          <div class="step-label"><span class="step-num">3</span> Ключевая деталь процедуры</div>
+          <div class="opt-grid single" id="vDetOpts"></div>
+          <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">После выбора сразу откроется итоговый разбор</div>
+        </div>
+
+        <div id="vFeedback" class="hidden"></div>
+        <div id="vNextWrap" class="hidden" style="margin-top:12px">
+          <button class="btn full" onclick="nextVerdict()">Далее →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode 2: Express Cards Reflex Trainer (4-5 sec) -->
+    <div id="verdictExpressView" class="hidden">
+      <div class="cheat-back-bar">
+        <button class="cheat-back-btn" onclick="closeVerdictSubView()">← К выбору режима</button>
+        <span class="badge yel">Экспресс: карточки</span>
+      </div>
+
+      <!-- Express Setup Menu -->
+      <div id="exMenu">
+        <div class="card">
+          <div class="row-nowrap" style="margin-bottom:6px">
+            <div class="title" style="margin:0">Экспресс: Карточки</div>
+            <span class="badge yel">52 признака</span>
+          </div>
+          <p class="small muted" style="margin:0 0 12px">
+            На экране вылетает только короткий признак нарушения — без сюжета и возобновления игры. Успейте выбрать карточку или оставить карман пустым!
+          </p>
+
+          <div class="ar-hud" style="margin-bottom:12px">
+            <div class="ar-pill"><b id="exStatBestAcc">—</b><span>лучшая точность</span></div>
+            <div class="ar-pill"><b id="exStatBestStreak">—</b><span>макс. серия</span></div>
+            <div class="ar-pill"><b id="exStatBestMs">—</b><span>лучш. реакция</span></div>
+          </div>
+
+          <div class="step-label" style="margin-top:4px">Время на ответ</div>
+          <div class="ex-seg" id="exTimeSeg">
+            <button data-sec="4" onclick="setExTime(4)">4 сек · жёстко</button>
+            <button data-sec="5" class="on" onclick="setExTime(5)">5 сек · база</button>
+            <button data-sec="0" onclick="setExTime(0)">Без таймера</button>
+          </div>
+
+          <div class="step-label" style="margin-top:4px">Набор признаков</div>
+          <div class="pills" id="exDeckPills" style="margin-bottom:12px">
+            <button class="pill active" onclick="setExDeck('all',this)">Все (52)</button>
+            <button class="pill" onclick="setExDeck('downgrade',this)">Понижения ЛЯВЗГ/СПА (22)</button>
+            <button class="pill" onclick="setExDeck('fouls',this)">Фолы и рука (20)</button>
+            <button class="pill" onclick="setExDeck('ifab',this)">Стандарты и IFAB 2026/27 (18)</button>
+          </div>
+
+          <button class="match-pick-card" style="border-color:var(--accent);background:var(--accent-bg)" onclick="startExpress('blitz')">
+            <div class="row-nowrap" style="margin-bottom:4px">
+              <b>⚡ Серия · 15 карточек</b>
+              <span class="badge green" id="exLaunchTimeBadge">5 сек / шт.</span>
+            </div>
+            <div class="small muted">Случайная подборка на рефлекс + мгновенный разбор ошибок и повтор промахов в конце.</div>
+          </button>
+
+          <button class="match-pick-card" onclick="startExpress('survival')">
+            <div class="row-nowrap" style="margin-bottom:4px">
+              <b>🔥 Выживание · до 1-й ошибки</b>
+              <span class="badge red">На серию</span>
+            </div>
+            <div class="small muted">Бесконечный поток без права на промах — проверьте, сколько решений подряд возьмёте на автомате.</div>
+          </button>
         </div>
       </div>
 
-      <div class="var-toggles" style="margin-bottom:8px">
-        <button class="chip-btn" id="vTimerBtn" onclick="toggleVTimer()">Таймер 15с: ВЫКЛ</button>
-        <button class="chip-btn" id="vHardBtn" onclick="toggleVHard()">Сложный: ВЫКЛ</button>
+      <!-- Express Active Play -->
+      <div id="exPlay" class="hidden">
+        <div class="ar-hud">
+          <div class="ar-pill"><b id="exProgLbl">1 / 15</b><span>карточка</span></div>
+          <div class="ar-pill"><b id="exStreakLbl" style="color:var(--yel)">0</b><span>серия</span></div>
+          <div class="ar-pill"><b id="exAccLbl" style="color:var(--accent-hi)">0 / 0</b><span>точно</span></div>
+        </div>
+
+        <div class="card">
+          <div class="row-nowrap">
+            <span class="badge" id="exModeBadge">Рефлекс · 5 сек</span>
+            <span class="timer-pill" id="exTimerPill">5.0 с</span>
+          </div>
+
+          <div class="ex-timer-track" id="exTimerTrack">
+            <div class="ex-timer-bar" id="exTimerBar"></div>
+          </div>
+
+          <div class="ex-prompt-box" id="exPromptBox">
+            <div class="ex-prompt-main" id="exPromptMain">Отбор по неосторожности</div>
+            <div class="ex-prompt-sub" id="exPromptSub">борьба за мяч</div>
+          </div>
+
+          <div class="ex-actions" id="exActions">
+            <button class="ex-btn none" data-card="none" onclick="answerExpress('none')">
+              <span class="ex-card-glyph">—</span>
+              <span>Без карточки</span>
+            </button>
+            <button class="ex-btn yel" data-card="yellow" onclick="answerExpress('yellow')">
+              <span class="ex-card-glyph"></span>
+              <span>Жёлтая</span>
+            </button>
+            <button class="ex-btn red" data-card="red" onclick="answerExpress('red')">
+              <span class="ex-card-glyph"></span>
+              <span>Красная</span>
+            </button>
+          </div>
+
+          <div id="exOkStrip" class="ex-ok-strip hidden" onclick="advanceExpressNow()">✓ Точно! · 1.2 с</div>
+
+          <div id="exFeedback" class="hidden"></div>
+          <div id="exNextWrap" class="hidden" style="margin-top:12px">
+            <button class="btn full" id="exNextBtn" onclick="advanceExpressNow()">Понятно, дальше →</button>
+          </div>
+        </div>
+
+        <button class="btn ghost full sm" onclick="exitExpress()">Завершить и вернуться к настройкам</button>
       </div>
 
-      <div class="progress-bar"><i id="vProg" style="width:2.5%"></i></div>
-
-      <div class="situation-box" style="margin-bottom:12px">
-        <div class="title" id="vText"></div>
-      </div>
-
-      <div class="v-rail" id="vRail">
-        <div class="v-rail-item active" id="vRail1">1 · Решение</div>
-        <div class="v-rail-item" id="vRail2">2 · Карточка</div>
-        <div class="v-rail-item" id="vRail3">3 · Деталь</div>
-      </div>
-
-      <div class="step-block first" id="vStep1">
-        <div class="step-label"><span class="step-num">1</span> <span id="vStep1Title">Возобновление / решение судьи</span></div>
-        <div class="opt-grid" id="vResOpts"></div>
-        <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">Выбор окончательный — после нажатия откроется следующий шаг</div>
-      </div>
-
-      <div class="step-block first hidden" id="vStep2">
-        <div class="step-label"><span class="step-num">2</span> <span id="vStep2Title">Карточка</span></div>
-        <div class="opt-grid" id="vCardOpts"></div>
-        <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">Выбор окончательный — вернуться к шагу 1 нельзя</div>
-      </div>
-
-      <div class="step-block first hidden" id="vStep3">
-        <div class="step-label"><span class="step-num">3</span> Ключевая деталь процедуры</div>
-        <div class="opt-grid single" id="vDetOpts"></div>
-        <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">После выбора сразу откроется итоговый разбор</div>
-      </div>
-
-      <div id="vFeedback" class="hidden"></div>
-      <div id="vNextWrap" class="hidden" style="margin-top:12px">
-        <button class="btn full" onclick="nextVerdict()">Далее →</button>
+      <!-- Express Summary -->
+      <div id="exSummary" class="hidden">
+        <div class="card" style="text-align:center">
+          <span class="badge yel" id="exSumTag">ЭКСПРЕСС ЗАВЕРШЁН</span>
+          <div class="grade-big" id="exSumBig">93%</div>
+          <div class="title" id="exSumTitle">Отличная реакция на карточку!</div>
+          <div class="stats-grid" style="margin-top:12px">
+            <div class="stat-box"><b id="exSumOk">14/15</b><span>точно</span></div>
+            <div class="stat-box"><b id="exSumStreak">9</b><span>макс. серия</span></div>
+            <div class="stat-box"><b id="exSumAvg">1.6 с</b><span>ср. реакция</span></div>
+          </div>
+          <button class="btn full hidden" id="exRetryWrongsBtn" style="margin-bottom:8px" onclick="retryExpressWrongs()">Повторить ошибки</button>
+          <div class="row-nowrap" style="gap:8px">
+            <button class="btn sec" style="flex:1" onclick="exitExpress()">Настройки</button>
+            <button class="btn" style="flex:1" onclick="replayExpress()">Ещё серия →</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="title" style="font-size:15px">Разбор серии</div>
+          <div id="exSumLog"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1221,7 +1442,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
       <input type="file" id="impFile" accept="application/json" class="hidden" onchange="importData(event)">
       <div class="divider"></div>
       <div class="row-nowrap small muted">
-        <span>Я — Арбитр · v1.0.4</span>
+        <span>Я — Арбитр · v1.0.6</span>
         <a href="privacy.html" style="color:var(--accent-hi);text-decoration:none;font-weight:600;white-space:nowrap">Политика конфиденциальности</a>
       </div>
     </div>
@@ -1266,6 +1487,9 @@ const DEFAULT_STATE = {
   bestLiveGrade: 0,
   arBestAcc: 0,
   arBestMs: 0,
+  exBestAcc: 0,
+  exBestStreak: 0,
+  exBestMs: 0,
   varSolved: {},
   verdictSolved: {},
   testAnswered: {},
@@ -1472,6 +1696,7 @@ function switchTab(tab){
   if(tab === "home") renderHome();
   if(tab === "ar") renderArMenu();
   if(tab === "cheats") closeCheatDetail();
+  if(tab !== "verdict") stopExpressTimers();
   if(tab === "stats") renderStats();
   if(tab === "verdict") onEnterVerdictTab();
   if(tab === "tests") updatePoolCount();
@@ -1504,6 +1729,17 @@ function switchTab(tab){
       if(activeTab === "ar" && arState){
         quitArSeries();
         return;
+      }
+      if(activeTab === "verdict"){
+        const exView = document.getElementById("verdictExpressView");
+        const casesView = document.getElementById("verdictCasesView");
+        if(exView && !exView.classList.contains("hidden")){
+          if(exState){ exitExpress(); return; }
+          closeVerdictSubView(); return;
+        }
+        if(casesView && !casesView.classList.contains("hidden")){
+          closeVerdictSubView(); return;
+        }
       }
       if(activeTab !== "home"){
         switchTab("home");
@@ -1839,7 +2075,7 @@ function renderBroadcast25D(c, ep, t, opts){
   const isCalib = !!opts.calib;
   const isZoom = !!opts.zoom;
   const m = ep ? ep.mode : "";
-  const isMid = MIDFIELD_MODES.has(m) || m === "ar_ownhalf";
+  const isMid = MIDFIELD_MODES.has(m) || m === "ar_ownhalf" || m === "ar_comeback_ownhalf";
 
   // Pre-compute scene state (focus point, net ripple, actors, ball, overlays)
   const su = (ep && ep.dy ? ep.dy : 0) * 0.25;
@@ -1873,70 +2109,125 @@ function renderBroadcast25D(c, ep, t, opts){
 
   // ==================== BUILD SCENE FOR MODE ====================
   if(m.startsWith("ar_")){
-    // ASSISTANT REFEREE (OFFSIDE / FLAG) SCENARIOS — extended ~4.6s timing!
-    // t in [0..1]: 0..0.38 = build-up run (1.8s), 0.38 = PASS MOMENT, 0.38..1.0 = Wait & See (2.8s)
+    // ASSISTANT REFEREE (OFFSIDE / FLAG) SCENARIOS — 18 distinct situations (~4.7s timing!)
+    // t in [0..1]: 0..0.38 = build-up run (1.8s), 0.38 = PASS MOMENT, 0.38..1.0 = Wait & See (2.9s)
     const tp = 0.38;
-    const defBaseX = m === "ar_ownhalf" ? -0.18 : m === "ar_throwin" ? 0.28 : 0.34;
-    const defStep = lerp(-0.10, 0.0, Math.min(t / tp, 1)); // defenders stepping up during build-up
-    const d4x = defBaseX + defStep + sv;
-    const d5x = d4x - 0.07;
-
-    // Passer position
+    const isComeback = (m === "ar_comeback_off" || m === "ar_comeback_ownhalf" || m === "ar_comeback_onside");
+    const isBehindBall = (m === "ar_behind_ball");
+    const isCorner = (m === "ar_corner_kick");
+    const isPost = (m === "ar_post_rebound");
     const isGkRestart = (m === "ar_goalkick" || m === "ar_gkthrow");
     const isThrowIn = (m === "ar_throwin");
-    const pX = isGkRestart ? -0.78 : isThrowIn ? -0.12 : -0.44;
-    const pZ = isThrowIn ? 0.94 : 0.66;
 
-    // Attacker #9 trajectory relative to defender line at pass moment tp
-    let attDelta = 0.055; // default offside (ahead of defender)
+    const defBaseX = m === "ar_ownhalf" ? -0.18
+      : m === "ar_comeback_ownhalf" ? -0.12
+      : m === "ar_throwin" ? 0.28
+      : isBehindBall ? 0.10
+      : isCorner ? 0.56
+      : isPost ? 0.42
+      : 0.34;
+
+    // Defenders step UP (to the left) during comeback traps, or drop slightly in regular attacks
+    const defStep = isComeback
+      ? lerp(0.08, 0.0, Math.min(t / tp, 1))
+      : isCorner ? 0
+      : lerp(-0.10, 0.0, Math.min(t / tp, 1));
+    const d4x = defBaseX + defStep + sv;
+
+    // Passer position
+    let pX = isGkRestart ? -0.78
+      : isThrowIn ? -0.12
+      : m === "ar_comeback_ownhalf" ? -0.74
+      : isCorner ? (goalX - 0.01)
+      : isPost ? 0.08
+      : isBehindBall ? (t < tp ? lerp(0.24, 0.54, t / tp) : lerp(0.54, 0.66, (t - tp)/(1 - tp)))
+      : -0.44;
+    let pZ = (isThrowIn || isCorner) ? 0.95 : 0.66;
+    const pPassX = isBehindBall ? 0.54 : pX;
+
+    // Attacker #9 trajectory relative to defender line (or ball) at pass moment tp
+    let attDelta = 0.055;
     let armAhead = false;
-    if(m === "ar_onside_line") attDelta = -0.025;
+    if(m === "ar_onside_line") attDelta = -0.026;
     else if(m === "ar_arm_trap"){ attDelta = -0.022; armAhead = true; }
-    else if(m === "ar_ownhalf") attDelta = -0.20; // behind halfway line!
-    else if(m === "ar_goalkick") attDelta = 0.14; // way ahead, but goal kick = NO offside!
-    else if(m === "ar_throwin") attDelta = 0.16;  // way ahead, but throw-in = NO offside!
-    else if(m === "ar_delib_def") attDelta = 0.09; // offside at pass, but defender plays deliberately!
-    else if(m === "ar_deflect") attDelta = 0.085;  // offside at pass + unintentional deflection = OFFSIDE!
-    else if(m === "ar_gk_save") attDelta = 0.075;  // offside at shot + GK save = OFFSIDE!
-    else if(m === "ar_sight") attDelta = 0.24;     // right in front of GK!
-    else if(m === "ar_gkthrow") attDelta = 0.08;   // offside at moment ball leaves GK hand!
-    else if(m === "ar_passive") attDelta = 0.12;   // #9 offside, but #11 runs from deep and scores!
+    else if(m === "ar_ownhalf") attDelta = -0.20;
+    else if(m === "ar_goalkick") attDelta = 0.14;
+    else if(m === "ar_throwin") attDelta = 0.16;
+    else if(m === "ar_delib_def") attDelta = 0.09;
+    else if(m === "ar_deflect") attDelta = 0.085;
+    else if(m === "ar_gk_save") attDelta = 0.075;
+    else if(m === "ar_sight") attDelta = 0.24;
+    else if(m === "ar_gkthrow") attDelta = 0.08;
+    else if(m === "ar_passive") attDelta = 0.12;
+    else if(m === "ar_comeback_off") attDelta = 0.068;     // still ahead of def when pass leaves foot!
+    else if(m === "ar_comeback_ownhalf") attDelta = 0.11;  // on opponent's half ahead of def at pass!
+    else if(m === "ar_comeback_onside") attDelta = -0.035; // JUST stepped back behind def before pass!
+    else if(isCorner) attDelta = 0.16;
+    else if(isPost) attDelta = 0.11;
 
-    const aPassX = (m === "ar_ownhalf" ? (halfX - 0.06) : (defBaseX + attDelta)) + sv;
-    const aPreX = aPassX - 0.16;
-    const aPostX = m === "ar_sight" ? aPassX : Math.min(0.76, aPassX + 0.30);
-    const aZ = m === "ar_sight" ? 0.50 : 0.44 + su;
+    const aPassX = m === "ar_ownhalf" ? (halfX - 0.06 + sv)
+      : isBehindBall ? (pPassX - 0.07)
+      : (defBaseX + attDelta + sv);
+
+    let aPreX, aPostX, aDir = 1;
+    if(isComeback){
+      // Attacker starts DEEP ahead of defense and sprints BACKWARDS (right -> left, dir = -1)!
+      aDir = -1;
+      aPreX = aPassX + 0.18;
+      aPostX = m === "ar_comeback_ownhalf" ? (halfX - 0.20 + sv) : (defBaseX - 0.24 + sv);
+    } else if(isBehindBall){
+      aPreX = aPassX - 0.28;
+      aPostX = 0.72;
+    } else if(isCorner){
+      aDir = -1;
+      aPreX = aPassX + 0.03;
+      aPostX = aPassX - 0.04;
+    } else if(isPost){
+      aPreX = aPassX - 0.05;
+      aPostX = Math.min(0.74, aPassX + 0.14);
+    } else {
+      aPreX = aPassX - 0.16;
+      aPostX = m === "ar_sight" ? aPassX : Math.min(0.76, aPassX + 0.30);
+    }
+    const aZ = m === "ar_sight" ? 0.50 : isBehindBall ? 0.38 : isCorner ? 0.44 : (0.44 + su);
 
     const aX = t < tp ? lerp(aPreX, aPassX, t / tp) : lerp(aPassX, aPostX, (t - tp) / (1 - tp));
-    const curD4x = t < tp ? d4x : lerp(defBaseX + sv, defBaseX + sv + (m==="ar_delib_def"||m==="ar_deflect" ? 0.10 : 0.14), (t - tp)/(1 - tp));
+    const curD4x = t < tp
+      ? d4x
+      : lerp(defBaseX + sv, defBaseX + sv + (isComeback ? -0.05 : isCorner ? 0.02 : (m==="ar_delib_def"||m==="ar_deflect" ? 0.10 : 0.14)), (t - tp)/(1 - tp));
 
     // Goalkeeper
-    const gkDive = (m === "ar_gk_save" && t > 0.58 && t < 0.80) || ((m==="ar_sight"||m==="ar_passive") && t > 0.72);
+    const gkDive = (m === "ar_gk_save" && t > 0.58 && t < 0.80)
+      || ((m==="ar_sight"||m==="ar_passive"||isBehindBall||isPost) && t > 0.72);
     addPlayer(goalX - 0.04, 0.50, "1", "gk", {dir:-1, pose: gkDive ? "gk_dive" : "gk_ready", t});
 
     // Defenders
     addPlayer(curD4x, 0.54 + su*0.5, "4", "def", {
-      dir: 1, pose: (m==="ar_deflect" && t>0.52 && t<0.72) ? "slide" : "run",
-      armTrap: true, lookBall: true, t, phase: 0.4
+      dir: isComeback ? -1 : 1,
+      pose: (m==="ar_deflect" && t>0.52 && t<0.72) ? "slide" : (isCorner ? "idle" : "run"),
+      armTrap: !isCorner && !isBehindBall, lookBall: true, t, phase: 0.4
     });
-    addPlayer(curD4x - 0.08, 0.32, "5", "def", {dir:1, pose:"run", t, phase:1.9});
+    addPlayer(curD4x - 0.08, 0.32, "5", "def", {dir: isComeback ? -1 : 1, pose: isCorner ? "idle" : "run", t, phase:1.9});
 
     // Passer
     addPlayer(pX, pZ, isGkRestart ? "1" : isThrowIn ? "2" : "10", "att", {
-      dir: 1,
-      pose: isThrowIn ? (t < tp ? "throwin" : "idle") : (m==="ar_gkthrow" ? (t < tp ? "gk_throw" : "idle") : (t > tp - 0.06 && t < tp + 0.08 ? "kick" : "run")),
+      dir: isCorner ? -1 : 1,
+      pose: isThrowIn ? (t < tp ? "throwin" : "idle")
+        : (m==="ar_gkthrow" ? (t < tp ? "gk_throw" : "idle")
+        : (t > tp - 0.06 && t < tp + 0.08 ? "kick" : "run")),
       t, phase: 0.8
     });
 
     // Primary attacker #9
     addPlayer(aX, aZ, "9", "att", {
-      dir: 1, pose: m==="ar_sight" ? "idle" : "run",
+      dir: aDir,
+      pose: (m==="ar_sight" || (isCorner && t < 0.55)) ? "idle" : ((isBehindBall || isPost) && t > 0.72 && t < 0.84 ? "kick" : "run"),
       armPointForward: armAhead,
       ring: showLines && t >= tp - 0.03 ? (ep.isOffside ? "#ff5a5a" : "#28a86b") : null,
       t, phase: 1.2
     });
 
-    // Secondary onside runner #11 for passive offside scenario
+    // Ball trajectory per scenario
     if(m === "ar_passive"){
       const bPassX = defBaseX - 0.14 + sv;
       const bX = t < tp ? lerp(bPassX - 0.16, bPassX, t / tp) : lerp(bPassX, 0.72, (t - tp)/(1 - tp));
@@ -1951,6 +2242,37 @@ function renderBroadcast25D(c, ep, t, opts){
           setBall(lerp(lerp(bPassX, 0.72, 0.55), goalX + 0.05, kk), lerp(0.66, 0.50, kk), 18, t*32);
           if(kk > 0.78) netRipple = (kk - 0.78) / 0.22;
         }
+      }
+    } else if(isBehindBall){
+      if(t < tp){
+        setBall(pX + 0.04, pZ, 0, t*18);
+      } else {
+        const k = (t - tp)/(1 - tp);
+        if(k < 0.52){
+          const kk = k / 0.52;
+          setBall(lerp(pPassX + 0.04, lerp(aPassX, aPostX, 0.52), kk), lerp(pZ, aZ, kk), 6*Math.sin(kk*Math.PI), t*24, pPassX + 0.04, pZ, 0);
+        } else {
+          const kk = (k - 0.52)/0.48;
+          setBall(lerp(lerp(aPassX, aPostX, 0.52), goalX + 0.05, kk), lerp(aZ, 0.50, kk), 14, t*34);
+          if(kk > 0.76) netRipple = (kk - 0.76)/0.24;
+        }
+      }
+    } else if(isPost){
+      if(t < tp){
+        setBall(pX + 0.04, pZ, 0, t*6);
+      } else if(t < 0.62){
+        const k = (t - tp)/(0.62 - tp);
+        setBall(lerp(pX + 0.04, goalX, k), lerp(pZ, 0.37, k), Math.sin(k*Math.PI)*22 + 24*k, t*34, pX + 0.04, pZ, 0);
+      } else if(t < 0.80){
+        const k = (t - 0.62)/0.18;
+        const curAx = lerp(aPassX, aPostX, (0.80 - tp)/(1 - tp));
+        setBall(lerp(goalX, curAx + 0.02, k), lerp(0.37, aZ, k), lerp(28, 6, k), -t*28);
+        impacts.push({wx: goalX, wz: 0.37, wy: 28, col: "#e6b94c", label: "ШТАНГА!"});
+      } else {
+        const k = (t - 0.80)/0.20;
+        const curAx = lerp(aPassX, aPostX, (0.80 - tp)/(1 - tp));
+        setBall(lerp(curAx + 0.02, goalX + 0.05, k), lerp(aZ, 0.50, k), 14, t*32);
+        if(k > 0.65) netRipple = (k - 0.65)/0.35;
       }
     } else if(m === "ar_gk_save"){
       if(t < tp) setBall(pX + 0.04, pZ, 0, t*6);
@@ -1981,26 +2303,38 @@ function renderBroadcast25D(c, ep, t, opts){
         if(k > 0.82) netRipple = (k - 0.82)/0.18;
       }
       if(showLines) sightCone = {gx: goalX - 0.04, gz: 0.50, ax: pX, az: pZ};
+    } else if(isComeback){
+      // Pass arrives to the retreating attacker's feet (after he ran backwards!)
+      if(t < tp){
+        setBall(pX + 0.04, pZ, 0, t*6);
+      } else {
+        const k = (t - tp)/(1 - tp);
+        const destX = aPostX - 0.02;
+        setBall(lerp(pX + 0.04, destX, k), lerp(pZ, aZ, k), Math.sin(k*Math.PI)*18, t*22, pX + 0.04, pZ, 0);
+      }
     } else {
-      // Standard pass / throw-in / goal kick / GK throw
+      // Standard pass / throw-in / goal kick / GK throw / corner kick
       const initY = (isThrowIn || m==="ar_gkthrow") ? 40 : 0;
-      if(t < tp) setBall(pX + 0.03, pZ, initY, t*4);
+      const startBx = isCorner ? goalX : (pX + 0.03);
+      if(t < tp) setBall(startBx, pZ, initY, t*4);
       else {
         const k = (t - tp)/(1 - tp);
-        const arcH = (isThrowIn || m==="ar_gkthrow" || m==="ar_goalkick") ? 58 : 22;
-        setBall(lerp(pX+0.03, aX + 0.03, k), lerp(pZ, aZ, k), lerp(initY, 2, k) + Math.sin(k*Math.PI)*arcH, t*24, pX+0.03, pZ, initY);
+        const arcH = (isThrowIn || m==="ar_gkthrow" || m==="ar_goalkick" || isCorner) ? 52 : 22;
+        const targetBx = isCorner ? aX : (aX + 0.03);
+        setBall(lerp(startBx, targetBx, k), lerp(pZ, aZ, k), lerp(initY, isCorner ? 16 : 2, k) + Math.sin(k*Math.PI)*arcH, t*24, startBx, pZ, initY);
       }
     }
 
     if(t >= tp - 0.02 && t <= tp + 0.14){
-      passPulse = {wx: pX + 0.03, wz: pZ, wy: (isThrowIn||m==="ar_gkthrow") ? 38 : 8, k: (t - (tp - 0.02))/0.16};
+      passPulse = {wx: isCorner ? goalX : (pPassX + 0.03), wz: pZ, wy: (isThrowIn||m==="ar_gkthrow") ? 38 : 8, k: (t - (tp - 0.02))/0.16};
     }
     if(showLines){
-      const refLineX = m === "ar_ownhalf" ? halfX : (defBaseX + sv);
-      offsidePlanes.push({wx: refLineX, col: "#4e9af1", tag: m==="ar_ownhalf" ? "ЦЕНТР" : "ЗАЩ", playerZ: 0.54 + su*0.5});
-      offsidePlanes.push({wx: aPassX, col: ep.isOffside ? "#ff5a5a" : "#28a86b", tag: "АТК", playerZ: aZ});
+      const refLineX = m === "ar_ownhalf" ? halfX : isBehindBall ? (pPassX + 0.03) : (defBaseX + sv);
+      const refTag = m === "ar_ownhalf" ? "ЦЕНТР" : isBehindBall ? "МЯЧ" : "ЗАЩ";
+      offsidePlanes.push({wx: refLineX, col: "#4e9af1", tag: refTag, playerZ: isBehindBall ? pZ : (0.54 + su*0.5)});
+      offsidePlanes.push({wx: aPassX, col: ep.isOffside ? "#ff5a5a" : "#28a86b", tag: isCorner ? "УГЛОВОЙ" : "АТК", playerZ: aZ});
     }
-    focusWx = (defBaseX + aPassX) * 0.5 + sv;
+    focusWx = isBehindBall ? ((pPassX + aPassX) * 0.5) : ((defBaseX + aPassX) * 0.5 + sv);
     focusWz = 0.50;
     focusWy = 26;
 
@@ -2398,10 +2732,19 @@ function renderBroadcast25D(c, ep, t, opts){
     c.restore();
   }
 
-  // Touchlines & Goal line on the RIGHT (wx = goalX)
+  // Touchlines & Goal line on the RIGHT (wx = goalX) + Corner Flags
   lLine(-1.10, 0.02, goalX, 0.02);
   lLine(-1.10, 0.96, goalX, 0.96);
   lLine(goalX, 0.02, goalX, 0.96);
+  [0.02, 0.96].forEach(cz => {
+    const cf = projLat(goalX, cz, W, H);
+    c.save();
+    c.strokeStyle = "#e8f2ec"; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(cf.x, cf.y); c.lineTo(cf.x, cf.y - 14*cf.sc); c.stroke();
+    c.fillStyle = "#e6b94c";
+    c.beginPath(); c.moveTo(cf.x, cf.y - 14*cf.sc); c.lineTo(cf.x + 8*cf.sc, cf.y - 11*cf.sc); c.lineTo(cf.x, cf.y - 8*cf.sc); c.closePath(); c.fill();
+    c.restore();
+  });
 
   // Penalty area & Goal area
   lLine(boxX, 0.14, goalX, 0.14);
@@ -3484,6 +3827,27 @@ function finishLiveMatch(){
    ========================================================= */
 const AR_SCENARIOS = [
   {
+    mode: "ar_comeback_off", isOffside: true,
+    hint: "Возвратное движение нападающего",
+    title: "Возвратный офсайд — не успел выйти!",
+    law: "Правило 11.1 и 11.2",
+    explain: "Нападающий №9 бежал назад навстречу мячу, но в момент паса ещё оставался за линией последнего защитника! Даже если он принял мяч уже перед защитниками — это возвратный офсайд, 🚩 Флаг!"
+  },
+  {
+    mode: "ar_comeback_ownhalf", isOffside: true,
+    hint: "Возврат за мячом через центр поля",
+    title: "Возвратный офсайд на свою половину",
+    law: "Правило 11.2 и 11.4",
+    explain: "В момент передачи №9 находился на чужой половине за линией защитников, а затем отбежал назад и принял мяч на СВОЕЙ половине. Положение оценивается в момент паса — 🚩 Флаг (свободный удар со своей половины)!"
+  },
+  {
+    mode: "ar_comeback_onside", isOffside: false,
+    hint: "Возвратное движение нападающего",
+    title: "Успел выйти из офсайда — чисто!",
+    law: "Правило 11.1",
+    explain: "Нападающий №9 начинал эпизод за спиной защитников, но успел вернуться назад за линию предпоследнего защитника ДО момента удара по мячу — играем!"
+  },
+  {
     mode: "ar_offside_mm", isOffside: true,
     hint: "Быстрая атака в разрез",
     title: "Миллиметровый офсайд",
@@ -3512,6 +3876,13 @@ const AR_SCENARIOS = [
     explain: "В момент передачи нападающий №9 находился на СВОЕЙ половине поля — там положения «вне игры» не бывает, независимо от позиции защитников!"
   },
   {
+    mode: "ar_behind_ball", isOffside: false,
+    hint: "Выход 2 в 0 на ворота",
+    title: "За линией мяча — офсайда нет!",
+    law: "Правило 11.1",
+    explain: "Оба атакующих уже опередили всех защитников, но в момент передачи №9 находился позади линии мяча — положения «вне игры» нет, гол чистый!"
+  },
+  {
     mode: "ar_goalkick", isOffside: false,
     hint: "Стандарт · Удар от ворот",
     title: "Удар от ворот — офсайда нет!",
@@ -3524,6 +3895,13 @@ const AR_SCENARIOS = [
     title: "Вбрасывание из аута — офсайда нет!",
     law: "Правило 11.3",
     explain: "По Правилу 11.3 положение «вне игры» не фиксируется при получении мяча непосредственно после вбрасывания!"
+  },
+  {
+    mode: "ar_corner_kick", isOffside: false,
+    hint: "Стандарт · Угловой удар",
+    title: "Угловой удар — офсайда нет!",
+    law: "Правило 11.3",
+    explain: "При получении мяча непосредственно после углового удара положение «вне игры» никогда не фиксируется — играем!"
   },
   {
     mode: "ar_delib_def", isOffside: false,
@@ -3545,6 +3923,13 @@ const AR_SCENARIOS = [
     title: "Добивание после сейва вратаря",
     law: "Правило 11.2",
     explain: "Спасение ворот вратарём НЕ отменяет положение «вне игры». №9 получил преимущество из офсайда — 🚩 Флаг!"
+  },
+  {
+    mode: "ar_post_rebound", isOffside: true,
+    hint: "Удар по воротам и добивание",
+    title: "Отскок от штанги — офсайд остаётся!",
+    law: "Правило 11.2",
+    explain: "Отскок мяча от стойки или перекладины НЕ обнуляет положение «вне игры», в котором находился №9 в момент удара — 🚩 Флаг!"
   },
   {
     mode: "ar_sight", isOffside: true,
@@ -3583,7 +3968,11 @@ function renderArMenu(){
 }
 
 function startArSeries(hardcore){
-  const picked = shuffleArr(AR_SCENARIOS).slice(0, 10).map(item => Object.assign({}, item, {
+  const offPool = shuffleArr(AR_SCENARIOS.filter(x => x.isOffside));
+  const onPool = shuffleArr(AR_SCENARIOS.filter(x => !x.isOffside));
+  const nOff = Math.random() < 0.5 ? 5 : 4;
+  const chosen = shuffleArr([...offPool.slice(0, nOff), ...onPool.slice(0, 10 - nOff)]);
+  const picked = chosen.map(item => Object.assign({}, item, {
     dx: (Math.random() - 0.5) * 0.08,
     dy: (Math.random() - 0.5) * 0.14
   }));
@@ -4346,14 +4735,359 @@ function reshuffleVerdicts(showToast){
   if(showToast) toast("Список ситуаций перемешан случайно");
 }
 
-function onEnterVerdictTab(){
-  const midAnswer = !vConfirmed && vStep > 1;
-  if(!vQueue.length || !midAnswer){
-    buildVerdictQueue(true);
-    renderVerdict();
+function renderVerdictHub(){
+  const vdOk = Object.values(state.verdictSolved).filter(Boolean).length;
+  const vdLen = VERDICTS.length || 70;
+  document.getElementById("vhCasesBadge").textContent = `${vdOk}/${vdLen}`;
+  document.getElementById("vhCasesBar").style.width = Math.min(100, (vdOk / vdLen) * 100) + "%";
+  const eb = document.getElementById("vhExpressBadge");
+  if(state.exBestAcc){
+    eb.textContent = `Рекорд ${state.exBestAcc}%`;
   } else {
-    renderVerdict(true);
+    eb.textContent = "4–5 сек";
   }
+  const sum = document.getElementById("vhExpressSummary");
+  if(state.exBestStreak || state.exBestAcc){
+    const msStr = state.exBestMs ? ` · лучшая реакция ${(state.exBestMs/1000).toFixed(2)} с` : "";
+    sum.innerHTML = `<b>Экспресс: карточки</b> — макс. серия: <b>${state.exBestStreak || 0}</b> · рекорд: <b>${state.exBestAcc || 0}%</b>${msStr}`;
+  } else {
+    sum.textContent = "Тренируйте автоматическую связку «признак → карточка» за 4–5 секунд без сюжета и возобновления игры.";
+  }
+}
+
+function closeVerdictSubView(){
+  stopExpressTimers();
+  clearInterval(vInterval);
+  exState = null;
+  document.getElementById("verdictCasesView").classList.add("hidden");
+  document.getElementById("verdictExpressView").classList.add("hidden");
+  document.getElementById("verdictHub").classList.remove("hidden");
+  renderVerdictHub();
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+function openVerdictMode(subMode){
+  document.getElementById("verdictHub").classList.add("hidden");
+  if(subMode === "cases"){
+    document.getElementById("verdictExpressView").classList.add("hidden");
+    const cv = document.getElementById("verdictCasesView");
+    cv.classList.remove("hidden");
+    cv.classList.remove("step-in"); void cv.offsetWidth; cv.classList.add("step-in");
+    const midAnswer = !vConfirmed && vStep > 1;
+    if(!vQueue.length || !midAnswer){
+      buildVerdictQueue(true);
+      renderVerdict();
+    } else {
+      renderVerdict(true);
+    }
+  } else {
+    document.getElementById("verdictCasesView").classList.add("hidden");
+    const ev = document.getElementById("verdictExpressView");
+    ev.classList.remove("hidden");
+    ev.classList.remove("step-in"); void ev.offsetWidth; ev.classList.add("step-in");
+    exitExpress();
+  }
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+function onEnterVerdictTab(){
+  closeVerdictSubView();
+}
+
+/* =========================================================
+   EXPRESS CARDS REFLEX TRAINER (4-5 SEC · 52 IFAB 2026/27 PROMPTS)
+   ========================================================= */
+const EXPRESS_CARDS = [{"id": 1, "cats": ["fouls"], "main": "Отбор по неосторожности", "sub": "борьба за мяч", "ans": "none", "law": "Правило 12.1", "explain": "Неосторожность наказывается только штрафным (или 11-метровым), без карточки."}, {"id": 2, "cats": ["fouls"], "main": "Случайная подножка", "sub": "без срыва атаки и грубости", "ans": "none", "law": "Правило 12.1", "explain": "Неосторожный фол без безрассудства и без срыва перспективной атаки — без карточки."}, {"id": 3, "cats": ["fouls"], "main": "Нарушение при толчке плечом", "sub": "неосторожно, без грубости", "ans": "none", "law": "Правило 12.1", "explain": "Неосторожный толчок без пренебрежения безопасностью соперника — без карточки."}, {"id": 4, "cats": ["fouls"], "main": "Безрассудный подкат сбоку", "sub": "пренебрежение опасностью", "ans": "yellow", "law": "Правило 12.1 и 12.3", "explain": "Безрассудное нарушение всегда наказывается 🟨 жёлтой карточкой."}, {"id": 5, "cats": ["fouls"], "main": "Опасный подкат сзади по ногам", "sub": "безрассудно, без чрезмерной силы", "ans": "yellow", "law": "Правило 12.3", "explain": "Безрассудная атака соперника наказывается 🟨 жёлтой карточкой."}, {"id": 6, "cats": ["fouls"], "main": "Неосторожный фол, но 4-й подряд", "sub": "систематическое нарушение правил", "ans": "yellow", "law": "Правило 12.3", "explain": "За систематическое нарушение Правил игры выносится 🟨 жёлтая карточка."}, {"id": 7, "cats": ["fouls"], "main": "Открытые шипы в голеностоп", "sub": "прямая нога с чрезмерной силой", "ans": "red", "law": "Правило 12.3", "explain": "Серьёзное нарушение правил с угрозой безопасности соперника — прямая 🟥 красная карточка."}, {"id": 8, "cats": ["fouls"], "main": "Прыжок двумя ногами в соперника", "sub": "чрезмерная сила", "ans": "red", "law": "Правило 12.3", "explain": "Чрезмерная сила и угроза безопасности — прямая 🟥 красная карточка."}, {"id": 9, "cats": ["fouls"], "main": "Умышленный удар локтем в лицо", "sub": "не в борьбе за мяч", "ans": "red", "law": "Правило 12.3", "explain": "Агрессивное поведение (удар в голову/лицо с неминимальной силой) — прямая 🟥 красная карточка."}, {"id": 10, "cats": ["fouls"], "main": "Укус или плевок в соперника", "sub": "в любой точке поля", "ans": "red", "law": "Правило 12.3", "explain": "Укус или плевок в любого человека — всегда прямая 🟥 красная карточка."}, {"id": 11, "cats": ["downgrade"], "main": "ЛЯВЗГ в штрафной", "sub": "попытка сыграть в мяч", "ans": "yellow", "law": "Правило 12.3", "explain": "В штрафной при назначении 11-метрового и попытке сыграть в мяч 🟥 понижается до 🟨 жёлтой карточки!"}, {"id": 12, "cats": ["downgrade"], "main": "ЛЯВЗГ в штрафной", "sub": "захват за футболку", "ans": "red", "law": "Правило 12.3", "explain": "При задержке, толчке или захвате без попытки сыграть в мяч понижение НЕ действует — прямая 🟥!"}, {"id": 13, "cats": ["downgrade"], "main": "ЛЯВЗГ в штрафной", "sub": "толчок руками в спину", "ans": "red", "law": "Правило 12.3", "explain": "Толчок без попытки сыграть в мяч при ЛЯВЗГ в штрафной не понижается — прямая 🟥 красная карточка."}, {"id": 14, "cats": ["downgrade"], "main": "ЛЯВЗГ вне штрафной", "sub": "попытка сыграть в мяч", "ans": "red", "law": "Правило 12.3", "explain": "Понижение карточки действует ТОЛЬКО внутри штрафной! Вне штрафной любой фол ЛЯВЗГ — прямая 🟥."}, {"id": 15, "cats": ["downgrade"], "main": "ЛЯВЗГ вне штрафной", "sub": "захват за майку", "ans": "red", "law": "Правило 12.3", "explain": "Срыв явной возможности забить гол за пределами штрафной — прямая 🟥 красная карточка."}, {"id": 16, "cats": ["downgrade"], "main": "ЛЯВЗГ в штрафной", "sub": "подкат с открытыми шипами", "ans": "red", "law": "Правило 12.3", "explain": "При чрезмерной силе (серьёзном нарушении правил) понижение НЕ действует — прямая 🟥."}, {"id": 17, "cats": ["downgrade", "ifab"], "main": "ЛЯВЗГ · дано преимущество", "sub": "атака сразу завершилась голом", "ans": "none", "law": "Правило 12.3 (IFAB 2026/27)", "explain": "Новинка IFAB 2026/27: если после фола ЛЯВЗГ применено преимущество и забит гол, 🟨 карточка НЕ выносится!"}, {"id": 18, "cats": ["downgrade", "ifab"], "main": "ЛЯВЗГ · дано преимущество", "sub": "гол НЕ забит (удар мимо)", "ans": "yellow", "law": "Правило 12.3", "explain": "Если после преимущества за ЛЯВЗГ гол не забит, в ближайшей остановке 🟥 понижается до 🟨 жёлтой карточки."}, {"id": 19, "cats": ["downgrade"], "main": "СПА в штрафной", "sub": "попытка сыграть в мяч", "ans": "none", "law": "Правило 12.3", "explain": "В штрафной при назначении 11-метрового и попытке сыграть в мяч 🟨 за СПА отменяется (без карточки)!"}, {"id": 20, "cats": ["downgrade"], "main": "СПА в штрафной", "sub": "захват за футболку", "ans": "yellow", "law": "Правило 12.3", "explain": "Задержка без попытки сыграть в мяч при СПА в штрафной не понижается — 🟨 жёлтая карточка."}, {"id": 21, "cats": ["downgrade"], "main": "СПА в штрафной", "sub": "толчок руками в спину", "ans": "yellow", "law": "Правило 12.3", "explain": "Толчок без попытки сыграть в мяч при СПА в штрафной — 🟨 жёлтая карточка."}, {"id": 22, "cats": ["downgrade"], "main": "СПА вне штрафной", "sub": "попытка сыграть в мяч", "ans": "yellow", "law": "Правило 12.3", "explain": "За пределами штрафной понижение за СПА не действует — 🟨 жёлтая карточка."}, {"id": 23, "cats": ["downgrade"], "main": "СПА · дано преимущество", "sub": "атака продолжилась (без гола)", "ans": "none", "law": "Правило 12.3", "explain": "При применении преимущества после СПА (без безрассудства) 🟨 карточка НЕ выносится, даже если гол не забит!"}, {"id": 24, "cats": ["downgrade"], "main": "СПА · быстрый штрафной", "sub": "атака сразу продолжилась", "ans": "none", "law": "Правило 12.3", "explain": "Если потерпевшая команда быстро разыграла штрафной и продолжила атаку, 🟨 за СПА отменяется."}, {"id": 25, "cats": ["downgrade"], "main": "ЛЯВЗГ · быстрый штрафной", "sub": "атака продолжилась, гола нет", "ans": "yellow", "law": "Правило 12.3", "explain": "Если после быстрого розыгрыша при ЛЯВЗГ гол не забит, 🟥 понижается до 🟨 жёлтой карточки."}, {"id": 26, "cats": ["downgrade"], "main": "ЛЯВЗГ · вратарь сбил форварда в штрафной", "sub": "тянулся руками к мячу", "ans": "yellow", "law": "Правило 12.3", "explain": "Попытка вратаря сыграть в мяч в своей штрафной при ЛЯВЗГ понижает 🟥 до 🟨 жёлтой карточки."}, {"id": 27, "cats": ["fouls", "downgrade"], "main": "Умышленная рука на линии ворот", "sub": "полевой игрок отбил верный гол", "ans": "red", "law": "Правило 12.3", "explain": "Умышленная игра рукой при ЛЯВЗГ никогда не понижается — 11-метровый и прямая 🟥 красная карточка."}, {"id": 28, "cats": ["fouls", "downgrade"], "main": "Неумышленная отставленная рука при ЛЯВЗГ", "sub": "внутри штрафной площади", "ans": "yellow", "law": "Правило 12.3 (IFAB 2024–2026/27)", "explain": "Неумышленная, но наказуемая рука при ЛЯВЗГ в штрафной приравнивается к попытке сыграть в мяч — 11-метровый и 🟨!"}, {"id": 29, "cats": ["fouls", "downgrade"], "main": "Умышленная рука при ЛЯВЗГ", "sub": "за пределами штрафной", "ans": "red", "law": "Правило 12.3", "explain": "Лишение соперника явной возможности забить гол умышленной рукой — прямая 🟥 красная карточка."}, {"id": 30, "cats": ["fouls", "downgrade"], "main": "Умышленная рука при СПА", "sub": "прервал опасный пас в центре", "ans": "yellow", "law": "Правило 12.3", "explain": "Умышленная игра рукой с целью срыва перспективной атаки — 🟨 жёлтая карточка."}, {"id": 31, "cats": ["fouls", "downgrade"], "main": "Неумышленная отставленная рука при СПА", "sub": "внутри штрафной площади", "ans": "none", "law": "Правило 12.3 (IFAB 2024–2026/27)", "explain": "При СПА в штрафной неумышленная (неестественная) рука понижается как попытка сыграть в мяч — 11-метровый БЕЗ карточки!"}, {"id": 32, "cats": ["fouls"], "main": "Случайная прижатая рука форварда", "sub": "мяч сразу влетел в ворота", "ans": "none", "law": "Правило 12.1", "explain": "Гол отменяется и назначается штрафной, но за случайное касание прижатой руки карточка НЕ выносится."}, {"id": 33, "cats": ["fouls"], "main": "Мяч попал в плечо выше подмышки", "sub": "внутри штрафной площади", "ans": "none", "law": "Правило 12.1", "explain": "Граница руки проходит по нижнему краю подмышки. Плечо — не рука, нарушения и карточки нет."}, {"id": 34, "cats": ["fouls"], "main": "Мяч попал в опорную руку на газоне", "sub": "защитник стелился в подкате", "ans": "none", "law": "Правило 12.1", "explain": "Естественная опорная рука между телом и газоном при падении — нарушения и карточки нет."}, {"id": 35, "cats": ["fouls", "downgrade"], "main": "Вратарь сыграл руками вне штрафной", "sub": "лишил соперника явного гола (ЛЯВЗГ)", "ans": "red", "law": "Правило 12.3", "explain": "Вне своей штрафной вратарь приравнивается к полевому игроку: умышленная рука при ЛЯВЗГ — прямая 🟥."}, {"id": 36, "cats": ["fouls"], "main": "Вратарь взял мяч руками после паса назад", "sub": "в своей штрафной, даже при ЛЯВЗГ", "ans": "none", "law": "Правило 12.2", "explain": "Нарушение правила паса назад (или второго касания вратаря) в своей штрафной — свободный удар и БЕЗ карточки!"}, {"id": 37, "cats": ["ifab"], "main": "Симуляция падения («нырок»)", "sub": "попытка выпросить 11-метровый", "ans": "yellow", "law": "Правило 12.3", "explain": "Симуляция с целью обмануть судью всегда наказывается 🟨 жёлтой карточкой."}, {"id": 38, "cats": ["ifab"], "main": "Снял футболку, празднуя гол", "sub": "даже если гол отменит ВАР", "ans": "yellow", "law": "Правило 12.3", "explain": "Снятие футболки при праздновании гола всегда карается 🟨 жёлтой карточкой."}, {"id": 39, "cats": ["ifab"], "main": "Ложный замах после разбега", "sub": "при выполнении 11-метрового", "ans": "yellow", "law": "Правило 14.2", "explain": "Запрещённый обман после завершения разбега на 11-метровом — свободный удар и 🟨 бьющему."}, {"id": 40, "cats": ["ifab"], "main": "Вратарь 1-й раз сошёл с линии", "sub": "на 11-метровом и отбил мяч", "ans": "none", "law": "Правило 14.2", "explain": "За первое нарушение вратаря на 11-метровом объявляется только устное замечание (🟨 — за повторное)."}, {"id": 41, "cats": ["ifab"], "main": "Вратарь 2-й раз сошёл с линии", "sub": "при 11-метровом в том же матче", "ans": "yellow", "law": "Правило 14.2", "explain": "Повторный сход вратаря с линии до удара наказывается 🟨 жёлтой карточкой."}, {"id": 42, "cats": ["ifab"], "main": "Вратарь держал мяч дольше 8 секунд", "sub": "первый случай в матче", "ans": "none", "law": "Правило 12.2 (IFAB 2026/27)", "explain": "Превышение 8 секунд наказывается угловым ударом — без карточки при первом нарушении."}, {"id": 43, "cats": ["ifab"], "main": "Истекли 5 секунд на вбрасывание", "sub": "визуальный отсчёт судьи", "ans": "none", "law": "Правило 15 (IFAB 2026/27)", "explain": "По IFAB 2026/27 право вбрасывания передаётся сопернику — без карточки."}, {"id": 44, "cats": ["ifab"], "main": "Истекли 5 секунд на удар от ворот", "sub": "визуальный отсчёт судьи", "ans": "none", "law": "Правило 16 (IFAB 2026/27)", "explain": "По IFAB 2026/27 назначается угловой удар сопернику — без карточки."}, {"id": 45, "cats": ["ifab"], "main": "Заменяемый уходил дольше 10 секунд", "sub": "новинка IFAB 2026/27", "ans": "none", "law": "Правило 3.3 (IFAB 2026/27)", "explain": "Запасной ждёт 1 минуту до следующей остановки, но карточка за сам лимит 10 секунд не выносится."}, {"id": 46, "cats": ["ifab"], "main": "Трюк обхода правила паса назад", "sub": "подбросил мяч ногой себе на голову", "ans": "yellow", "law": "Правило 12.3", "explain": "Умышленный трюк для обхода правила паса назад — 🟨 жёлтая карточка и свободный удар."}, {"id": 47, "cats": ["ifab"], "main": "Несоблюдение дистанции 9,15 м", "sub": "мешает быстрому штрафному", "ans": "yellow", "law": "Правило 12.3", "explain": "Задержка возобновления игры и несоблюдение дистанции — 🟨 жёлтая карточка."}, {"id": 48, "cats": ["ifab"], "main": "Оскорбительная брань в адрес судьи", "sub": "на поле или со скамейки", "ans": "red", "law": "Правило 12.3", "explain": "Оскорбительные, обидные или нецензурные выражения/жесты — прямая 🟥 красная карточка."}, {"id": 49, "cats": ["ifab"], "main": "Игрок зашёл в зону просмотра ВАР", "sub": "возле монитора на бровке", "ans": "yellow", "law": "Правило 12.3", "explain": "Вход в зону просмотра монитора (RRA) наказывается 🟨 жёлтой карточкой (а в комнату ВАР — 🟥)."}, {"id": 50, "cats": ["ifab"], "main": "Игрок или тренер зашёл в комнату ВАР", "sub": "во время матча", "ans": "red", "law": "Правило 12.3", "explain": "Несанкционированный вход в видеооперационную комнату (VOR) — прямая 🟥 красная карточка."}, {"id": 51, "cats": ["ifab"], "main": "Несогласие: бежит, кричит, машет руками", "sub": "не капитан команды", "ans": "yellow", "law": "Правило 12.3", "explain": "Публичное выражение несогласия словами или действиями — 🟨 жёлтая карточка."}, {"id": 52, "cats": ["ifab"], "main": "Запасной выбежал и выбил мяч с ленточки", "sub": "предотвратил верный гол", "ans": "red", "law": "Правило 3.7 и 12.3", "explain": "Вмешательство запасного на линии ворот с лишением явного гола — 11-метровый и прямая 🟥 красная карточка."}];
+
+const EX_LABELS = {none: "Без карточки", yellow: "🟨 Жёлтая карточка", red: "🟥 Красная карточка"};
+let exLimitSec = 5; // 4 | 5 | 0 (no timer)
+let exDeck = "all"; // 'all' | 'downgrade' | 'fouls' | 'ifab'
+let exState = null;
+let exRafId = null;
+let exAutoTimer = null;
+
+function stopExpressTimers(){
+  if(exRafId){ cancelAnimationFrame(exRafId); exRafId = null; }
+  if(exAutoTimer){ clearTimeout(exAutoTimer); exAutoTimer = null; }
+}
+
+function renderExpressMenuStats(){
+  document.getElementById("exStatBestAcc").textContent = state.exBestAcc ? `${state.exBestAcc}%` : "—";
+  document.getElementById("exStatBestStreak").textContent = state.exBestStreak ? String(state.exBestStreak) : "—";
+  document.getElementById("exStatBestMs").textContent = state.exBestMs ? `${(state.exBestMs / 1000).toFixed(2)} с` : "—";
+  const b = document.getElementById("exLaunchTimeBadge");
+  if(b) b.textContent = exLimitSec ? `${exLimitSec} сек / шт.` : "Без таймера";
+}
+
+function setExTime(sec){
+  exLimitSec = sec;
+  document.querySelectorAll("#exTimeSeg button").forEach(b => {
+    b.classList.toggle("on", parseInt(b.dataset.sec, 10) === sec);
+  });
+  renderExpressMenuStats();
+}
+
+function setExDeck(deck, btn){
+  exDeck = deck;
+  document.querySelectorAll("#exDeckPills .pill").forEach(p => p.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+}
+
+function getExpressPool(){
+  if(exDeck === "all") return EXPRESS_CARDS.slice();
+  return EXPRESS_CARDS.filter(c => c.cats && c.cats.includes(exDeck));
+}
+
+function exitExpress(){
+  stopExpressTimers();
+  exState = null;
+  document.getElementById("exPlay").classList.add("hidden");
+  document.getElementById("exSummary").classList.add("hidden");
+  document.getElementById("exMenu").classList.remove("hidden");
+  renderExpressMenuStats();
+}
+
+function startExpress(runMode, customPool){
+  stopExpressTimers();
+  const base = customPool ? customPool.slice() : getExpressPool();
+  if(!base.length){ toast("Нет карточек в выбранном наборе"); return; }
+  const isSurv = (runMode === "survival");
+  const queue = customPool
+    ? shuffleArr(base)
+    : (isSurv ? shuffleArr(base) : shuffleArr(base).slice(0, Math.min(15, base.length)));
+
+  exState = {
+    mode: runMode, // 'blitz' | 'survival' | 'retry'
+    queue,
+    idx: 0,
+    ok: 0,
+    answered: 0,
+    streak: 0,
+    maxStreak: 0,
+    times: [],
+    wrongs: [],
+    log: [],
+    cardStartTs: 0,
+    locked: false
+  };
+
+  document.getElementById("exMenu").classList.add("hidden");
+  document.getElementById("exSummary").classList.add("hidden");
+  document.getElementById("exPlay").classList.remove("hidden");
+  showExpressCard();
+}
+
+function replayExpress(){
+  const m = (exState && exState.mode === "survival") ? "survival" : "blitz";
+  startExpress(m);
+}
+
+function retryExpressWrongs(){
+  if(!exState || !exState.wrongs.length) return;
+  startExpress("retry", exState.wrongs.slice());
+}
+
+function showExpressCard(){
+  stopExpressTimers();
+  if(!exState) return;
+
+  // In survival mode, seamlessly reshuffle deck if player beats the whole pool!
+  if(exState.mode === "survival" && exState.idx >= exState.queue.length){
+    exState.queue = exState.queue.concat(shuffleArr(getExpressPool()));
+  }
+  const item = exState.queue[exState.idx];
+  if(!item){ finishExpress(); return; }
+
+  exState.locked = false;
+  exState.cardStartTs = performance.now();
+
+  document.getElementById("exProgLbl").textContent = exState.mode === "survival"
+    ? `#${exState.idx + 1}`
+    : `${exState.idx + 1} / ${exState.queue.length}`;
+  document.getElementById("exStreakLbl").textContent = String(exState.streak);
+  document.getElementById("exAccLbl").textContent = `${exState.ok} / ${exState.answered}`;
+
+  const modeLabel = exState.mode === "survival" ? "Выживание" : exState.mode === "retry" ? "Работа над ошибками" : "Рефлекс";
+  document.getElementById("exModeBadge").textContent = exLimitSec ? `${modeLabel} · ${exLimitSec} сек` : `${modeLabel} · без таймера`;
+
+  const box = document.getElementById("exPromptBox");
+  box.classList.remove("step-in"); void box.offsetWidth; box.classList.add("step-in");
+  document.getElementById("exPromptMain").textContent = item.main;
+  const subEl = document.getElementById("exPromptSub");
+  subEl.textContent = item.sub || "";
+  subEl.classList.toggle("hidden", !item.sub);
+
+  document.querySelectorAll("#exActions .ex-btn").forEach(b => {
+    b.disabled = false;
+    b.classList.remove("is-ok", "is-bad", "is-dim");
+  });
+  document.getElementById("exOkStrip").classList.add("hidden");
+  document.getElementById("exFeedback").classList.add("hidden");
+  document.getElementById("exNextWrap").classList.add("hidden");
+
+  const tPill = document.getElementById("exTimerPill");
+  const tTrack = document.getElementById("exTimerTrack");
+  const tBar = document.getElementById("exTimerBar");
+
+  if(exLimitSec > 0){
+    tPill.classList.remove("hidden", "low");
+    tTrack.classList.remove("hidden");
+    tBar.style.width = "100%";
+    tBar.style.background = "var(--accent-hi)";
+    const limitMs = exLimitSec * 1000;
+
+    function tickTimer(){
+      if(!exState || exState.locked) return;
+      const elapsed = performance.now() - exState.cardStartTs;
+      const leftMs = Math.max(0, limitMs - elapsed);
+      const frac = leftMs / limitMs;
+      tPill.textContent = (leftMs / 1000).toFixed(1) + " с";
+      tPill.classList.toggle("low", leftMs <= 1500);
+      tBar.style.width = (frac * 100).toFixed(2) + "%";
+      tBar.style.background = frac > 0.45 ? "var(--accent-hi)" : frac > 0.25 ? "var(--yel)" : "var(--red)";
+      if(leftMs <= 0){
+        answerExpress("__timeout__");
+        return;
+      }
+      exRafId = requestAnimationFrame(tickTimer);
+    }
+    exRafId = requestAnimationFrame(tickTimer);
+  } else {
+    tPill.classList.add("hidden");
+    tTrack.classList.add("hidden");
+  }
+}
+
+function answerExpress(choice){
+  if(!exState || exState.locked) return;
+  const item = exState.queue[exState.idx];
+  if(!item) return;
+
+  exState.locked = true;
+  stopExpressTimers();
+
+  const elapsedMs = Math.max(120, Math.round(performance.now() - exState.cardStartTs));
+  const timedOut = (choice === "__timeout__");
+  const isOk = !timedOut && (choice === item.ans);
+
+  exState.answered++;
+  if(isOk){
+    exState.ok++;
+    exState.streak++;
+    if(exState.streak > exState.maxStreak) exState.maxStreak = exState.streak;
+    exState.times.push(elapsedMs);
+    playWhistle("short");
+  } else {
+    exState.streak = 0;
+    if(!exState.wrongs.some(w => w.id === item.id)) exState.wrongs.push(item);
+    playWhistle("double");
+  }
+
+  exState.log.push({item, choice, ok: isOk, timedOut, ms: elapsedMs});
+
+  document.getElementById("exStreakLbl").textContent = String(exState.streak);
+  document.getElementById("exAccLbl").textContent = `${exState.ok} / ${exState.answered}`;
+
+  document.querySelectorAll("#exActions .ex-btn").forEach(b => {
+    b.disabled = true;
+    const c = b.dataset.card;
+    if(c === item.ans) b.classList.add("is-ok");
+    else if(c === choice && !isOk) b.classList.add("is-bad");
+    else b.classList.add("is-dim");
+  });
+
+  if(isOk){
+    const okEl = document.getElementById("exOkStrip");
+    okEl.textContent = `✓ Верно! · ${(elapsedMs / 1000).toFixed(2)} с`;
+    okEl.classList.remove("hidden");
+    exAutoTimer = setTimeout(() => advanceExpressNow(), 620);
+  } else {
+    const fb = document.getElementById("exFeedback");
+    fb.className = "explain-box err step-in";
+    const head = timedOut
+      ? `Время вышло! Верно: ${EX_LABELS[item.ans]}`
+      : `Неточно! Верно: ${EX_LABELS[item.ans]}`;
+    fb.innerHTML = `<div class="explain-title">${esc(head)} · ${esc(item.law)}</div><div>${esc(item.explain)}</div>`;
+    fb.classList.remove("hidden");
+
+    const isSurvOver = (exState.mode === "survival");
+    const isLast = !isSurvOver && (exState.idx >= exState.queue.length - 1);
+    document.getElementById("exNextBtn").textContent = (isSurvOver || isLast) ? "Итоги серии →" : "Понятно, дальше →";
+    document.getElementById("exNextWrap").classList.remove("hidden");
+  }
+}
+
+function advanceExpressNow(){
+  if(!exState) return;
+  stopExpressTimers();
+  const lastLog = exState.log[exState.log.length - 1];
+  if(exState.mode === "survival" && lastLog && !lastLog.ok){
+    finishExpress();
+    return;
+  }
+  exState.idx++;
+  if(exState.mode !== "survival" && exState.idx >= exState.queue.length){
+    finishExpress();
+    return;
+  }
+  showExpressCard();
+}
+
+function finishExpress(){
+  stopExpressTimers();
+  if(!exState) return;
+  playWhistle("long");
+
+  const total = exState.answered || 1;
+  const pct = Math.round((exState.ok / total) * 100);
+  const avgMs = exState.times.length ? Math.round(exState.times.reduce((a,b)=>a+b,0) / exState.times.length) : 0;
+
+  if(exState.mode !== "retry"){
+    if(pct > (state.exBestAcc || 0)) state.exBestAcc = pct;
+    if(exState.maxStreak > (state.exBestStreak || 0)) state.exBestStreak = exState.maxStreak;
+    if(avgMs && exState.ok >= 5 && (!state.exBestMs || avgMs < state.exBestMs)) state.exBestMs = avgMs;
+    saveState();
+  }
+
+  document.getElementById("exPlay").classList.add("hidden");
+  document.getElementById("exSummary").classList.remove("hidden");
+
+  const isSurv = (exState.mode === "survival");
+  document.getElementById("exSumTag").textContent = isSurv
+    ? "ВЫЖИВАНИЕ ЗАВЕРШЕНО"
+    : exState.mode === "retry" ? "РАБОТА НАД ОШИБКАМИ" : "ЭКСПРЕСС ЗАВЕРШЁН";
+  document.getElementById("exSumBig").textContent = isSurv ? String(exState.ok) : `${pct}%`;
+  document.getElementById("exSumBig").style.color = (isSurv ? exState.ok >= 10 : pct >= 85) ? "#62d198" : (isSurv ? exState.ok >= 5 : pct >= 65) ? "#e6b94c" : "#ff6b6b";
+
+  document.getElementById("exSumTitle").textContent = isSurv
+    ? (exState.ok >= 15 ? "Железный рефлекс главного судьи!" : exState.ok >= 8 ? "Отличная серия на автомате!" : "Прокачайте понижения ЛЯВЗГ/СПА!")
+    : (pct >= 90 ? "Карточки доведены до рефлекса!" : pct >= 75 ? "Хороший темп, закрепите промахи" : "Повторите ошибки прямо сейчас");
+
+  document.getElementById("exSumOk").textContent = `${exState.ok}/${total}`;
+  document.getElementById("exSumStreak").textContent = String(exState.maxStreak);
+  document.getElementById("exSumAvg").textContent = avgMs ? `${(avgMs / 1000).toFixed(2)} с` : "—";
+
+  const retryBtn = document.getElementById("exRetryWrongsBtn");
+  if(exState.wrongs.length > 0){
+    retryBtn.textContent = `Повторить ошибки (${exState.wrongs.length})`;
+    retryBtn.classList.remove("hidden");
+  } else {
+    retryBtn.classList.add("hidden");
+  }
+
+  // Sort missed items first so user immediately sees what tripped them up!
+  const sorted = [...exState.log.filter(x => !x.ok), ...exState.log.filter(x => x.ok)];
+  document.getElementById("exSumLog").innerHTML = sorted.map(row => {
+    const it = row.item;
+    const subTxt = it.sub ? ` (${it.sub})` : "";
+    const statusBadge = row.ok
+      ? `<span class="badge green">✓ ${(row.ms/1000).toFixed(2)} с</span>`
+      : `<span class="badge red">${row.timedOut ? "Время" : "Ошибка"}</span>`;
+    return `<div class="cheat-item">` +
+      `<div class="row-nowrap"><b>${esc(it.main)}${esc(subTxt)}</b>${statusBadge}</div>` +
+      `<div class="small" style="margin:3px 0;color:${row.ok?'var(--accent-hi)':'var(--red)'}">Верно: <b>${esc(EX_LABELS[it.ans])}</b> · ${esc(it.law)}</div>` +
+      `<div class="small muted">${esc(it.explain)}</div></div>`;
+  }).join("");
 }
 
 function toggleVHard(){
