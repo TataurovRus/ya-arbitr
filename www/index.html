@@ -105,6 +105,11 @@ button{cursor:pointer}
 .menu-head h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.025em}
 .menu-head span{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
 
+.home-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 2px 9px}
+.home-sec-head.first{margin-top:2px}
+.home-sec-title{font-size:12px;font-weight:780;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.home-sec-sub{font-size:11px;font-weight:600;color:var(--muted);opacity:.78}
+
 .menu-hero{width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(217,72,72,.13) 0%,var(--panel) 58%);border:1px solid rgba(217,72,72,.32);border-radius:18px;padding:14px;color:var(--text);margin-bottom:10px;transition:transform .12s,border-color .15s,background .15s}
 [data-theme="light"] .menu-hero{background:linear-gradient(135deg,rgba(217,72,72,.08) 0%,var(--panel) 62%);border-color:rgba(184,45,45,.24)}
 .menu-hero:active{transform:scale(.988);border-color:var(--red)}
@@ -138,7 +143,7 @@ button{cursor:pointer}
 .menu-arrow{flex:0 0 auto;color:var(--muted);font-size:19px;line-height:1;padding-left:2px}
 
 .home-err{background:var(--panel);border:1px solid rgba(25,135,84,.34);border-radius:16px;padding:10px 13px;margin-bottom:10px}
-.home-comm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.home-comm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .home-comm-tile{display:flex;align-items:center;gap:9px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 11px;color:var(--text);min-width:0;transition:border-color .15s}
 .home-comm-tile:active{border-color:var(--accent-hi)}
 .home-comm-tile.tg{border-color:rgba(42,171,238,.32);background:rgba(42,171,238,.08)}
@@ -416,25 +421,15 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
   <section id="tab-home">
     <div class="menu-head">
       <h1>Главное меню</h1>
-      <span>Правила IFAB 2026/27</span>
+      <span>IFAB 2026/27</span>
     </div>
 
-    <!-- Hero Wide Card: Match Live -->
-    <button class="menu-hero" onclick="switchTab('live')">
-      <div class="menu-ico">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-      </div>
-      <div class="menu-body">
-        <div class="menu-top">
-          <span class="menu-name">Матч Live · 90'</span>
-          <span class="badge red" id="hmLiveBadge">LIVE · Инспектор</span>
-        </div>
-        <div class="menu-sub">ТВ-камера 2.5D, свисток в реальном времени и оценка инспектора</div>
-      </div>
-      <span class="menu-arrow">›</span>
-    </button>
+    <!-- Section 1: Правила игры (2x2) -->
+    <div class="home-sec-head first">
+      <span class="home-sec-title">Правила игры</span>
+      <span class="home-sec-sub">Теория и решения</span>
+    </div>
 
-    <!-- 2x3 Soft Rounded Grid -->
     <div class="menu-grid grid-2x3">
       <button class="menu-tile" onclick="switchTab('tests')">
         <div class="tile-head">
@@ -462,33 +457,6 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <div class="tile-sub">Ситуации · Экспресс 🟨/🟥</div>
         </div>
         <div class="tile-prog"><i id="hmVerdictBar"></i></div>
-      </button>
-
-      <button class="menu-tile" onclick="switchTab('ar')">
-        <div class="tile-head">
-          <div class="tile-ico yel">
-            <svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4.5 2 4.5H5"/></svg>
-          </div>
-          <span class="tile-stat yel" id="hmArBadge">Флаг / AR</span>
-        </div>
-        <div>
-          <div class="tile-name">Реакция AR</div>
-          <div class="tile-sub">Флаг · офсайд 10×</div>
-        </div>
-      </button>
-
-      <button class="menu-tile" onclick="switchTab('var')">
-        <div class="tile-head">
-          <div class="tile-ico">
-            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
-          </div>
-          <span class="tile-stat green" id="hmVarBadge">0/100</span>
-        </div>
-        <div>
-          <div class="tile-name">2.5D ВАР</div>
-          <div class="tile-sub">ТВ-вид · зум ×2.4</div>
-        </div>
-        <div class="tile-prog"><i id="hmVarBar"></i></div>
       </button>
 
       <button class="menu-tile" onclick="switchTab('cheats')">
@@ -527,6 +495,55 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
         </div>
         <button class="btn sm" onclick="startErrorsFromStats()">Разобрать</button>
       </div>
+    </div>
+
+    <!-- Section 2: Мини-игры (Wide Live Bar + 2 Tiles) -->
+    <div class="home-sec-head">
+      <span class="home-sec-title">Мини-игры</span>
+      <span class="home-sec-sub">Тренажёры на поле</span>
+    </div>
+
+    <button class="menu-hero" onclick="switchTab('live')">
+      <div class="menu-ico">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <div class="menu-body">
+        <div class="menu-top">
+          <span class="menu-name">Матч Live · 90'</span>
+          <span class="badge red" id="hmLiveBadge">LIVE · Инспектор</span>
+        </div>
+        <div class="menu-sub">ТВ-камера 2.5D, свисток в реальном времени и оценка инспектора</div>
+      </div>
+      <span class="menu-arrow">›</span>
+    </button>
+
+    <div class="menu-grid grid-2x3">
+      <button class="menu-tile" onclick="switchTab('ar')">
+        <div class="tile-head">
+          <div class="tile-ico yel">
+            <svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4.5 2 4.5H5"/></svg>
+          </div>
+          <span class="tile-stat yel" id="hmArBadge">Флаг / AR</span>
+        </div>
+        <div>
+          <div class="tile-name">Реакция AR</div>
+          <div class="tile-sub">Флаг · офсайд 10×</div>
+        </div>
+      </button>
+
+      <button class="menu-tile" onclick="switchTab('var')">
+        <div class="tile-head">
+          <div class="tile-ico">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
+          </div>
+          <span class="tile-stat green" id="hmVarBadge">0/100</span>
+        </div>
+        <div>
+          <div class="tile-name">2.5D ВАР</div>
+          <div class="tile-sub">ТВ-вид · зум ×2.4</div>
+        </div>
+        <div class="tile-prog"><i id="hmVarBar"></i></div>
+      </button>
     </div>
 
     <!-- iOS PWA Install Hint -->
@@ -1442,7 +1459,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
       <input type="file" id="impFile" accept="application/json" class="hidden" onchange="importData(event)">
       <div class="divider"></div>
       <div class="row-nowrap small muted">
-        <span>Я — Арбитр · v1.0.7</span>
+        <span>Я — Арбитр · v1.0.8</span>
         <a href="privacy.html" style="color:var(--accent-hi);text-decoration:none;font-weight:600;white-space:nowrap">Политика конфиденциальности</a>
       </div>
     </div>
