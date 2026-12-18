@@ -260,7 +260,7 @@ canvas#pitch.calibrating,canvas#pitch.calibrating-x{touch-action:none;cursor:ew-
 .temp-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#9eb7aa}
 .temp-track{flex:1;height:6px;border-radius:99px;background:#182e24;overflow:hidden}
 .temp-fill{height:100%;border-radius:99px;transition:width .35s,background .35s;background:#28a86b}
-.live-context{background:var(--panel2);border-left:3px solid var(--yel);border-radius:0 9px 9px 0;padding:8px 10px;font-size:12.5px;color:var(--text);margin-bottom:10px;line-height:1.35}
+.live-context{background:var(--panel2);border-left:3.5px solid var(--yel);border-radius:0 10px 10px 0;padding:11px 13px;font-size:15px;font-weight:600;color:var(--text);margin-bottom:11px;line-height:1.42}
 .live-actions{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:7px;margin-top:10px}
 .live-btn{border:1px solid var(--line);border-radius:12px;padding:12px 6px;font-weight:800;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;color:#fff;transition:transform .08s,opacity .15s}
 .live-btn:active{transform:scale(.97)}
@@ -436,31 +436,18 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
 
     <!-- 2x3 Soft Rounded Grid -->
     <div class="menu-grid grid-2x3">
-      <button class="menu-tile" onclick="switchTab('var')">
+      <button class="menu-tile" onclick="switchTab('tests')">
         <div class="tile-head">
           <div class="tile-ico">
-            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
           </div>
-          <span class="tile-stat green" id="hmVarBadge">0/100</span>
+          <span class="tile-stat" id="hmTestsBadge">0/380</span>
         </div>
         <div>
-          <div class="tile-name">2.5D ВАР</div>
-          <div class="tile-sub">ТВ-вид · зум ×2.4</div>
+          <div class="tile-name">Тесты</div>
+          <div class="tile-sub">База и экзамен</div>
         </div>
-        <div class="tile-prog"><i id="hmVarBar"></i></div>
-      </button>
-
-      <button class="menu-tile" onclick="switchTab('ar')">
-        <div class="tile-head">
-          <div class="tile-ico yel">
-            <svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4.5 2 4.5H5"/></svg>
-          </div>
-          <span class="tile-stat yel" id="hmArBadge">Флаг / AR</span>
-        </div>
-        <div>
-          <div class="tile-name">Реакция AR</div>
-          <div class="tile-sub">Флаг · офсайд 10×</div>
-        </div>
+        <div class="tile-prog"><i id="hmTestsBar"></i></div>
       </button>
 
       <button class="menu-tile" onclick="switchTab('verdict')">
@@ -477,18 +464,31 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
         <div class="tile-prog"><i id="hmVerdictBar"></i></div>
       </button>
 
-      <button class="menu-tile" onclick="switchTab('tests')">
+      <button class="menu-tile" onclick="switchTab('ar')">
         <div class="tile-head">
-          <div class="tile-ico">
-            <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+          <div class="tile-ico yel">
+            <svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4.5 2 4.5H5"/></svg>
           </div>
-          <span class="tile-stat" id="hmTestsBadge">0/380</span>
+          <span class="tile-stat yel" id="hmArBadge">Флаг / AR</span>
         </div>
         <div>
-          <div class="tile-name">Тесты</div>
-          <div class="tile-sub">База и экзамен</div>
+          <div class="tile-name">Реакция AR</div>
+          <div class="tile-sub">Флаг · офсайд 10×</div>
         </div>
-        <div class="tile-prog"><i id="hmTestsBar"></i></div>
+      </button>
+
+      <button class="menu-tile" onclick="switchTab('var')">
+        <div class="tile-head">
+          <div class="tile-ico">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
+          </div>
+          <span class="tile-stat green" id="hmVarBadge">0/100</span>
+        </div>
+        <div>
+          <div class="tile-name">2.5D ВАР</div>
+          <div class="tile-sub">ТВ-вид · зум ×2.4</div>
+        </div>
+        <div class="tile-prog"><i id="hmVarBar"></i></div>
       </button>
 
       <button class="menu-tile" onclick="switchTab('cheats')">
@@ -1442,7 +1442,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
       <input type="file" id="impFile" accept="application/json" class="hidden" onchange="importData(event)">
       <div class="divider"></div>
       <div class="row-nowrap small muted">
-        <span>Я — Арбитр · v1.0.6</span>
+        <span>Я — Арбитр · v1.0.7</span>
         <a href="privacy.html" style="color:var(--accent-hi);text-decoration:none;font-weight:600;white-space:nowrap">Политика конфиденциальности</a>
       </div>
     </div>
