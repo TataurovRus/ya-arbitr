@@ -182,6 +182,28 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
   to{opacity:1;transform:translateY(0)}
 }
 .step-reveal{animation:stepReveal .22s cubic-bezier(.22,1,.36,1) both}
+@keyframes stepSwapIn{
+  from{opacity:0;transform:translateX(14px)}
+  to{opacity:1;transform:translateX(0)}
+}
+@keyframes stepSwapOut{
+  from{opacity:1;transform:translateX(0)}
+  to{opacity:0;transform:translateX(-14px)}
+}
+.step-in{animation:stepSwapIn .20s cubic-bezier(.22,1,.36,1) both}
+.step-out{animation:stepSwapOut .13s ease-in both;pointer-events:none}
+.v-rail{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.v-rail-item{font-size:11px;font-weight:700;text-align:center;padding:6px 4px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .18s}
+.v-rail-item.active{border-color:var(--accent);background:var(--accent-bg);color:var(--accent-hi)}
+.v-rail-item.done{border-color:rgba(25,135,84,.28);color:var(--accent-hi);opacity:.78}
+.v-locked .opt-btn{pointer-events:none}
+.v-sum-row{padding:8px 0;border-bottom:1px solid var(--line);font-size:12.8px;line-height:1.35}
+.v-sum-row:last-child{border-bottom:0;padding-bottom:0}
+.v-sum-lbl{font-size:10.5px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
+.v-sum-val{font-weight:700;color:var(--accent-hi)}
+.v-sum-val.bad{color:var(--red)}
+.v-sum-fix{font-size:12.2px;color:var(--text);margin-top:2px}
+.v-sum-fix b{color:var(--accent-hi)}
 .live-bar{height:4px;background:#0a1410;overflow:hidden}
 .live-bar i{display:block;height:100%;width:0%;background:var(--accent-hi);transition:width .06s linear}
 
@@ -692,31 +714,36 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
 
       <div class="progress-bar"><i id="vProg" style="width:2.5%"></i></div>
 
-      <div class="situation-box">
+      <div class="situation-box" style="margin-bottom:12px">
         <div class="title" id="vText"></div>
       </div>
 
+      <div class="v-rail" id="vRail">
+        <div class="v-rail-item active" id="vRail1">1 · Решение</div>
+        <div class="v-rail-item" id="vRail2">2 · Карточка</div>
+        <div class="v-rail-item" id="vRail3">3 · Деталь</div>
+      </div>
+
       <div class="step-block first" id="vStep1">
-        <div class="step-label"><span class="step-num">1</span> Возобновление / действие судьи</div>
+        <div class="step-label"><span class="step-num">1</span> <span id="vStep1Title">Возобновление / решение судьи</span></div>
         <div class="opt-grid" id="vResOpts"></div>
+        <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">Выбор окончательный — после нажатия откроется следующий шаг</div>
       </div>
 
-      <div class="step-block hidden" id="vStep2">
-        <div class="step-label"><span class="step-num">2</span> Карточка</div>
+      <div class="step-block first hidden" id="vStep2">
+        <div class="step-label"><span class="step-num">2</span> <span id="vStep2Title">Карточка</span></div>
         <div class="opt-grid" id="vCardOpts"></div>
+        <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">Выбор окончательный — вернуться к шагу 1 нельзя</div>
       </div>
 
-      <div class="step-block hidden" id="vStep3">
+      <div class="step-block first hidden" id="vStep3">
         <div class="step-label"><span class="step-num">3</span> Ключевая деталь процедуры</div>
         <div class="opt-grid single" id="vDetOpts"></div>
-      </div>
-
-      <div class="hidden" style="margin-top:20px" id="vConfirmWrap">
-        <button class="btn full" id="vConfirmBtn" onclick="confirmVerdict()" disabled>Подтвердить вердикт</button>
+        <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">После выбора сразу откроется итоговый разбор</div>
       </div>
 
       <div id="vFeedback" class="hidden"></div>
-      <div id="vNextWrap" class="hidden" style="margin-top:10px">
+      <div id="vNextWrap" class="hidden" style="margin-top:12px">
         <button class="btn full" onclick="nextVerdict()">Далее →</button>
       </div>
     </div>
@@ -892,7 +919,7 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
       <input type="file" id="impFile" accept="application/json" class="hidden" onchange="importData(event)">
       <div class="divider"></div>
       <div class="row-nowrap small muted">
-        <span>Я — Арбитр · v1.0.2</span>
+        <span>Я — Арбитр · v1.0.3</span>
         <a href="privacy.html" style="color:var(--accent-hi);text-decoration:none;font-weight:600;white-space:nowrap">Политика конфиденциальности</a>
       </div>
     </div>
@@ -3184,10 +3211,11 @@ const VERDICTS = [...(window.VERDICT_CASES || []), ...EXTRA_VERDICT_CASES];
 let vFilter = "all";
 let vQueue = [];
 let vPos = 0;
+let vStep = 1;
+let vSwapTimer = null;
 let vHard = false, vTimerOn = false, vSec = 15, vInterval = null;
 let vSel = {res:null, card:null, detail:null}, vConfirmed = false;
 
-const V_RES_POOL = ["Гол засчитать","Штрафной удар","Свободный удар","11-метровый удар","Угловой удар","Удар от ворот","Повторить 11-метровый","Вбрасывание сопернику","Запасной ждёт 1 минуту","Спорный мяч","Продолжить игру","Отменить удаление","По ситуации игры"];
 const V_CARD_POOL = ["Без карточки","🟨 Жёлтая карточка","🟨🟥 Вторая жёлтая","🟥 Прямая красная"];
 
 function shuffleArr(arr){
@@ -3197,6 +3225,267 @@ function shuffleArr(arr){
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+function isVarCase(item){
+  const txt = `${item.cat || ""} ${item.text || ""} ${item.law || ""}`;
+  return /ВАР/i.test(item.cat || "") || item.res === "Отменить удаление" || /работает ВАР|действует ВАР|протокол ВАР|вмешивается.*ВАР|поможет.*ВАР/i.test(txt);
+}
+
+function normTxt(s){
+  return String(s || "").toLowerCase().replace(/[^а-яёa-z0-9]+/g, " ").trim();
+}
+
+function pickBorderlineResOptions(item){
+  const r = item.res;
+  const ctx = `${item.cat || ""} ${item.text || ""} ${item.law || ""}`;
+  let candidates = [];
+
+  if(isVarCase(item) && r === "Отменить удаление"){
+    candidates = [
+      "Оставить решение в силе",
+      "Не в протоколе ВАР",
+      "Переквалифицировать в прямую 🟥 КК"
+    ];
+  } else if(isVarCase(item)){
+    candidates = [
+      "Оставить решение в силе",
+      "Не в протоколе ВАР",
+      "Отменить удаление",
+      "Свободный удар",
+      "11-метровый удар",
+      "Гол засчитать",
+      "Удар от ворот",
+      "Угловой удар"
+    ];
+  } else if(r === "11-метровый удар"){
+    candidates = ["Штрафной удар", "Свободный удар", "Спорный мяч", "Продолжить игру", "Удар от ворот"];
+  } else if(r === "Штрафной удар"){
+    candidates = ["11-метровый удар", "Свободный удар", "Спорный мяч", "Продолжить игру", "Угловой удар"];
+  } else if(r === "Свободный удар"){
+    if(/Правило\s*14|при 11-м|на 11-м|пенальт|сери/i.test(ctx)){
+      candidates = ["Повторить 11-метровый", "Гол засчитать", "Удар от ворот", "11-метровый удар"];
+    } else if(/вне игры|офсайд/i.test(ctx)){
+      candidates = ["Гол засчитать", "Штрафной удар", "Удар от ворот", "Спорный мяч"];
+    } else if(/вратар|пас назад|касани|удар.*ворот/i.test(ctx)){
+      candidates = ["11-метровый удар", "Угловой удар", "Штрафной удар", "Спорный мяч"];
+    } else {
+      candidates = ["Штрафной удар", "11-метровый удар", "Спорный мяч", "Продолжить игру"];
+    }
+  } else if(r === "Повторить 11-метровый"){
+    candidates = ["Свободный удар", "Гол засчитать", "Удар от ворот", "Продолжить игру"];
+  } else if(r === "Гол засчитать"){
+    if(/Правило\s*14|при 11-м|на 11-м|пенальт|сери/i.test(ctx)){
+      candidates = ["Повторить 11-метровый", "Свободный удар", "Удар от ворот", "11-метровый удар"];
+    } else if(/вне игры|офсайд|рук|запасн|преимущ/i.test(ctx)){
+      candidates = ["Свободный удар", "Штрафной удар", "Спорный мяч", "Удар от ворот"];
+    } else {
+      candidates = ["Свободный удар", "Штрафной удар", "Угловой удар", "Спорный мяч"];
+    }
+  } else if(r === "Угловой удар"){
+    if(/в свои|автогол|вбрасыван/i.test(ctx)){
+      candidates = ["Гол засчитать", "Удар от ворот", "Повторить возобновление", "Спорный мяч"];
+    } else if(/8\s*сек|5\s*сек|отсч|тян|затяж/i.test(ctx)){
+      candidates = ["Свободный удар", "Удар от ворот", "Вбрасывание сопернику", "Штрафной удар"];
+    } else {
+      candidates = ["Удар от ворот", "Свободный удар", "Штрафной удар", "Спорный мяч"];
+    }
+  } else if(r === "Удар от ворот"){
+    if(/Правило\s*14|при 11-м|на 11-м|пенальт|сери/i.test(ctx)){
+      candidates = ["Повторить 11-метровый", "Свободный удар", "Гол засчитать", "Угловой удар"];
+    } else if(/свободн/i.test(ctx)){
+      candidates = ["Гол засчитать", "Свободный удар", "Повторить удар", "Угловой удар"];
+    } else if(/преимущ|мимо|выше/i.test(ctx)){
+      candidates = ["Штрафной удар", "Свободный удар", "Угловой удар", "11-метровый удар"];
+    } else {
+      candidates = ["Угловой удар", "Свободный удар", "Штрафной удар", "Спорный мяч"];
+    }
+  } else if(r === "Вбрасывание сопернику"){
+    candidates = ["Повторить вбрасывание", "Свободный удар", "Угловой удар", "Продолжить игру"];
+  } else if(r === "Запасной ждёт 1 минуту"){
+    candidates = ["Запасной выходит сразу", "Свободный удар", "Продолжить игру", "Вбрасывание сопернику"];
+  } else if(/^Спорный мяч/i.test(r)){
+    candidates = ["Свободный удар", "Штрафной удар", "Удар от ворот", "Гол засчитать", "Продолжить игру"];
+  } else if(r === "Продолжить игру"){
+    candidates = ["Свободный удар", "Штрафной удар", "11-метровый удар", "Спорный мяч"];
+  } else {
+    candidates = ["Штрафной удар", "Свободный удар", "11-метровый удар", "Спорный мяч", "Продолжить игру"];
+  }
+
+  const rNorm = normTxt(r);
+  const filtered = shuffleArr(
+    Array.from(new Set(candidates)).filter(c => {
+      const cNorm = normTxt(c);
+      return cNorm && cNorm !== rNorm && !cNorm.startsWith(rNorm) && !rNorm.startsWith(cNorm);
+    })
+  ).slice(0, 3);
+
+  return shuffleArr([r, ...filtered]);
+}
+
+const V_DETAIL_TRAPS = {
+  var_2yc: [
+    "ВАР не вправе проверять 2-ю жёлтую — только прямую красную",
+    "ВАР отменяет 2-ю жёлтую лишь по официальному запросу капитана",
+    "ВАР вмешивается при любой ошибочной жёлтой, включая первую",
+    "При отмене 2-й жёлтой команда всё равно остаётся вдесятером"
+  ],
+  var_corner: [
+    "ВАР никогда не проверяет ошибочный угловой, даже мгновенно",
+    "Ошибочный угловой отменяется только после просмотра у монитора",
+    "После отмены ошибочного углового назначается спорный мяч"
+  ],
+  var_general: [
+    "ВАР вправе вмешиваться только при явной ошибке внутри штрафной",
+    "Первая жёлтая карточка проверяется ВАР наравне с прямой красной",
+    "При расхождении мнения судья обязан принять решение ВАР без просмотра"
+  ],
+  teammate: [
+    "Физический фол против партнёра наказывается свободным ударом (не 11-м)",
+    "За нарушение против партнёра выносится только карточка и спорный мяч",
+    "В своей штрафной против партнёра — свободный с линии площади ворот"
+  ],
+  pen_double: [
+    "При случайном двойном касании и голе мяч засчитывается без перебивания",
+    "Любое двойное касание при 11-м перебивается, даже если был промах",
+    "В серии 11-м случайное двойное касание с голом сразу считается промахом",
+    "За случайное двойное касание бьющему обязательно выносится 🟨 карточка"
+  ],
+  pen_shootout: [
+    "Жёлтые карточки из основного времени переносятся в серию 11-метровых",
+    "За первый сход вратаря с линии и сейв сразу выносится 🟨 карточка",
+    "При повторном сходе вратаря с линии в серии удар просто засчитывается"
+  ],
+  pen_encroach: [
+    "Любой ранний вход в штрафную требует перебить 11-м (даже без влияния)",
+    "При одновременном нарушении вратаря и бьющего 11-м всегда перебивается",
+    "Нарушение вратаря и защитника при забитом голе отменяет взятие ворот",
+    "За первый сход вратаря с линии и отбитый мяч сразу показывается 🟨"
+  ],
+  dogso_adv: [
+    "При голе после преимущества за ЛЯВЗГ всё равно выносится 🟨 карточка",
+    "При промахе после преимущества за ЛЯВЗГ карточка полностью отменяется",
+    "При преимуществе за СПА жёлтая карточка выносится в ближайшей остановке",
+    "Два безрассудных фола в одной атаке наказываются только одной 🟨"
+  ],
+  offside_foul: [
+    "Всегда наказывается более тяжкий фол защитника, независимо от порядка",
+    "Положение «вне игры» автоматически отменяет красную карточку за агрессию",
+    "Фол защитника до вмешательства в игру отменяется свободным ударом",
+    "Отражение удара вратарём или рикошет обнуляет положение «вне игры»"
+  ],
+  offside_general: [
+    "Положение «вне игры» фиксируется в момент касания мяча принимающим",
+    "Спасение ворот вратарём обнуляет положение «вне игры» при добивании",
+    "Если игрок вернулся за мячом на свою половину, офсайд не фиксируется",
+    "Линия офсайда проводится по вытянутой кисти руки защитника"
+  ],
+  handball: [
+    "Случайное касание руки партнёра перед голом также отменяет гол",
+    "Граница руки для фола проходит по верхнему краю плеча",
+    "Неумышленная рука при ЛЯВЗГ в штрафной всегда карается прямой 🟥",
+    "Мяч от ноги или головы защитника в его же руку всегда — 11-метровый"
+  ],
+  gk_2nd: [
+    "Второе касание вратаря руками после удара от ворот = 11-м и 🟥",
+    "Трюк обхода паса назад наказывается только если вратарь поймал мяч",
+    "За второе касание вратаря руками в своей штрафной всегда даётся 🟨"
+  ],
+  timer_8s: [
+    "Превышение 8 секунд вратарём наказывается свободным ударом",
+    "Превышение 8 секунд вратарём сразу наказывается 🟨 карточкой",
+    "Отсчёт 8 секунд начинается только после касания газона вратарём"
+  ],
+  timer_5s: [
+    "За затяжку вбрасывания более 5 секунд даётся повтор и 🟨 карточка",
+    "За затяжку удара от ворот более 5 секунд назначается свободный удар",
+    "5-секундный отсчёт ведётся судьёй без поднятой руки и предупреждения"
+  ],
+  sub_10s: [
+    "При превышении 10 секунд запасной выходит сразу, но заменяемому 🟨",
+    "Запасной может войти в любую остановку до истечения 1 минуты игры",
+    "Если уходящий задержался более 10 секунд, команде назначается свободный"
+  ],
+  injury_1m: [
+    "Игрок после фола с 🟨/🟥 сопернику всё равно уходит на 1 минуту",
+    "Вратарь после помощи врачей без фола обязан уйти минимум на 1 минуту",
+    "Сразу после свистка о помощи игрок вправе остаться на поле в любом случае"
+  ],
+  sub_bench: [
+    "Вмешательство запасного на линии ворот карается техническим голом",
+    "Бросок бутылки тренером в мяч в штрафной = свободный удар и 🟨",
+    "Если мяч после касания запасного всё же влетел в сетку, гол отменяется",
+    "Фол за линией ворот при мяче в игре всегда возобновляется спорным мячом"
+  ],
+  ref_drop: [
+    "Мяч, попавший в судью и влетевший в ворота, засчитывается как гол",
+    "Спорный мяч вне штрафной всегда отдаётся последнему коснувшемуся",
+    "При смене владения после контакта с судьёй игра не останавливается"
+  ],
+  restart_goal: [
+    "Прямой автогол со вбрасывания или свободного удара засчитывается",
+    "Прямой гол со свободного удара в чужие ворота засчитывается",
+    "Прямой автогол с углового или штрафного = гол сопернику"
+  ],
+  dogso_general: [
+    "Задержка или толчок при ЛЯВЗГ в штрафной смягчается до 🟨 карточки",
+    "Вне штрафной попытка сыграть в мяч при ЛЯВЗГ смягчает 🟥 до 🟨",
+    "При одновременных фолах разных команд всегда назначается спорный мяч"
+  ]
+};
+
+function detectDetailTopic(item){
+  const t = `${item.cat || ""} ${item.text || ""} ${item.detail || ""} ${item.law || ""}`;
+  const isPenLaw = /Правило\s*14|при 11-м|на 11-м|пенальт|послематч.*сери|серии\s*11/i.test(`${item.cat || ""} ${item.text || ""} ${item.law || ""}`);
+  if(isVarCase(item) && /2-ю|втор.*ж[её]лт|удален/i.test(t)) return "var_2yc";
+  if(isVarCase(item) && /углов/i.test(t)) return "var_corner";
+  if(isVarCase(item)) return "var_general";
+  if(/против.*партн[её]р|физическ.*фол.*партн/i.test(t)) return "teammate";
+  if(isPenLaw && /двойн.*касани|поскальз|поскольз/i.test(t)) return "pen_double";
+  if(isPenLaw && /серии|послематч/i.test(t) && /сходит|перенос|карточ/i.test(t)) return "pen_shootout";
+  if(isPenLaw && /вбег|ранн.*вход|сходит|одноврем|замах|сход вратар/i.test(t)) return "pen_encroach";
+  if(/преимущ/i.test(t) && /лявзг|спа|два безрассуд|повторный фол/i.test(t)) return "dogso_adv";
+  if(/вне игры|офсайд/i.test(t) && /локт|сбива|кулак|агресс|фол|вмешательств/i.test(t)) return "offside_foul";
+  if(/вне игры|офсайд/i.test(t)) return "offside_general";
+  if(/пас назад|трюк.*обход|второе касание вратаря|2-е касание вратаря/i.test(t)) return "gk_2nd";
+  if(/8\s*сек|8,5\s*сек/i.test(t)) return "timer_8s";
+  if(/5\s*сек|вбрасывани.*тян|затяжк.*вбрас|затяжк.*от ворот/i.test(t)) return "timer_5s";
+  if(/10\s*сек|заменяем.*14|уход заменяемого/i.test(t)) return "sub_10s";
+  if(/1\s*минут.*вне поля|помощ.*врач|ушиб.*вратар/i.test(t)) return "injury_1m";
+  if(/запасн.*выбег|бутылк|предмет.*тренер|за лини[ейю] ворот|за пределами поля|за полем/i.test(t)) return "sub_bench";
+  if(/арбитр|судь[ияе].*попа|рикошет от судьи|спорный мяч/i.test(t)) return "ref_drop";
+  if(/автогол|в свои ворота|прямой гол со свободного/i.test(t)) return "restart_goal";
+  if(/рук/i.test(t) && !/поднята рука/i.test(t)) return "handball";
+  if(/лявзг|спа|чрезмерн.*сил|одноврем.*наруш/i.test(t)) return "dogso_general";
+  return null;
+}
+
+function pickBorderlineDetailOptions(item){
+  const topic = detectDetailTopic(item);
+  const dNorm = normTxt(item.detail);
+  let pool = [];
+  if(topic && V_DETAIL_TRAPS[topic]){
+    pool = V_DETAIL_TRAPS[topic].slice();
+  }
+  if(pool.length < 2){
+    const lawMatch = (item.law || "").match(/Правило\s*\d+/i);
+    const sameCat = VERDICTS.filter(x => x.id !== item.id && x.cat === item.cat).map(x => x.detail);
+    const sameLaw = lawMatch ? VERDICTS.filter(x => x.id !== item.id && (x.law || "").includes(lawMatch[0])).map(x => x.detail) : [];
+    pool = [...pool, ...sameCat, ...sameLaw];
+  }
+  if(pool.length < 2){
+    pool = [...pool, ...VERDICTS.filter(x => x.id !== item.id).map(x => x.detail)];
+  }
+  const unique = [];
+  const seen = new Set([dNorm]);
+  for(const cand of shuffleArr(pool)){
+    const cn = normTxt(cand);
+    if(!cn || seen.has(cn)) continue;
+    seen.add(cn);
+    unique.push(cand);
+    if(unique.length >= 2) break;
+  }
+  return shuffleArr([item.detail, ...unique]);
 }
 
 function getFilteredVerdicts(){
@@ -3214,7 +3503,6 @@ function getFilteredVerdicts(){
 function buildVerdictQueue(preferUnsolved){
   const pool = getFilteredVerdicts();
   if(preferUnsolved && vFilter !== "unsolved"){
-    // Unsolved / mistaken first (in random order), then solved (in random order)
     const unsolved = shuffleArr(pool.filter(x => !state.verdictSolved[x.id]));
     const solved = shuffleArr(pool.filter(x => state.verdictSolved[x.id]));
     vQueue = [...unsolved, ...solved];
@@ -3225,6 +3513,7 @@ function buildVerdictQueue(preferUnsolved){
 }
 
 function setVFilter(f, btn){
+  clearTimeout(vSwapTimer);
   vFilter = f;
   document.querySelectorAll("#vFilterPills .pill").forEach(p => p.classList.remove("active"));
   if(btn) btn.classList.add("active");
@@ -3236,14 +3525,14 @@ function setVFilter(f, btn){
 }
 
 function reshuffleVerdicts(showToast){
+  clearTimeout(vSwapTimer);
   buildVerdictQueue(false);
   renderVerdict();
   if(showToast) toast("Список ситуаций перемешан случайно");
 }
 
 function onEnterVerdictTab(){
-  // If user is not mid-answer on a card, give a fresh randomized order every visit!
-  const midAnswer = !vConfirmed && (vSel.res || vSel.card || vSel.detail);
+  const midAnswer = !vConfirmed && vStep > 1;
   if(!vQueue.length || !midAnswer){
     buildVerdictQueue(true);
     renderVerdict();
@@ -3284,12 +3573,58 @@ function startVTimer(){
   }, 1000);
 }
 
+function updateVRail(isVar){
+  const r1 = document.getElementById("vRail1");
+  const r2 = document.getElementById("vRail2");
+  const r3 = document.getElementById("vRail3");
+  const lbl1 = isVar ? "ВАР" : "Решение";
+  const lbl2 = isVar ? "Санкция" : "Карточка";
+  const labels = [`1 · ${lbl1}`, `2 · ${lbl2}`, "3 · Деталь"];
+  [r1, r2, r3].forEach((el, idx) => {
+    const stepNum = idx + 1;
+    el.classList.remove("active", "done");
+    if(vConfirmed || stepNum < vStep){
+      el.classList.add("done");
+      el.textContent = `✓ ${labels[idx]}`;
+    } else if(stepNum === vStep){
+      el.classList.add("active");
+      el.textContent = labels[idx];
+    } else {
+      el.textContent = labels[idx];
+    }
+  });
+}
+
+function showVStep(stepNum, animate){
+  vStep = stepNum;
+  [1, 2, 3].forEach(n => {
+    const el = document.getElementById("vStep" + n);
+    el.classList.remove("step-in", "step-out", "v-locked");
+    if(n === stepNum && !vConfirmed){
+      el.classList.remove("hidden");
+      if(animate){
+        void el.offsetWidth;
+        el.classList.add("step-in");
+      }
+    } else {
+      el.classList.add("hidden");
+    }
+  });
+  const item = vQueue[vPos];
+  updateVRail(item ? isVarCase(item) : false);
+}
+
 function renderVerdict(keepSel){
+  clearTimeout(vSwapTimer);
   if(!vQueue.length) buildVerdictQueue(true);
   const item = vQueue[vPos];
   if(!item) return;
+  const isVar = isVarCase(item);
+
   if(!keepSel){
-    vSel = {res:null, card:null, detail:null}; vConfirmed = false;
+    vSel = {res:null, card:null, detail:null};
+    vConfirmed = false;
+    vStep = 1;
     if(vTimerOn) startVTimer();
   }
   document.getElementById("vCounter").textContent = `${vPos+1} / ${vQueue.length} · №${item.id}`;
@@ -3300,34 +3635,50 @@ function renderVerdict(keepSel){
   document.getElementById("vProg").style.width = ((vPos+1)/vQueue.length*100) + "%";
   document.getElementById("vText").textContent = item.text;
 
-  if(!keepSel){
-    const rOthers = shuffleArr(V_RES_POOL.filter(x => x !== item.res)).slice(0, 3);
-    const rSet = shuffleArr([item.res, ...rOthers]);
+  document.getElementById("vStep1Title").textContent = isVar ? "Действие ВАР" : "Возобновление / решение судьи";
+  document.getElementById("vStep2Title").textContent = isVar ? "Итоговая санкция за эпизод" : "Карточка";
 
-    const dOthers = shuffleArr(VERDICTS.filter(x => x.id !== item.id && x.detail !== item.detail).map(x => x.detail)).slice(0, 2);
-    const dSet = shuffleArr([item.detail, ...dOthers]);
+  if(!keepSel){
+    const rSet = pickBorderlineResOptions(item);
+    const dSet = pickBorderlineDetailOptions(item);
 
     document.getElementById("vResOpts").innerHTML = rSet.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('res',this)">${esc(o)}</button>`).join("");
     document.getElementById("vCardOpts").innerHTML = V_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('card',this)">${esc(shortCard(o))}</button>`).join("");
     document.getElementById("vDetOpts").innerHTML = dSet.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('detail',this)">${esc(o)}</button>`).join("");
-    document.getElementById("vStep2").classList.add("hidden");
-    document.getElementById("vStep3").classList.add("hidden");
-    document.getElementById("vConfirmBtn").disabled = true;
-    document.getElementById("vConfirmWrap").classList.add("hidden");
+
     document.getElementById("vFeedback").classList.add("hidden");
     document.getElementById("vNextWrap").classList.add("hidden");
+    showVStep(1, false);
+  } else {
+    updateVRail(isVar);
   }
 }
 
 function pickV(group, btn){
   if(vConfirmed) return;
+  const curStep = group === "res" ? 1 : group === "card" ? 2 : 3;
+  if(curStep !== vStep) return;
+
   vSel[group] = btn.dataset.v;
+  const block = document.getElementById("vStep" + curStep);
+  block.classList.add("v-locked");
   btn.parentElement.querySelectorAll(".opt-btn").forEach(b => b.classList.toggle("sel", b === btn));
-  if(group === "res") revealStep("vStep2");
-  if(group === "card") revealStep("vStep3");
-  if(vSel.res && vSel.card && vSel.detail){
-    document.getElementById("vConfirmBtn").disabled = false;
-    revealStep("vConfirmWrap");
+
+  clearTimeout(vSwapTimer);
+  if(curStep < 3){
+    vSwapTimer = setTimeout(() => {
+      block.classList.add("step-out");
+      vSwapTimer = setTimeout(() => {
+        showVStep(curStep + 1, true);
+      }, 125);
+    }, 150);
+  } else {
+    vSwapTimer = setTimeout(() => {
+      block.classList.add("step-out");
+      vSwapTimer = setTimeout(() => {
+        confirmVerdict();
+      }, 125);
+    }, 160);
   }
 }
 
@@ -3339,37 +3690,56 @@ function discussCurrentVerdict(){
 
 function confirmVerdict(){
   const item = vQueue[vPos];
+  if(!item || vConfirmed) return;
   vConfirmed = true;
   clearInterval(vInterval);
-  document.getElementById("vCatBadge").classList.remove("hidden");
-  const allOk = vSel.res===item.res && vSel.card===item.card && vSel.detail===item.detail;
-  playWhistle(allOk ? "short" : "double");
+  clearTimeout(vSwapTimer);
 
-  [["vResOpts", item.res, vSel.res],
-   ["vCardOpts", item.card, vSel.card],
-   ["vDetOpts", item.detail, vSel.detail]].forEach(([id, corr, chosen]) => {
-    document.getElementById(id).querySelectorAll(".opt-btn").forEach(b => {
-      b.classList.remove("sel");
-      if(b.dataset.v === corr) b.classList.add("ok");
-      else if(b.dataset.v === chosen && chosen !== corr) b.classList.add("bad");
-    });
+  const isVar = isVarCase(item);
+  [1, 2, 3].forEach(n => {
+    const el = document.getElementById("vStep" + n);
+    el.classList.add("hidden");
+    el.classList.remove("step-in", "step-out", "v-locked");
   });
+  updateVRail(isVar);
+  document.getElementById("vCatBadge").classList.remove("hidden");
+
+  const okRes = vSel.res === item.res;
+  const okCard = vSel.card === item.card;
+  const okDet = vSel.detail === item.detail;
+  const allOk = okRes && okCard && okDet;
+  playWhistle(allOk ? "short" : "double");
 
   state.verdictSolved[item.id] = allOk;
   saveState();
 
+  function sumRow(label, chosen, correct, isOk){
+    const isCardRow = label === "Карточка" || label === "Итоговая санкция за эпизод";
+    const valDisp = chosen ? esc(isCardRow ? shortCard(chosen) : chosen) : "—";
+    const corDisp = esc(isCardRow ? shortCard(correct) : correct);
+    return `<div class="v-sum-row">` +
+      `<div class="v-sum-lbl">${esc(label)}</div>` +
+      `<div class="v-sum-val${isOk?'':' bad'}">${isOk ? '✓ ' : '✗ '}${valDisp}</div>` +
+      (isOk ? "" : `<div class="v-sum-fix">Верно: <b>${corDisp}</b></div>`) +
+      `</div>`;
+  }
+
+  const lbl1 = isVar ? "Действие ВАР" : "Возобновление / решение судьи";
+  const lbl2 = isVar ? "Итоговая санкция за эпизод" : "Карточка";
+
   const fb = document.getElementById("vFeedback");
-  fb.className = "explain-box" + (allOk ? "" : " err");
-  fb.innerHTML = `<div class="explain-title">${allOk ? "Безупречное решение!" : "Сверьтесь с эталоном"} · ${esc(item.law)}</div>` +
-    `<div><b>${esc(item.res)}</b> · <b>${esc(item.card)}</b></div>` +
-    `<div class="small muted" style="margin-top:4px">${esc(item.detail)}</div>` +
+  fb.className = "explain-box step-in" + (allOk ? "" : " err");
+  fb.innerHTML = `<div class="explain-title">${allOk ? "Безупречный вердикт!" : "Есть расхождение с эталоном"} · ${esc(item.law)}</div>` +
+    sumRow(lbl1, vSel.res, item.res, okRes) +
+    sumRow(lbl2, vSel.card, item.card, okCard) +
+    sumRow("Ключевая деталь процедуры", vSel.detail, item.detail, okDet) +
     `<div class="discuss-link"><span class="small muted">Спорная ситуация?</span><button type="button" class="discuss-btn" onclick="discussCurrentVerdict()">Обсудить в Telegram →</button></div>`;
   fb.classList.remove("hidden");
-  document.getElementById("vConfirmWrap").classList.add("hidden");
   document.getElementById("vNextWrap").classList.remove("hidden");
 }
 
 function nextVerdict(){
+  clearTimeout(vSwapTimer);
   vPos++;
   if(vPos >= vQueue.length){
     toast("Круг пройден — список перемешан заново!");
