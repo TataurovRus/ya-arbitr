@@ -100,20 +100,52 @@ button{cursor:pointer}
 .discuss-btn{border:1px solid rgba(55,174,226,.35);background:rgba(55,174,226,.10);color:#5ec2f0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 [data-theme="light"] .discuss-btn{color:#1570a6;background:rgba(42,171,238,.12)}
 
-/* Main Menu */
-.menu-head{margin:2px 0 12px}
-.menu-head h1{margin:0 0 3px;font-size:20px;font-weight:800;letter-spacing:-.025em}
-.menu-head p{margin:0;font-size:12.5px;color:var(--muted)}
-.menu-list{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
-.menu-card{width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--text);transition:border-color .15s,background .15s}
-.menu-card:active{background:var(--panel2);border-color:var(--accent)}
-.menu-ico{flex:0 0 42px;width:42px;height:42px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent-hi)}
-.menu-ico svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* Main Menu — Soft Bento Layout (Hero + 2x2 Soft Tiles + Compact Stats) */
+.menu-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 2px 12px}
+.menu-head h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.025em}
+.menu-head span{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+
+.menu-hero{width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(217,72,72,.13) 0%,var(--panel) 58%);border:1px solid rgba(217,72,72,.32);border-radius:18px;padding:14px;color:var(--text);margin-bottom:10px;transition:transform .12s,border-color .15s,background .15s}
+[data-theme="light"] .menu-hero{background:linear-gradient(135deg,rgba(217,72,72,.08) 0%,var(--panel) 62%);border-color:rgba(184,45,45,.24)}
+.menu-hero:active{transform:scale(.988);border-color:var(--red)}
+.menu-hero .menu-ico{flex:0 0 44px;width:44px;height:44px;border-radius:13px;background:var(--red-bg);border-color:rgba(217,72,72,.3);color:#ff6b6b}
+[data-theme="light"] .menu-hero .menu-ico{color:var(--red)}
+
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.menu-tile{position:relative;width:100%;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-height:118px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:13px 13px 14px;color:var(--text);overflow:hidden;transition:transform .12s,border-color .15s,background .15s}
+.menu-tile:active{transform:scale(.975);background:var(--panel2);border-color:var(--accent)}
+.tile-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+.tile-ico{width:38px;height:38px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent-hi);flex:0 0 38px}
+.tile-ico.yel{color:var(--yel);background:var(--yel-bg);border-color:rgba(230,185,76,.28)}
+.tile-ico svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile-stat{font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:750;padding:3px 7px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tile-stat.green{background:var(--accent-bg);border-color:rgba(25,135,84,.3);color:var(--accent-hi)}
+.tile-stat.yel{background:var(--yel-bg);border-color:rgba(230,185,76,.3);color:var(--yel)}
+.tile-name{font-size:15.5px;font-weight:780;letter-spacing:-.02em;line-height:1.2;margin-bottom:3px}
+.tile-sub{font-size:11.8px;color:var(--muted);line-height:1.3}
+.tile-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.04)}
+[data-theme="light"] .tile-prog{background:rgba(20,108,67,.07)}
+.tile-prog i{display:block;height:100%;width:0%;background:var(--accent-hi);border-radius:0 2px 2px 0;transition:width .3s}
+
+.menu-strip{width:100%;text-align:left;display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:11px 13px;color:var(--text);margin-bottom:10px;transition:transform .12s,border-color .15s,background .15s}
+.menu-strip:active{transform:scale(.988);background:var(--panel2);border-color:var(--accent)}
+.menu-ico{flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent-hi)}
+.menu-ico svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .menu-body{flex:1;min-width:0}
 .menu-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
-.menu-name{font-size:15.5px;font-weight:750;letter-spacing:-.015em;white-space:nowrap}
-.menu-sub{font-size:12px;color:var(--muted);line-height:1.35}
-.menu-arrow{flex:0 0 auto;color:var(--muted);font-size:20px;line-height:1;padding-left:2px}
+.menu-name{font-size:15px;font-weight:750;letter-spacing:-.015em;white-space:nowrap}
+.menu-sub{font-size:11.8px;color:var(--muted);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-arrow{flex:0 0 auto;color:var(--muted);font-size:19px;line-height:1;padding-left:2px}
+
+.home-err{background:var(--panel);border:1px solid rgba(25,135,84,.34);border-radius:16px;padding:10px 13px;margin-bottom:10px}
+.home-comm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.home-comm-tile{display:flex;align-items:center;gap:9px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 11px;color:var(--text);min-width:0;transition:border-color .15s}
+.home-comm-tile:active{border-color:var(--accent-hi)}
+.home-comm-tile.tg{border-color:rgba(42,171,238,.32);background:rgba(42,171,238,.08)}
+.home-comm-tile .comm-ico{flex:0 0 32px;width:32px;height:32px;border-radius:10px}
+.home-comm-tile.tg .comm-ico{color:#37aee2;border-color:rgba(55,174,226,.35)}
+.home-comm-tile b{display:block;font-size:13px;font-weight:750;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-comm-tile small{display:block;font-size:11px;color:var(--muted);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Compact 2D VAR toolbar — strictly single-line, zero awkward wraps */
 .var-toolbar{display:grid;grid-template-columns:36px 68px 44px 1fr 36px;gap:6px;margin-bottom:8px;align-items:center}
@@ -303,145 +335,139 @@ canvas#pitch,canvas#livePitch{display:block;width:100%;height:auto;aspect-ratio:
   <section id="tab-home">
     <div class="menu-head">
       <h1>Главное меню</h1>
-      <p>Выберите раздел тренировки по Правилам игры IFAB 2026/27</p>
+      <span>Правила IFAB 2026/27</span>
     </div>
 
-    <div class="stats-grid" style="margin-bottom:13px">
-      <div class="stat-box"><b id="hmVar">0/100</b><span>2D ВАР</span></div>
-      <div class="stat-box"><b id="hmVerdict">0/70</b><span>Вердикт</span></div>
-      <div class="stat-box"><b id="hmTests">0/380</b><span>Тесты</span></div>
-    </div>
+    <!-- Hero Wide Card: Match Live -->
+    <button class="menu-hero" onclick="switchTab('live')">
+      <div class="menu-ico">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <div class="menu-body">
+        <div class="menu-top">
+          <span class="menu-name">Матч Live · 90'</span>
+          <span class="badge red" id="hmLiveBadge">LIVE · Инспектор</span>
+        </div>
+        <div class="menu-sub">Свисток в реальном времени и оценка инспектора</div>
+      </div>
+      <span class="menu-arrow">›</span>
+    </button>
 
-    <div class="menu-list">
-      <button class="menu-card" onclick="switchTab('live')">
-        <div class="menu-ico" style="color:#ff6b6b">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        </div>
-        <div class="menu-body">
-          <div class="menu-top">
-            <span class="menu-name">Матч Live · 90'</span>
-            <span class="badge red" id="hmLiveBadge">LIVE · Инспектор</span>
+    <!-- 2x2 Soft Rounded Grid -->
+    <div class="menu-grid">
+      <button class="menu-tile" onclick="switchTab('var')">
+        <div class="tile-head">
+          <div class="tile-ico">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
           </div>
-          <div class="menu-sub">Свисток в реальном времени, температура матча и финальная оценка инспектора</div>
+          <span class="tile-stat green" id="hmVarBadge">0/100</span>
         </div>
-        <span class="menu-arrow">›</span>
+        <div>
+          <div class="tile-name">2D ВАР</div>
+          <div class="tile-sub">2 камеры · линии</div>
+        </div>
+        <div class="tile-prog"><i id="hmVarBar"></i></div>
       </button>
 
-      <button class="menu-card" onclick="switchTab('var')">
-        <div class="menu-ico">
-          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
-        </div>
-        <div class="menu-body">
-          <div class="menu-top">
-            <span class="menu-name">2D ВАР · 2 камеры</span>
-            <span class="badge green" id="hmVarBadge">100 эпизодов</span>
+      <button class="menu-tile" onclick="switchTab('verdict')">
+        <div class="tile-head">
+          <div class="tile-ico">
+            <svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
           </div>
-          <div class="menu-sub">Вид сверху + боковой крупный план, ручное черчение линий ВАР и режим «Вслепую»</div>
+          <span class="tile-stat" id="hmVerdictBadge">0/70</span>
         </div>
-        <span class="menu-arrow">›</span>
+        <div>
+          <div class="tile-name">Вердикт</div>
+          <div class="tile-sub">Комбо · 🟨/🟥</div>
+        </div>
+        <div class="tile-prog"><i id="hmVerdictBar"></i></div>
       </button>
 
-      <button class="menu-card" onclick="switchTab('verdict')">
-        <div class="menu-ico">
-          <svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
-        </div>
-        <div class="menu-body">
-          <div class="menu-top">
-            <span class="menu-name">Вердикт</span>
-            <span class="badge" id="hmVerdictBadge">70 ситуаций</span>
+      <button class="menu-tile" onclick="switchTab('tests')">
+        <div class="tile-head">
+          <div class="tile-ico">
+            <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
           </div>
-          <div class="menu-sub">Случайная выдача, сложные комбо-ситуации: возобновление, 🟨/🟥 и деталь процедуры</div>
+          <span class="tile-stat" id="hmTestsBadge">0/380</span>
         </div>
-        <span class="menu-arrow">›</span>
+        <div>
+          <div class="tile-name">Тесты</div>
+          <div class="tile-sub">База и экзамен</div>
+        </div>
+        <div class="tile-prog"><i id="hmTestsBar"></i></div>
       </button>
 
-      <button class="menu-card" onclick="switchTab('tests')">
-        <div class="menu-ico">
-          <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
-        </div>
-        <div class="menu-body">
-          <div class="menu-top">
-            <span class="menu-name">Тесты</span>
-            <span class="badge" id="hmTestsBadge">380 вопросов</span>
+      <button class="menu-tile" onclick="switchTab('cheats')">
+        <div class="tile-head">
+          <div class="tile-ico yel">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
           </div>
-          <div class="menu-sub">Все Правила игры с пояснениями, новинки 2026/27, задачи ⭐ и экзамен</div>
+          <span class="tile-stat yel">6 тем</span>
         </div>
-        <span class="menu-arrow">›</span>
-      </button>
-
-      <button class="menu-card" onclick="switchTab('cheats')">
-        <div class="menu-ico">
-          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
+        <div>
+          <div class="tile-name">Шпаргалки</div>
+          <div class="tile-sub">Новинки и цифры</div>
         </div>
-        <div class="menu-body">
-          <div class="menu-top">
-            <span class="menu-name">Шпаргалки</span>
-            <span class="badge yel">6 разделов</span>
-          </div>
-          <div class="menu-sub">Новинки 2026/27, возобновления, критерии фолов, 11-метровый, цифры и ВАР</div>
-        </div>
-        <span class="menu-arrow">›</span>
-      </button>
-
-      <button class="menu-card" onclick="switchTab('stats')">
-        <div class="menu-ico">
-          <svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg>
-        </div>
-        <div class="menu-body">
-          <div class="menu-top">
-            <span class="menu-name">Статистика</span>
-            <span class="badge" id="hmAccBadge">Точность: —</span>
-          </div>
-          <div class="menu-sub">Ваш прогресс, работа над ошибками и резервная копия данных</div>
-        </div>
-        <span class="menu-arrow">›</span>
       </button>
     </div>
 
-    <div id="hmErrCard" class="card hidden" style="padding:12px 13px">
+    <!-- Compact Stats Strip -->
+    <button class="menu-strip" onclick="switchTab('stats')">
+      <div class="menu-ico">
+        <svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg>
+      </div>
+      <div class="menu-body">
+        <div class="menu-top">
+          <span class="menu-name">Статистика</span>
+          <span class="badge" id="hmAccBadge">Точность: —</span>
+        </div>
+        <div class="menu-sub">Прогресс, разбор ошибок и резервная копия</div>
+      </div>
+      <span class="menu-arrow">›</span>
+    </button>
+
+    <!-- Conditional Errors Strip -->
+    <div id="hmErrCard" class="home-err hidden">
       <div class="row-nowrap">
         <div style="min-width:0">
-          <div style="font-weight:700;font-size:14px">Работа над ошибками</div>
-          <div class="small muted" id="hmErrText">В списке 0 вопросов</div>
+          <div style="font-weight:750;font-size:13.5px">Работа над ошибками</div>
+          <div class="small muted" id="hmErrText">Вопросов для повторения: 0</div>
         </div>
         <button class="btn sm" onclick="startErrorsFromStats()">Разобрать</button>
       </div>
     </div>
 
-    <div id="iosInstallCard" class="card hidden" style="padding:12px 13px;border-color:rgba(25,135,84,.4)">
+    <!-- iOS PWA Install Hint -->
+    <div id="iosInstallCard" class="card hidden" style="padding:11px 13px;border-radius:16px;border-color:rgba(25,135,84,.4)">
       <div class="row-nowrap" style="align-items:flex-start;gap:10px">
         <div style="min-width:0">
-          <div style="font-weight:750;font-size:13.5px;margin-bottom:3px">Установить на экран iPhone</div>
-          <div class="small muted">Нажмите <b>«Поделиться»</b> (квадрат со стрелкой внизу Safari) → <b>«На экран „Домой“»</b>, чтобы запускать тренажёр как приложение и без интернета.</div>
+          <div style="font-weight:750;font-size:13px;margin-bottom:2px">Установить на экран iPhone</div>
+          <div class="small muted">Нажмите <b>«Поделиться»</b> в Safari → <b>«На экран „Домой“»</b>, чтобы запускать офлайн.</div>
         </div>
         <button class="chip-btn" type="button" onclick="dismissIosHint()" aria-label="Скрыть">✕</button>
       </div>
     </div>
 
-    <div class="comm-card">
-      <div class="comm-title">Сообщество и обратная связь</div>
-      <a class="comm-btn tg" href="https://t.me/ya_arbitr" target="_blank" rel="noopener noreferrer">
+    <!-- Compact Community 2-Column Row -->
+    <div class="home-comm">
+      <a class="home-comm-tile tg" href="https://t.me/ya_arbitr" target="_blank" rel="noopener noreferrer">
         <span class="comm-ico">
           <svg viewBox="0 0 24 24"><path d="M21 5L2 12.5l7 2.5 2 6 3.5-4 5 3.5L21 5z"/><path d="M9 15l12-10"/></svg>
         </span>
-        <span class="comm-info">
-          <b>Беседа арбитров в Telegram</b>
-          <small>t.me/ya_arbitr · обсуждение вопросов и эпизодов</small>
+        <span style="min-width:0">
+          <b>Telegram</b>
+          <small>t.me/ya_arbitr</small>
         </span>
-        <span class="menu-arrow">›</span>
       </a>
-      <div class="mail-row">
-        <a class="comm-btn" href="mailto:x@8075.ru?subject=%D0%AF%20%E2%80%94%20%D0%90%D1%80%D0%B1%D0%B8%D1%82%D1%80%20%E2%80%94%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">
-          <span class="comm-ico">
-            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-          </span>
-          <span class="comm-info">
-            <b>Обратная связь</b>
-            <small>x@8075.ru · ошибки, идеи, предложения</small>
-          </span>
-        </a>
-        <button class="copy-btn" type="button" onclick="copyEmail()">Копир.</button>
-      </div>
+      <button type="button" class="home-comm-tile" onclick="copyEmail()">
+        <span class="comm-ico">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        </span>
+        <span style="min-width:0;text-align:left">
+          <b>Написать нам</b>
+          <small>x@8075.ru</small>
+        </span>
+      </button>
     </div>
   </section>
 
@@ -1129,16 +1155,16 @@ function renderHome(){
   const tVals = Object.values(state.testAnswered);
   const tAcc = tVals.length ? Math.round(tVals.filter(Boolean).length / tVals.length * 100) + "%" : "—";
 
-  const varLen = (window.VAR_EPISODES || []).length;
-  const vdLen = VERDICTS.length;
-  const qLen = (window.QUESTIONS || []).length;
+  const varLen = (window.VAR_EPISODES || []).length || 100;
+  const vdLen = VERDICTS.length || 70;
+  const qLen = (window.QUESTIONS || []).length || 380;
 
-  document.getElementById("hmVar").textContent = `${vOk}/${varLen}`;
-  document.getElementById("hmVerdict").textContent = `${vdOk}/${vdLen}`;
-  document.getElementById("hmTests").textContent = `${tKeys.length}/${qLen}`;
-  document.getElementById("hmVarBadge").textContent = vOk ? `Пройдено: ${vOk}/${varLen}` : `${varLen} эпизодов`;
-  document.getElementById("hmVerdictBadge").textContent = vdOk ? `Пройдено: ${vdOk}/${vdLen}` : `${vdLen} ситуаций`;
-  document.getElementById("hmTestsBadge").textContent = tKeys.length ? `Отвечено: ${tKeys.length}/${qLen}` : `${qLen} вопросов`;
+  document.getElementById("hmVarBadge").textContent = `${vOk}/${varLen}`;
+  document.getElementById("hmVerdictBadge").textContent = `${vdOk}/${vdLen}`;
+  document.getElementById("hmTestsBadge").textContent = `${tKeys.length}/${qLen}`;
+  document.getElementById("hmVarBar").style.width = Math.min(100, (vOk / varLen) * 100) + "%";
+  document.getElementById("hmVerdictBar").style.width = Math.min(100, (vdOk / vdLen) * 100) + "%";
+  document.getElementById("hmTestsBar").style.width = Math.min(100, (tKeys.length / qLen) * 100) + "%";
   document.getElementById("hmAccBadge").textContent = `Точность: ${tAcc}`;
   const lb = document.getElementById("hmLiveBadge");
   if(lb) lb.textContent = state.bestLiveGrade ? `Рекорд: ${state.bestLiveGrade.toFixed(1)}` : "LIVE · Инспектор";
