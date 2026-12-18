@@ -28,6 +28,16 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
@@ -42,10 +52,11 @@ jobs:
       - name: Generate Android icons and splash screen
         run: npx capacitor-assets generate --android
 
-      - name: Configure Android version, SDK 35 and security flags
+      - name: Configure Android version, SDK 35, Maven mirror and security flags
         run: |
           python3 - <<'PY'
-          import re
+          import os, re
+
           vfile = 'android/variables.gradle'
           with open(vfile, 'r', encoding='utf-8') as f:
               txt = f.read()
@@ -63,6 +74,23 @@ jobs:
           with open(bfile, 'w', encoding='utf-8') as f:
               f.write(btxt)
 
+          # Add Google's official Maven Central mirror before mavenCentral() to prevent HTTP 429 rate-limits
+          mirror_snippet = 'maven { url "https://maven-central.storage-download.googleapis.com/maven2" }\n        mavenCentral()'
+          for gfile in [
+              'android/build.gradle',
+              'android/settings.gradle',
+              'android/app/build.gradle',
+              'android/capacitor-cordova-android-plugins/build.gradle'
+          ]:
+              if os.path.exists(gfile):
+                  with open(gfile, 'r', encoding='utf-8') as f:
+                      gtxt = f.read()
+                  if 'mavenCentral()' in gtxt and 'maven-central.storage-download.googleapis.com' not in gtxt:
+                      gtxt = gtxt.replace('mavenCentral()', mirror_snippet)
+                      with open(gfile, 'w', encoding='utf-8') as f:
+                          f.write(gtxt)
+                      print("Patched Maven mirror in:", gfile)
+
           mfile = 'android/app/src/main/AndroidManifest.xml'
           with open(mfile, 'r', encoding='utf-8') as f:
               mtxt = f.read()
@@ -79,7 +107,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug || (sleep 15 && ./gradlew assembleDebug)
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
