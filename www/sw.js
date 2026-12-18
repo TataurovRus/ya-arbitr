@@ -1,5 +1,5 @@
-/* Ya-Arbitr Offline Service Worker (v1.0.3) */
-const CACHE_NAME = "ya-arbitr-cache-v1.0.3-bento";
+/* Ya-Arbitr Offline Service Worker (v1.0.4) */
+const CACHE_NAME = "ya-arbitr-cache-v1.0.4";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
