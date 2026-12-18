@@ -58,8 +58,8 @@ jobs:
           bfile = 'android/app/build.gradle'
           with open(bfile, 'r', encoding='utf-8') as f:
               btxt = f.read()
-          btxt = re.sub(r'versionCode\s+\d+', 'versionCode 4', btxt)
-          btxt = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.0.3"', btxt)
+          btxt = re.sub(r'versionCode\s+\d+', 'versionCode 5', btxt)
+          btxt = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.0.4"', btxt)
           with open(bfile, 'w', encoding='utf-8') as f:
               f.write(btxt)
 
