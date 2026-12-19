@@ -1,9 +1,12 @@
-/* Ya-Arbitr Offline Service Worker (v1.0.8) */
-const CACHE_NAME = "ya-arbitr-cache-v1.0.8";
+/* Ya-Arbitr / Be The Ref / Ich bin Schiri — Offline Service Worker (v1.1.0 · RU/EN/DE) */
+const CACHE_NAME = "ya-arbitr-cache-v1.1.0";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./i18n.js",
   "./questions.js",
+  "./questions-en.js",
+  "./questions-de.js",
   "./var-data.js",
   "./manifest.json",
   "./icon-192.png",
@@ -14,7 +17,7 @@ const PRECACHE_URLS = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(PRECACHE_URLS))
+      .then(cache => Promise.allSettled(PRECACHE_URLS.map(u => cache.add(u))))
       .then(() => self.skipWaiting())
   );
 });
@@ -33,7 +36,6 @@ self.addEventListener("fetch", event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML pages so updates arrive immediately when online
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/")) {
     event.respondWith(
       fetch(req).then(res => {
@@ -47,7 +49,6 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Cache-first for static data & icons
   event.respondWith(
     caches.match(req).then(cached => cached || fetch(req).then(res => {
       if (res && res.ok) {

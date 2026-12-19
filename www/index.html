@@ -51,6 +51,12 @@ button{cursor:pointer}
 .top-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .chip-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:650;white-space:nowrap}
 .chip-btn.on{border-color:var(--accent);color:var(--accent-hi);background:var(--accent-bg)}
+.lang-btn{border:1px solid rgba(40,168,107,.42);background:var(--accent-bg);color:var(--accent-hi);border-radius:9px;padding:6px 8px;font-size:11.5px;font-weight:800;letter-spacing:.03em;white-space:nowrap}
+.lang-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.lang-seg button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:10px;padding:8px 6px;font-size:12.5px;font-weight:750}
+.lang-seg button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-hi)}
+@media(max-width:420px){.top-actions{gap:4px}.chip-btn,.lang-btn{padding:5px 7px;font-size:11.5px}}
+
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px;margin-bottom:11px;max-width:100%;overflow:clip}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -406,13 +412,14 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
     <div class="brand" onclick="switchTab('home')" role="button" tabindex="0">
       <div class="brand-mark"><img src="icon-192.png" alt="Я — Арбитр"></div>
       <div>
-        <div class="brand-title">Я — Арбитр</div>
-        <div class="brand-sub">IFAB 2026/27 · ОФЛАЙН</div>
+        <div class="brand-title" id="brandTitle" data-i18n="appTitle">Я — Арбитр</div>
+        <div class="brand-sub" data-i18n="brandSub">IFAB 2026/27 · ОФЛАЙН</div>
       </div>
     </div>
     <div class="top-actions">
-      <button class="chip-btn hidden" id="topMenuBtn" onclick="switchTab('home')">← Меню</button>
-      <button class="chip-btn on" id="soundBtn" onclick="toggleSound()" aria-label="Звук свистка">🔊</button>
+      <button class="chip-btn hidden" id="topMenuBtn" onclick="switchTab('home')" data-i18n="backMenu">← Меню</button>
+      <button class="lang-btn" id="langBtn" onclick="cycleLanguage()" aria-label="Language">RU</button>
+      <button class="chip-btn on" id="soundBtn" onclick="toggleSound()" aria-label="Sound">🔊</button>
       <button class="chip-btn" id="themeBtn" onclick="toggleTheme()">Светлая</button>
     </div>
   </header>
@@ -420,14 +427,14 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
   <!-- ==================== MAIN MENU ==================== -->
   <section id="tab-home">
     <div class="menu-head">
-      <h1>Главное меню</h1>
+      <h1 data-i18n="homeTitle">Главное меню</h1>
       <span>IFAB 2026/27</span>
     </div>
 
     <!-- Section 1: Правила игры (2x2) -->
     <div class="home-sec-head first">
-      <span class="home-sec-title">Правила игры</span>
-      <span class="home-sec-sub">Теория и решения</span>
+      <span class="home-sec-title" data-i18n="secRules">Правила игры</span>
+      <span class="home-sec-sub" data-i18n="secRulesSub">Теория и решения</span>
     </div>
 
     <div class="menu-grid grid-2x3">
@@ -439,8 +446,8 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <span class="tile-stat" id="hmTestsBadge">0/380</span>
         </div>
         <div>
-          <div class="tile-name">Тесты</div>
-          <div class="tile-sub">База и экзамен</div>
+          <div class="tile-name" data-i18n="tileTests">Тесты</div>
+          <div class="tile-sub" data-i18n="tileTestsSub">База и экзамен</div>
         </div>
         <div class="tile-prog"><i id="hmTestsBar"></i></div>
       </button>
@@ -453,8 +460,8 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <span class="tile-stat" id="hmVerdictBadge">0/70</span>
         </div>
         <div>
-          <div class="tile-name">Вердикт</div>
-          <div class="tile-sub">Ситуации · Экспресс 🟨/🟥</div>
+          <div class="tile-name" data-i18n="tileVerdict">Вердикт</div>
+          <div class="tile-sub" data-i18n="tileVerdictSub">Ситуации · Экспресс 🟨/🟥</div>
         </div>
         <div class="tile-prog"><i id="hmVerdictBar"></i></div>
       </button>
@@ -464,11 +471,11 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <div class="tile-ico yel">
             <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
           </div>
-          <span class="tile-stat yel">7 тем</span>
+          <span class="tile-stat yel" data-i18n="tileCheatsStat">7 тем</span>
         </div>
         <div>
-          <div class="tile-name">Шпаргалки</div>
-          <div class="tile-sub">Правила и менеджмент</div>
+          <div class="tile-name" data-i18n="tileCheats">Шпаргалки</div>
+          <div class="tile-sub" data-i18n="tileCheatsSub">Правила и менеджмент</div>
         </div>
       </button>
 
@@ -480,8 +487,8 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <span class="tile-stat" id="hmAccBadge">—</span>
         </div>
         <div>
-          <div class="tile-name">Статистика</div>
-          <div class="tile-sub">Ошибки и бэкап</div>
+          <div class="tile-name" data-i18n="tileStats">Статистика</div>
+          <div class="tile-sub" data-i18n="tileStatsSub">Ошибки и бэкап</div>
         </div>
       </button>
     </div>
@@ -490,17 +497,17 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
     <div id="hmErrCard" class="home-err hidden">
       <div class="row-nowrap">
         <div style="min-width:0">
-          <div style="font-weight:750;font-size:13.5px">Работа над ошибками</div>
+          <div style="font-weight:750;font-size:13.5px" data-i18n="errStripTitle">Работа над ошибками</div>
           <div class="small muted" id="hmErrText">Вопросов для повторения: 0</div>
         </div>
-        <button class="btn sm" onclick="startErrorsFromStats()">Разобрать</button>
+        <button class="btn sm" onclick="startErrorsFromStats()" data-i18n="errStripBtn">Разобрать</button>
       </div>
     </div>
 
     <!-- Section 2: Мини-игры (Wide Live Bar + 2 Tiles) -->
     <div class="home-sec-head">
-      <span class="home-sec-title">Мини-игры</span>
-      <span class="home-sec-sub">Тренажёры на поле</span>
+      <span class="home-sec-title" data-i18n="secGames">Мини-игры</span>
+      <span class="home-sec-sub" data-i18n="secGamesSub">Тренажёры на поле</span>
     </div>
 
     <button class="menu-hero" onclick="switchTab('live')">
@@ -509,10 +516,10 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
       </div>
       <div class="menu-body">
         <div class="menu-top">
-          <span class="menu-name">Матч Live · 90'</span>
+          <span class="menu-name" data-i18n="tileLive">Матч Live · 90'</span>
           <span class="badge red" id="hmLiveBadge">LIVE · Инспектор</span>
         </div>
-        <div class="menu-sub">ТВ-камера 2.5D, свисток в реальном времени и оценка инспектора</div>
+        <div class="menu-sub" data-i18n="tileLiveSub">ТВ-камера 2.5D, свисток в реальном времени и оценка инспектора</div>
       </div>
       <span class="menu-arrow">›</span>
     </button>
@@ -526,8 +533,8 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <span class="tile-stat yel" id="hmArBadge">Флаг / AR</span>
         </div>
         <div>
-          <div class="tile-name">Реакция AR</div>
-          <div class="tile-sub">Флаг · офсайд 10×</div>
+          <div class="tile-name" data-i18n="tileAr">Реакция AR</div>
+          <div class="tile-sub" data-i18n="tileArSub">Флаг · офсайд 10×</div>
         </div>
       </button>
 
@@ -539,8 +546,8 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <span class="tile-stat green" id="hmVarBadge">0/100</span>
         </div>
         <div>
-          <div class="tile-name">2.5D ВАР</div>
-          <div class="tile-sub">ТВ-вид · зум ×2.4</div>
+          <div class="tile-name" data-i18n="tileVar">2.5D ВАР</div>
+          <div class="tile-sub" data-i18n="tileVarSub">ТВ-вид · зум ×2.4</div>
         </div>
         <div class="tile-prog"><i id="hmVarBar"></i></div>
       </button>
@@ -550,8 +557,8 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
     <div id="iosInstallCard" class="card hidden" style="padding:11px 13px;border-radius:16px;border-color:rgba(25,135,84,.4)">
       <div class="row-nowrap" style="align-items:flex-start;gap:10px">
         <div style="min-width:0">
-          <div style="font-weight:750;font-size:13px;margin-bottom:2px">Установить на экран iPhone</div>
-          <div class="small muted">Нажмите <b>«Поделиться»</b> в Safari → <b>«На экран „Домой“»</b>, чтобы запускать офлайн.</div>
+          <div style="font-weight:750;font-size:13px;margin-bottom:2px" data-i18n="iosTitle">Установить на экран iPhone</div>
+          <div class="small muted" data-i18n-html="iosSub">Нажмите <b>«Поделиться»</b> в Safari → <b>«На экран „Домой“»</b>, чтобы запускать офлайн.</div>
         </div>
         <button class="chip-btn" type="button" onclick="dismissIosHint()" aria-label="Скрыть">✕</button>
       </div>
@@ -573,7 +580,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
         </span>
         <span style="min-width:0;text-align:left">
-          <b>Написать нам</b>
+          <b data-i18n="commMail">Написать нам</b>
           <small>x@8075.ru</small>
         </span>
       </button>
@@ -583,9 +590,9 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
   <!-- ==================== TAB 1: 2.5D ВАР ==================== -->
   <section id="tab-var" class="hidden">
     <div class="mode-switch tri">
-      <button class="active" onclick="switchTab('var')">2.5D ВАР</button>
-      <button onclick="switchTab('live')"><span class="live-dot"></span> Матч 90'</button>
-      <button onclick="switchTab('ar')">🚩 Флаг AR</button>
+      <button class="active" onclick="switchTab('var')" data-i18n="modeVar">2.5D ВАР</button>
+      <button onclick="switchTab('live')"><span class="live-dot"></span> <span data-i18n="modeLive">Матч 90'</span></button>
+      <button onclick="switchTab('ar')" data-i18n="modeAr">🚩 Флаг AR</button>
     </div>
     <div class="pills" id="varCats"></div>
 
@@ -598,8 +605,8 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
       <div class="var-toolbar">
         <button class="btn sec sm" onclick="stepVar(-1)" aria-label="Предыдущий">←</button>
         <input type="number" id="varJumpInput" class="field" min="1" max="100" placeholder="№">
-        <button class="btn sec sm" onclick="jumpVar()">ОК</button>
-        <button class="btn sec sm" onclick="randomVar()">Случайный</button>
+        <button class="btn sec sm" onclick="jumpVar()" data-i18n="okBtn">ОК</button>
+        <button class="btn sec sm" onclick="randomVar()" data-i18n="randBtn">Случайный</button>
         <button class="btn sec sm" onclick="stepVar(1)" aria-label="Следующий">→</button>
       </div>
 
@@ -612,17 +619,15 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
         <div class="title" id="varTitle" style="font-size:15.5px"></div>
         <div class="small muted" id="varDesc"></div>
       </div>
-      <div id="varBlindNotice" class="small muted hidden" style="margin-bottom:8px">
-        Режим «Вслепую»: описание и линии ВАР скрыты. Оценивайте эпизод по движению игроков, шипам и положению рук.
-      </div>
+      <div id="varBlindNotice" class="small muted hidden" style="margin-bottom:8px" data-i18n="blindNotice">Режим «Вслепую»: описание и линии ВАР скрыты. Оценивайте эпизод по движению игроков, шипам и положению рук.</div>
 
       <div class="monitor-wrap">
         <div class="cam-bar">
           <div class="cam-seg" role="group" aria-label="Камера">
-            <button id="camTopBtn" class="on" onclick="setVarCam('top')">Кам 1: ТВ 2.5D</button>
-            <button id="camSideBtn" onclick="setVarCam('side')">Кам 2: Зум ×2.4</button>
+            <button id="camTopBtn" class="on" onclick="setVarCam('top')" data-i18n="camTop">Кам 1: ТВ 2.5D</button>
+            <button id="camSideBtn" onclick="setVarCam('side')" data-i18n="camSide">Кам 2: Зум ×2.4</button>
           </div>
-          <button class="mbtn hidden" id="varCalibBtn" onclick="toggleCalib()">✏️ Линия</button>
+          <button class="mbtn hidden" id="varCalibBtn" onclick="toggleCalib()" data-i18n="calibBtn">✏️ Линия</button>
         </div>
         <div class="monitor-fact">
           <span id="varFactText">Эпизод</span>
@@ -631,7 +636,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
         <canvas id="pitch" width="640" height="400"></canvas>
         <div id="calibBar" class="calib-bar hidden">
           <span id="calibHint">Тяните пальцем влево/вправо по плечу защитника (вытянутая рука не считается!)</span>
-          <button class="mbtn on" onclick="checkCalib()">Проверить</button>
+          <button class="mbtn on" onclick="checkCalib()" data-i18n="calibCheck">Проверить</button>
         </div>
         <div class="monitor-scrub">
           <input type="range" id="varScrub" class="scrub" min="0" max="1000" value="0">
@@ -640,8 +645,8 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <div class="hud-group">
             <button class="mbtn on" id="varPlayBtn" onclick="togglePlay()">⏸</button>
             <button class="mbtn" onclick="replayVar()" aria-label="Сначала">↺</button>
-            <button class="frame-btn" onclick="stepVarFrame(-1)" aria-label="Назад 1 кадр">‹ -1к</button>
-            <button class="frame-btn" onclick="stepVarFrame(1)" aria-label="Вперёд 1 кадр">+1к ›</button>
+            <button class="frame-btn" onclick="stepVarFrame(-1)" data-i18n="framePrev">‹ -1к</button>
+            <button class="frame-btn" onclick="stepVarFrame(1)" data-i18n="frameNext">+1к ›</button>
           </div>
           <div class="speed-seg" role="group" aria-label="Скорость">
             <button id="spd015" onclick="setSpeed(0.15)">0.15x</button>
@@ -652,27 +657,27 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
       </div>
 
       <div class="step-block first" id="varStep1">
-        <div class="step-label"><span class="step-num">1</span> Решение на поле</div>
+        <div class="step-label"><span class="step-num">1</span> <span data-i18n="varStep1">Решение на поле</span></div>
         <div class="opt-grid" id="varResOpts"></div>
       </div>
 
       <div class="step-block hidden" id="varStep2">
-        <div class="step-label"><span class="step-num">2</span> Дисциплинарная санкция</div>
+        <div class="step-label"><span class="step-num">2</span> <span data-i18n="varStep2">Дисциплинарная санкция</span></div>
         <div class="opt-grid" id="varCardOpts"></div>
       </div>
 
       <div class="step-block hidden" id="varStep3">
-        <div class="step-label"><span class="step-num">3</span> Протокол ВАР</div>
+        <div class="step-label"><span class="step-num">3</span> <span data-i18n="varStep3">Протокол ВАР</span></div>
         <div class="opt-grid" id="varProtoOpts"></div>
       </div>
 
       <div id="varActions" class="hidden" style="margin-top:20px">
-        <button class="btn full" id="varConfirmBtn" onclick="confirmVar()" disabled>Подтвердить вердикт</button>
+        <button class="btn full" id="varConfirmBtn" onclick="confirmVar()" disabled data-i18n="varConfirm">Подтвердить вердикт</button>
       </div>
 
       <div id="varFeedback" class="hidden"></div>
       <div id="varNextWrap" class="hidden" style="margin-top:10px">
-        <button class="btn full" onclick="stepVar(1)">Далее →</button>
+        <button class="btn full" onclick="stepVar(1)" data-i18n="nextBtn">Далее →</button>
       </div>
     </div>
   </section>
@@ -680,44 +685,42 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
   <!-- ==================== TAB LIVE: МАТЧ 90' ==================== -->
   <section id="tab-live" class="hidden">
     <div class="mode-switch tri">
-      <button onclick="switchTab('var')">2.5D ВАР</button>
-      <button class="active" onclick="switchTab('live')"><span class="live-dot"></span> Матч 90'</button>
-      <button onclick="switchTab('ar')">🚩 Флаг AR</button>
+      <button onclick="switchTab('var')" data-i18n="modeVar">2.5D ВАР</button>
+      <button class="active" onclick="switchTab('live')"><span class="live-dot"></span> <span data-i18n="modeLive">Матч 90'</span></button>
+      <button onclick="switchTab('ar')" data-i18n="modeAr">🚩 Флаг AR</button>
     </div>
 
     <!-- Match Selection Screen -->
     <div id="liveSelect">
       <div class="card">
         <div class="row-nowrap" style="margin-bottom:6px">
-          <div class="title" style="margin:0">Симулятор матча · 90 минут</div>
+          <div class="title" style="margin:0" data-i18n="liveTitle">Симулятор матча · 90 минут</div>
           <span class="badge red">LIVE</span>
         </div>
-        <p class="small muted" style="margin:0 0 12px">
-          Смотрите эпизод с боковой ТВ-камеры и реагируйте в момент нарушения: <b>Свисток</b>, <b>Преимущество</b> или <b>Играем</b>. Ошибки повышают температуру матча и снижают оценку инспектора!
-        </p>
+        <p class="small muted" style="margin:0 0 12px" data-i18n-html="liveIntro">Смотрите эпизод с боковой ТВ-камеры и реагируйте в момент нарушения: <b>Свисток</b>, <b>Преимущество</b> или <b>Играем</b>. Ошибки повышают температуру матча и снижают оценку инспектора!</p>
 
         <button class="match-pick-card" style="border-color:var(--accent);background:var(--accent-bg)" onclick="startRandomLiveMatch()">
           <div class="row-nowrap" style="margin-bottom:4px">
-            <b>🎲 Случайный матч (генератор)</b>
-            <span class="badge green">24+ эпизода</span>
+            <b data-i18n="liveRandTitle">🎲 Случайный матч (генератор)</b>
+            <span class="badge green" data-i18n="liveRandBadge">24+ эпизода</span>
           </div>
-          <div class="small muted">Каждый раз новые команды, случайная подборка из 8 острых моментов и непредсказуемый сюжет 90 минут.</div>
+          <div class="small muted" data-i18n="liveRandSub">Каждый раз новые команды, случайная подборка из 8 острых моментов и непредсказуемый сюжет 90 минут.</div>
         </button>
 
         <button class="match-pick-card" onclick="startLiveMatch(0)">
           <div class="row-nowrap" style="margin-bottom:4px">
-            <b>Дерби тура: «Спарта» — «Олимп»</b>
-            <span class="badge yel">Сюжет · 8 эп.</span>
+            <b data-i18n="liveM0Title">Дерби тура: «Спарта» — «Олимп»</b>
+            <span class="badge yel" data-i18n="liveM0Badge">Сюжет · 8 эп.</span>
           </div>
-          <div class="small muted">Борьба за золото: жёсткие стыки, офсайд-ловушки, преимущество при ЛЯВЗГ и давление трибун.</div>
+          <div class="small muted" data-i18n="liveM0Sub">Борьба за золото: жёсткие стыки, офсайд-ловушки, преимущество при ЛЯВЗГ и давление трибун.</div>
         </button>
 
         <button class="match-pick-card" onclick="startLiveMatch(1)">
           <div class="row-nowrap" style="margin-bottom:4px">
-            <b>Финал Кубка: «Динамо-Юг» — «Торпедо»</b>
+            <b data-i18n="liveM1Title">Финал Кубка: «Динамо-Юг» — «Торпедо»</b>
             <span class="badge green">IFAB 2026/27</span>
           </div>
-          <div class="small muted">Новые таймеры 5/8/10 сек, спорный пенальти, ошибочная 2-я 🟨 и решающая концовка 90+'.</div>
+          <div class="small muted" data-i18n="liveM1Sub">Новые таймеры 5/8/10 сек, спорный пенальти, ошибочная 2-я 🟨 и решающая концовка 90+'.</div>
         </button>
       </div>
     </div>
@@ -731,7 +734,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <span class="score-grade" id="lvGrade">Инсп: 8.4</span>
         </div>
         <div class="temp-row">
-          <span style="white-space:nowrap">Температура:</span>
+          <span style="white-space:nowrap" data-i18n="liveTempLbl">Температура:</span>
           <div class="temp-track"><div class="temp-fill" id="lvTempFill" style="width:24%"></div></div>
           <b id="lvTempTxt" style="white-space:nowrap;color:#edf4f0">24°</b>
         </div>
@@ -751,25 +754,25 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
 
         <!-- Ready / Start Episode Briefing Panel -->
         <div id="lvReadyWrap">
-          <div class="small muted" style="text-align:center;margin-bottom:8px">Прочитайте вводную выше и запустите момент — дальше реагируйте в реальном времени</div>
-          <button class="btn full" id="lvStartEpBtn" onclick="startLiveEpisode()">▶ Начать эпизод</button>
+          <div class="small muted" style="text-align:center;margin-bottom:8px" data-i18n="liveReadyHint">Прочитайте вводную выше и запустите момент — дальше реагируйте в реальном времени</div>
+          <button class="btn full" id="lvStartEpBtn" onclick="startLiveEpisode()" data-i18n="liveStartEp">▶ Начать эпизод</button>
         </div>
 
         <!-- Real-Time Reaction Buttons -->
         <div id="lvReactWrap" class="hidden">
-          <div class="small muted" style="text-align:center;margin-bottom:4px">Реагируйте в момент нарушения или дайте доиграть чистый эпизод:</div>
+          <div class="small muted" style="text-align:center;margin-bottom:4px" data-i18n="liveReactHint">Реагируйте в момент нарушения или дайте доиграть чистый эпизод:</div>
           <div class="live-actions">
             <button class="live-btn whistle" id="lvBtnWhistle" onclick="liveReact('whistle')">
-              <span>🔊 СВИСТОК</span>
-              <small>Остановить</small>
+              <span data-i18n="liveWhistle">🔊 СВИСТОК</span>
+              <small data-i18n="liveWhistleSub">Остановить</small>
             </button>
             <button class="live-btn adv" id="lvBtnAdv" onclick="liveReact('adv')">
-              <span>✋ ПРЕИМУЩ.</span>
-              <small>Дать играть</small>
+              <span data-i18n="liveAdv">✋ ПРЕИМУЩ.</span>
+              <small data-i18n="liveAdvSub">Дать играть</small>
             </button>
             <button class="live-btn playon" id="lvBtnPlay" onclick="liveReact('play')">
-              <span>▶ ИГРАЕМ</span>
-              <small>Чисто</small>
+              <span data-i18n="livePlay">▶ ИГРАЕМ</span>
+              <small data-i18n="livePlaySub">Чисто</small>
             </button>
           </div>
         </div>
@@ -777,15 +780,15 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
         <!-- Follow-up Whistle Decision Panel -->
         <div id="lvFollowup" class="hidden">
           <div class="step-block first" id="lvStep1">
-            <div class="step-label"><span class="step-num">1</span> Ваше решение после свистка</div>
+            <div class="step-label"><span class="step-num">1</span> <span data-i18n="liveFStep1">Ваше решение после свистка</span></div>
             <div class="opt-grid" id="lvResOpts"></div>
           </div>
           <div class="step-block hidden" id="lvStep2">
-            <div class="step-label"><span class="step-num">2</span> Карточка</div>
+            <div class="step-label"><span class="step-num">2</span> <span data-i18n="liveFStep2">Карточка</span></div>
             <div class="opt-grid" id="lvCardOpts"></div>
           </div>
           <div id="lvFollowBtnWrap" class="hidden" style="margin-top:16px">
-            <button class="btn full" id="lvFollowConfirm" onclick="confirmLiveFollowup()" disabled>Вынести вердикт</button>
+            <button class="btn full" id="lvFollowConfirm" onclick="confirmLiveFollowup()" disabled data-i18n="liveFConfirm">Вынести вердикт</button>
           </div>
         </div>
 
@@ -799,29 +802,29 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
         </div>
       </div>
 
-      <button class="btn ghost full sm" onclick="quitLiveMatch()">Завершить матч и вернуться к выбору</button>
+      <button class="btn ghost full sm" onclick="quitLiveMatch()" data-i18n="liveQuit">Завершить матч и вернуться к выбору</button>
     </div>
 
     <!-- Final Inspector Report -->
     <div id="liveReport" class="hidden">
       <div class="card" style="text-align:center">
-        <span class="badge green">ФИНАЛЬНЫЙ СВИСТОК · 90+3'</span>
+        <span class="badge green" data-i18n="liveFinalTag">ФИНАЛЬНЫЙ СВИСТОК · 90+3'</span>
         <div style="font-size:15px;font-weight:750;margin-top:8px" id="repScore">СПА 2 : 1 ОЛМ</div>
         <div class="grade-big" id="repGrade">8.5</div>
         <div class="title" id="repVerdict">Уверенный судейский уровень</div>
         <p class="small muted" id="repSub" style="margin:0 0 12px"></p>
         <div class="stats-grid">
-          <div class="stat-box"><b id="repRight">0/8</b><span>точных решений</span></div>
-          <div class="stat-box"><b id="repTemp">35°</b><span>температура</span></div>
-          <div class="stat-box"><b id="repCards">0</b><span>карточек</span></div>
+          <div class="stat-box"><b id="repRight">0/8</b><span data-i18n="liveStatRight">точных решений</span></div>
+          <div class="stat-box"><b id="repTemp">35°</b><span data-i18n="liveStatTemp">температура</span></div>
+          <div class="stat-box"><b id="repCards">0</b><span data-i18n="liveStatCards">карточек</span></div>
         </div>
         <div class="row-nowrap" style="gap:8px;margin-top:10px">
-          <button class="btn sec" style="flex:1" onclick="quitLiveMatch()">Выбрать матч</button>
-          <button class="btn" style="flex:1" onclick="replayCurrentMatch()">Сыграть ещё раз</button>
+          <button class="btn sec" style="flex:1" onclick="quitLiveMatch()" data-i18n="livePickOther">Выбрать матч</button>
+          <button class="btn" style="flex:1" onclick="replayCurrentMatch()" data-i18n="liveReplay">Сыграть ещё раз</button>
         </div>
       </div>
       <div class="card">
-        <div class="title" style="font-size:15px">Протокол инспектора по эпизодам</div>
+        <div class="title" style="font-size:15px" data-i18n="liveProtoTitle">Протокол инспектора по эпизодам</div>
         <div id="repLog"></div>
       </div>
     </div>
@@ -830,42 +833,40 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
   <!-- ==================== TAB AR: РЕАКЦИЯ АССИСТЕНТА (ФЛАГ / ОФСАЙД) ==================== -->
   <section id="tab-ar" class="hidden">
     <div class="mode-switch tri">
-      <button onclick="switchTab('var')">2.5D ВАР</button>
-      <button onclick="switchTab('live')"><span class="live-dot"></span> Матч 90'</button>
-      <button class="active" onclick="switchTab('ar')">🚩 Флаг AR</button>
+      <button onclick="switchTab('var')" data-i18n="modeVar">2.5D ВАР</button>
+      <button onclick="switchTab('live')"><span class="live-dot"></span> <span data-i18n="modeLive">Матч 90'</span></button>
+      <button class="active" onclick="switchTab('ar')" data-i18n="modeAr">🚩 Флаг AR</button>
     </div>
 
     <!-- AR Start Menu -->
     <div id="arMenu">
       <div class="card">
         <div class="row-nowrap" style="margin-bottom:6px">
-          <div class="title" style="margin:0">Реакция ассистента · Флаг / Офсайд</div>
+          <div class="title" style="margin:0" data-i18n="arTitle">Реакция ассистента · Флаг / Офсайд</div>
           <span class="badge yel">IFAB 2026/27</span>
         </div>
-        <p class="small muted" style="margin:0 0 12px">
-          Серия из 10 случайных эпизодов с боковой линии: <b>1,8 сек разгона</b> (держите линию), момент паса и <b>2,8 сек окна Wait &amp; See</b> — возвратный офсайд, рикошет, сейв, штанга, угловой и выход 2 в 0!
-        </p>
+        <p class="small muted" style="margin:0 0 12px" data-i18n-html="arIntro">Серия из 10 случайных эпизодов с боковой линии: <b>1,8 сек разгона</b> (держите линию), момент паса и <b>2,8 сек окна Wait &amp; See</b> — возвратный офсайд, рикошет, сейв, штанга, угловой и выход 2 в 0!</p>
 
         <div class="ar-hud" style="margin-bottom:12px">
-          <div class="ar-pill"><b id="arBestAcc">—</b><span>рекорд точности</span></div>
-          <div class="ar-pill"><b id="arBestMs">—</b><span>лучшая реакция</span></div>
-          <div class="ar-pill"><b>18</b><span>типов моментов</span></div>
+          <div class="ar-pill"><b id="arBestAcc">—</b><span data-i18n="arBestAccLbl">рекорд точности</span></div>
+          <div class="ar-pill"><b id="arBestMs">—</b><span data-i18n="arBestMsLbl">лучшая реакция</span></div>
+          <div class="ar-pill"><b>18</b><span data-i18n="arTypesLbl">типов моментов</span></div>
         </div>
 
         <button class="match-pick-card" style="border-color:var(--accent);background:var(--accent-bg)" onclick="startArSeries(false)">
           <div class="row-nowrap" style="margin-bottom:4px">
-            <b>🚩 Стандартная серия · 10 эпизодов</b>
-            <span class="badge green">4,6 сек / эп.</span>
+            <b data-i18n="arStdTitle">🚩 Стандартная серия · 10 эпизодов</b>
+            <span class="badge green" data-i18n="arStdBadge">4,6 сек / эп.</span>
           </div>
-          <div class="small muted">Оптимальный темп, подпись типа стандарта и стоп-кадр с SAOT-линиями после каждого момента.</div>
+          <div class="small muted" data-i18n="arStdSub">Оптимальный темп, подпись типа стандарта и стоп-кадр с SAOT-линиями после каждого момента.</div>
         </button>
 
         <button class="match-pick-card" onclick="startArSeries(true)">
           <div class="row-nowrap" style="margin-bottom:4px">
-            <b>⚡ Хардкор Лиги Чемпионов · 10 эпизодов</b>
-            <span class="badge red">Без подсказок</span>
+            <b data-i18n="arHardTitle">⚡ Хардкор Лиги Чемпионов · 10 эпизодов</b>
+            <span class="badge red" data-i18n="arHardBadge">Без подсказок</span>
           </div>
-          <div class="small muted">Подписи стандартов скрыты, чуть выше темп атаки — проверяйте глаз только по полю и движению игроков.</div>
+          <div class="small muted" data-i18n="arHardSub">Подписи стандартов скрыты, чуть выше темп атаки — проверяйте глаз только по полю и движению игроков.</div>
         </button>
       </div>
     </div>
@@ -873,9 +874,9 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
     <!-- AR Active Play -->
     <div id="arPlay" class="hidden">
       <div class="ar-hud">
-        <div class="ar-pill"><b id="arStepLbl">1 / 10</b><span>эпизод</span></div>
-        <div class="ar-pill"><b id="arScoreLbl" style="color:var(--accent-hi)">0 / 0</b><span>точно</span></div>
-        <div class="ar-pill"><b id="arMsLbl">—</b><span>реакция</span></div>
+        <div class="ar-pill"><b id="arStepLbl">1 / 10</b><span data-i18n="arEpLbl">эпизод</span></div>
+        <div class="ar-pill"><b id="arScoreLbl" style="color:var(--accent-hi)">0 / 0</b><span data-i18n="arOkLbl">точно</span></div>
+        <div class="ar-pill"><b id="arMsLbl">—</b><span data-i18n="arReactLbl">реакция</span></div>
       </div>
 
       <div class="card">
@@ -893,12 +894,12 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <div class="small muted" style="text-align:center;margin-bottom:6px" id="arHintTxt">Дождитесь паса и оцените эпизод:</div>
           <div class="ar-actions">
             <button class="ar-btn flag" id="arFlagBtn" onclick="arAnswer('flag')">
-              <span>🚩 ФЛАГ</span>
-              <small>Вне игры</small>
+              <span data-i18n="arBtnFlag">🚩 ФЛАГ</span>
+              <small data-i18n="arBtnFlagSub">Вне игры</small>
             </button>
             <button class="ar-btn play" id="arPlayBtn" onclick="arAnswer('play')">
-              <span>▶ ИГРАЕМ</span>
-              <small>Чисто / ловушка</small>
+              <span data-i18n="arBtnPlay">▶ ИГРАЕМ</span>
+              <small data-i18n="arBtnPlaySub">Чисто / ловушка</small>
             </button>
           </div>
         </div>
@@ -908,34 +909,34 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
         <div id="arNextWrap" class="hidden" style="margin-top:10px">
           <div class="row-nowrap" style="gap:6px;margin-bottom:8px">
             <button class="btn sec sm" style="flex:1" id="arZoomBtn" onclick="toggleArZoom()">🔍 Зум ×2.4</button>
-            <button class="btn sec sm" style="flex:1" id="arSlowBtn" onclick="replayArSlow()">↺ Повтор 0.3x</button>
-            <button class="btn sec sm" style="flex:1" onclick="snapArPassFrame()">⏸ Кадр паса</button>
+            <button class="btn sec sm" style="flex:1" id="arSlowBtn" onclick="replayArSlow()" data-i18n="arSlow">↺ Повтор 0.3x</button>
+            <button class="btn sec sm" style="flex:1" onclick="snapArPassFrame()" data-i18n="arPassFrame">⏸ Кадр паса</button>
           </div>
           <button class="btn full" id="arNextBtn" onclick="nextArEpisode()">Следующий эпизод →</button>
         </div>
       </div>
 
-      <button class="btn ghost full sm" onclick="quitArSeries()">Выйти к выбору серии</button>
+      <button class="btn ghost full sm" onclick="quitArSeries()" data-i18n="arQuit">Выйти к выбору серии</button>
     </div>
 
     <!-- AR Summary Report -->
     <div id="arSummary" class="hidden">
       <div class="card" style="text-align:center">
-        <span class="badge yel">СЕРИЯ ЗАВЕРШЕНА · 10 ЭПИЗОДОВ</span>
+        <span class="badge yel" data-i18n="arSumTag">СЕРИЯ ЗАВЕРШЕНА · 10 ЭПИЗОДОВ</span>
         <div class="grade-big" id="arSumAcc">90%</div>
         <div class="title" id="arSumTitle">Отличный глаз ассистента!</div>
         <div class="stats-grid" style="margin-top:10px">
-          <div class="stat-box"><b id="arSumOk">0/10</b><span>верно</span></div>
-          <div class="stat-box"><b id="arSumAvgMs">—</b><span>ср. реакция</span></div>
-          <div class="stat-box"><b id="arSumMode">Стандарт</b><span>режим</span></div>
+          <div class="stat-box"><b id="arSumOk">0/10</b><span data-i18n="arSumOk">верно</span></div>
+          <div class="stat-box"><b id="arSumAvgMs">—</b><span data-i18n="arSumAvg">ср. реакция</span></div>
+          <div class="stat-box"><b id="arSumMode">Стандарт</b><span data-i18n="arSumMode">режим</span></div>
         </div>
         <div class="row-nowrap" style="gap:8px;margin-top:10px">
-          <button class="btn sec" style="flex:1" onclick="quitArSeries()">Меню AR</button>
-          <button class="btn" style="flex:1" onclick="replayArSeries()">Новая серия →</button>
+          <button class="btn sec" style="flex:1" onclick="quitArSeries()" data-i18n="arMenuBtn">Меню AR</button>
+          <button class="btn" style="flex:1" onclick="replayArSeries()" data-i18n="arAgainBtn">Новая серия →</button>
         </div>
       </div>
       <div class="card">
-        <div class="title" style="font-size:15px">Разбор серии</div>
+        <div class="title" style="font-size:15px" data-i18n="arLogTitle">Разбор серии</div>
         <div id="arSumLog"></div>
       </div>
     </div>
@@ -946,8 +947,8 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
     <!-- Hub: Choose between 2 tiles -->
     <div id="verdictHub">
       <div class="menu-head">
-        <h1>Вердикт арбитра</h1>
-        <span>2 режима · IFAB 2026/27</span>
+        <h1 data-i18n="vhTitle">Вердикт арбитра</h1>
+        <span data-i18n="vhSub">2 режима · IFAB 2026/27</span>
       </div>
 
       <div class="verdict-hub-grid">
@@ -959,8 +960,8 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
             <span class="tile-stat green" id="vhCasesBadge">0/70</span>
           </div>
           <div>
-            <div class="tile-name">Разбор ситуации</div>
-            <div class="tile-sub">70 эпизодов · решение, карточка и деталь</div>
+            <div class="tile-name" data-i18n="vhCasesTitle">Разбор ситуации</div>
+            <div class="tile-sub" data-i18n="vhCasesSub">70 эпизодов · решение, карточка и деталь</div>
           </div>
           <div class="tile-prog"><i id="vhCasesBar"></i></div>
         </button>
@@ -973,8 +974,8 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
             <span class="tile-stat yel" id="vhExpressBadge">4–5 сек</span>
           </div>
           <div>
-            <div class="tile-name">Экспресс: карточки</div>
-            <div class="tile-sub">Рефлекс на карман · понижения ЛЯВЗГ и СПА</div>
+            <div class="tile-name" data-i18n="vhExpressTitle">Экспресс: карточки</div>
+            <div class="tile-sub" data-i18n="vhExpressSub">Рефлекс на карман · понижения ЛЯВЗГ и СПА</div>
           </div>
         </button>
       </div>
@@ -989,14 +990,14 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
     <!-- Mode 1: Full 3-step Verdict Cases (existing 70 situations) -->
     <div id="verdictCasesView" class="hidden">
       <div class="cheat-back-bar">
-        <button class="cheat-back-btn" onclick="closeVerdictSubView()">← К выбору режима</button>
-        <span class="badge green">Разбор ситуации</span>
+        <button class="cheat-back-btn" onclick="closeVerdictSubView()" data-i18n="vBackMode">← К выбору режима</button>
+        <span class="badge green" data-i18n="vhCasesTitle">Разбор ситуации</span>
       </div>
 
       <div class="pills" id="vFilterPills">
-        <button class="pill active" onclick="setVFilter('all',this)">Все (70)</button>
-        <button class="pill" onclick="setVFilter('combo',this)">🔥 Комбо / Сложные (30)</button>
-        <button class="pill" onclick="setVFilter('unsolved',this)">Нерешённые</button>
+        <button class="pill active" onclick="setVFilter('all',this)" data-i18n="vPillAll">Все (70)</button>
+        <button class="pill" onclick="setVFilter('combo',this)" data-i18n="vPillCombo">🔥 Комбо / Сложные (30)</button>
+        <button class="pill" onclick="setVFilter('unsolved',this)" data-i18n="vPillUnsolved">Нерешённые</button>
         <button class="pill" onclick="setVFilter('ifab26',this)">IFAB 2026/27</button>
       </div>
 
@@ -1030,24 +1031,24 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
         <div class="step-block first" id="vStep1">
           <div class="step-label"><span class="step-num">1</span> <span id="vStep1Title">Возобновление / решение судьи</span></div>
           <div class="opt-grid" id="vResOpts"></div>
-          <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">Выбор окончательный — после нажатия откроется следующий шаг</div>
+          <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px" data-i18n="vStep1Hint">Выбор окончательный — после нажатия откроется следующий шаг</div>
         </div>
 
         <div class="step-block first hidden" id="vStep2">
           <div class="step-label"><span class="step-num">2</span> <span id="vStep2Title">Карточка</span></div>
           <div class="opt-grid" id="vCardOpts"></div>
-          <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">Выбор окончательный — вернуться к шагу 1 нельзя</div>
+          <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px" data-i18n="vStep2Hint">Выбор окончательный — вернуться к шагу 1 нельзя</div>
         </div>
 
         <div class="step-block first hidden" id="vStep3">
-          <div class="step-label"><span class="step-num">3</span> Ключевая деталь процедуры</div>
+          <div class="step-label"><span class="step-num">3</span> <span data-i18n="vStep3Det">Ключевая деталь процедуры</span></div>
           <div class="opt-grid single" id="vDetOpts"></div>
-          <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px">После выбора сразу откроется итоговый разбор</div>
+          <div class="small muted" style="margin-top:8px;text-align:center;font-size:11.5px" data-i18n="vStep3Hint">После выбора сразу откроется итоговый разбор</div>
         </div>
 
         <div id="vFeedback" class="hidden"></div>
         <div id="vNextWrap" class="hidden" style="margin-top:12px">
-          <button class="btn full" onclick="nextVerdict()">Далее →</button>
+          <button class="btn full" onclick="nextVerdict()" data-i18n="nextBtn">Далее →</button>
         </div>
       </div>
     </div>
@@ -1055,56 +1056,54 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
     <!-- Mode 2: Express Cards Reflex Trainer (4-5 sec) -->
     <div id="verdictExpressView" class="hidden">
       <div class="cheat-back-bar">
-        <button class="cheat-back-btn" onclick="closeVerdictSubView()">← К выбору режима</button>
-        <span class="badge yel">Экспресс: карточки</span>
+        <button class="cheat-back-btn" onclick="closeVerdictSubView()" data-i18n="vBackMode">← К выбору режима</button>
+        <span class="badge yel" data-i18n="vhExpressTitle">Экспресс: карточки</span>
       </div>
 
       <!-- Express Setup Menu -->
       <div id="exMenu">
         <div class="card">
           <div class="row-nowrap" style="margin-bottom:6px">
-            <div class="title" style="margin:0">Экспресс: Карточки</div>
-            <span class="badge yel">52 признака</span>
+            <div class="title" style="margin:0" data-i18n="exTitle">Экспресс: Карточки</div>
+            <span class="badge yel" data-i18n="exBadgeCount">52 признака</span>
           </div>
-          <p class="small muted" style="margin:0 0 12px">
-            На экране вылетает только короткий признак нарушения — без сюжета и возобновления игры. Успейте выбрать карточку или оставить карман пустым!
-          </p>
+          <p class="small muted" style="margin:0 0 12px" data-i18n="exIntro">На экране вылетает только короткий признак нарушения — без сюжета и возобновления игры. Успейте выбрать карточку или оставить карман пустым!</p>
 
           <div class="ar-hud" style="margin-bottom:12px">
-            <div class="ar-pill"><b id="exStatBestAcc">—</b><span>лучшая точность</span></div>
-            <div class="ar-pill"><b id="exStatBestStreak">—</b><span>макс. серия</span></div>
-            <div class="ar-pill"><b id="exStatBestMs">—</b><span>лучш. реакция</span></div>
+            <div class="ar-pill"><b id="exStatBestAcc">—</b><span data-i18n="exStatAcc">лучшая точность</span></div>
+            <div class="ar-pill"><b id="exStatBestStreak">—</b><span data-i18n="exStatStreak">макс. серия</span></div>
+            <div class="ar-pill"><b id="exStatBestMs">—</b><span data-i18n="exStatMs">лучш. реакция</span></div>
           </div>
 
-          <div class="step-label" style="margin-top:4px">Время на ответ</div>
+          <div class="step-label" style="margin-top:4px" data-i18n="exTimeLbl">Время на ответ</div>
           <div class="ex-seg" id="exTimeSeg">
-            <button data-sec="4" onclick="setExTime(4)">4 сек · жёстко</button>
-            <button data-sec="5" class="on" onclick="setExTime(5)">5 сек · база</button>
-            <button data-sec="0" onclick="setExTime(0)">Без таймера</button>
+            <button data-sec="4" onclick="setExTime(4)" data-i18n="exTime4">4 сек · жёстко</button>
+            <button data-sec="5" class="on" onclick="setExTime(5)" data-i18n="exTime5">5 сек · база</button>
+            <button data-sec="0" onclick="setExTime(0)" data-i18n="exTime0">Без таймера</button>
           </div>
 
-          <div class="step-label" style="margin-top:4px">Набор признаков</div>
+          <div class="step-label" style="margin-top:4px" data-i18n="exDeckLbl">Набор признаков</div>
           <div class="pills" id="exDeckPills" style="margin-bottom:12px">
-            <button class="pill active" onclick="setExDeck('all',this)">Все (52)</button>
-            <button class="pill" onclick="setExDeck('downgrade',this)">Понижения ЛЯВЗГ/СПА (22)</button>
-            <button class="pill" onclick="setExDeck('fouls',this)">Фолы и рука (20)</button>
-            <button class="pill" onclick="setExDeck('ifab',this)">Стандарты и IFAB 2026/27 (18)</button>
+            <button class="pill active" onclick="setExDeck('all',this)" data-i18n="exDeckAll">Все (52)</button>
+            <button class="pill" onclick="setExDeck('downgrade',this)" data-i18n="exDeckDg">Понижения ЛЯВЗГ/СПА (22)</button>
+            <button class="pill" onclick="setExDeck('fouls',this)" data-i18n="exDeckFouls">Фолы и рука (20)</button>
+            <button class="pill" onclick="setExDeck('ifab',this)" data-i18n="exDeckIfab">Стандарты и IFAB 2026/27 (18)</button>
           </div>
 
           <button class="match-pick-card" style="border-color:var(--accent);background:var(--accent-bg)" onclick="startExpress('blitz')">
             <div class="row-nowrap" style="margin-bottom:4px">
-              <b>⚡ Серия · 15 карточек</b>
+              <b data-i18n="exBlitzTitle">⚡ Серия · 15 карточек</b>
               <span class="badge green" id="exLaunchTimeBadge">5 сек / шт.</span>
             </div>
-            <div class="small muted">Случайная подборка на рефлекс + мгновенный разбор ошибок и повтор промахов в конце.</div>
+            <div class="small muted" data-i18n="exBlitzSub">Случайная подборка на рефлекс + мгновенный разбор ошибок и повтор промахов в конце.</div>
           </button>
 
           <button class="match-pick-card" onclick="startExpress('survival')">
             <div class="row-nowrap" style="margin-bottom:4px">
-              <b>🔥 Выживание · до 1-й ошибки</b>
-              <span class="badge red">На серию</span>
+              <b data-i18n="exSurvTitle">🔥 Выживание · до 1-й ошибки</b>
+              <span class="badge red" data-i18n="exSurvBadge">На серию</span>
             </div>
-            <div class="small muted">Бесконечный поток без права на промах — проверьте, сколько решений подряд возьмёте на автомате.</div>
+            <div class="small muted" data-i18n="exSurvSub">Бесконечный поток без права на промах — проверьте, сколько решений подряд возьмёте на автомате.</div>
           </button>
         </div>
       </div>
@@ -1112,9 +1111,9 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
       <!-- Express Active Play -->
       <div id="exPlay" class="hidden">
         <div class="ar-hud">
-          <div class="ar-pill"><b id="exProgLbl">1 / 15</b><span>карточка</span></div>
-          <div class="ar-pill"><b id="exStreakLbl" style="color:var(--yel)">0</b><span>серия</span></div>
-          <div class="ar-pill"><b id="exAccLbl" style="color:var(--accent-hi)">0 / 0</b><span>точно</span></div>
+          <div class="ar-pill"><b id="exProgLbl">1 / 15</b><span data-i18n="exCardLbl">карточка</span></div>
+          <div class="ar-pill"><b id="exStreakLbl" style="color:var(--yel)">0</b><span data-i18n="exStreakLbl">серия</span></div>
+          <div class="ar-pill"><b id="exAccLbl" style="color:var(--accent-hi)">0 / 0</b><span data-i18n="exAccLbl">точно</span></div>
         </div>
 
         <div class="card">
@@ -1135,15 +1134,15 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <div class="ex-actions" id="exActions">
             <button class="ex-btn none" data-card="none" onclick="answerExpress('none')">
               <span class="ex-card-glyph">—</span>
-              <span>Без карточки</span>
+              <span data-i18n="exBtnNone">Без карточки</span>
             </button>
             <button class="ex-btn yel" data-card="yellow" onclick="answerExpress('yellow')">
               <span class="ex-card-glyph"></span>
-              <span>Жёлтая</span>
+              <span data-i18n="exBtnYel">Жёлтая</span>
             </button>
             <button class="ex-btn red" data-card="red" onclick="answerExpress('red')">
               <span class="ex-card-glyph"></span>
-              <span>Красная</span>
+              <span data-i18n="exBtnRed">Красная</span>
             </button>
           </div>
 
@@ -1155,7 +1154,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           </div>
         </div>
 
-        <button class="btn ghost full sm" onclick="exitExpress()">Завершить и вернуться к настройкам</button>
+        <button class="btn ghost full sm" onclick="exitExpress()" data-i18n="exQuitBtn">Завершить и вернуться к настройкам</button>
       </div>
 
       <!-- Express Summary -->
@@ -1165,18 +1164,18 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           <div class="grade-big" id="exSumBig">93%</div>
           <div class="title" id="exSumTitle">Отличная реакция на карточку!</div>
           <div class="stats-grid" style="margin-top:12px">
-            <div class="stat-box"><b id="exSumOk">14/15</b><span>точно</span></div>
-            <div class="stat-box"><b id="exSumStreak">9</b><span>макс. серия</span></div>
-            <div class="stat-box"><b id="exSumAvg">1.6 с</b><span>ср. реакция</span></div>
+            <div class="stat-box"><b id="exSumOk">14/15</b><span data-i18n="exAccLbl">точно</span></div>
+            <div class="stat-box"><b id="exSumStreak">9</b><span data-i18n="exStatStreak">макс. серия</span></div>
+            <div class="stat-box"><b id="exSumAvg">1.6 с</b><span data-i18n="arSumAvg">ср. реакция</span></div>
           </div>
           <button class="btn full hidden" id="exRetryWrongsBtn" style="margin-bottom:8px" onclick="retryExpressWrongs()">Повторить ошибки</button>
           <div class="row-nowrap" style="gap:8px">
-            <button class="btn sec" style="flex:1" onclick="exitExpress()">Настройки</button>
-            <button class="btn" style="flex:1" onclick="replayExpress()">Ещё серия →</button>
+            <button class="btn sec" style="flex:1" onclick="exitExpress()" data-i18n="exSettingsBtn">Настройки</button>
+            <button class="btn" style="flex:1" onclick="replayExpress()" data-i18n="exAgainBtn">Ещё серия →</button>
           </div>
         </div>
         <div class="card">
-          <div class="title" style="font-size:15px">Разбор серии</div>
+          <div class="title" style="font-size:15px" data-i18n="arLogTitle">Разбор серии</div>
           <div id="exSumLog"></div>
         </div>
       </div>
@@ -1188,52 +1187,52 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
     <div id="testMenu">
       <div class="card">
         <div class="row-nowrap" style="margin-bottom:8px">
-          <div class="title" style="margin:0">База тестов · <span id="qTotalCount">380</span></div>
+          <div class="title" style="margin:0" id="qBankTitle">База тестов · <span id="qTotalCount">380</span></div>
           <span class="badge green">IFAB 2026/27</span>
         </div>
         <div class="pills" id="qFilterPills">
-          <button class="pill active" onclick="setQFilter('all',this)">Все (380)</button>
-          <button class="pill" onclick="setQFilter('updated',this)">Новинки 2026/27</button>
-          <button class="pill" onclick="setQFilter('star',this)">Со звёздочкой ⭐</button>
-          <button class="pill" onclick="setQFilter('errors',this)">Мои ошибки</button>
-          <button class="pill" onclick="setQFilter('favs',this)">Избранное</button>
+          <button class="pill active" id="qPillAll" onclick="setQFilter('all',this)">Все (380)</button>
+          <button class="pill" onclick="setQFilter('updated',this)" data-i18n="qPillUpd">Новинки 2026/27</button>
+          <button class="pill" onclick="setQFilter('star',this)" data-i18n="qPillStar">Со звёздочкой ⭐</button>
+          <button class="pill" onclick="setQFilter('errors',this)" data-i18n="qPillErr">Мои ошибки</button>
+          <button class="pill" onclick="setQFilter('favs',this)" data-i18n="qPillFav">Избранное</button>
         </div>
 
-        <div class="step-label" style="margin-top:6px">Раздел Правил игры</div>
+        <div class="step-label" style="margin-top:6px" data-i18n="qSecLbl">Раздел Правил игры</div>
         <select id="qCatSelect" class="field" onchange="updatePoolCount()"></select>
 
         <div class="row-nowrap" style="gap:8px;margin-top:10px;align-items:flex-end">
           <div style="flex:1;min-width:0">
-            <div class="step-label" style="margin-top:0">Режим</div>
+            <div class="step-label" style="margin-top:0" data-i18n="qModeLbl">Режим</div>
             <select id="qModeSelect" class="field">
-              <option value="learn">Обучение (ответ сразу)</option>
-              <option value="exam">Экзамен (20 вопр., 20 мин)</option>
+              <option value="learn" data-i18n="qModeLearn">Обучение (ответ сразу)</option>
+              <option value="exam" data-i18n="qModeExam">Экзамен (20 вопр., 20 мин)</option>
             </select>
           </div>
           <div style="width:94px;flex:0 0 94px">
-            <div class="step-label" style="margin-top:0">Кол-во</div>
+            <div class="step-label" style="margin-top:0" data-i18n="qCntLbl">Кол-во</div>
             <select id="qCountSelect" class="field">
               <option value="15">15</option>
               <option value="20" selected>20</option>
               <option value="40">40</option>
-              <option value="all">Все</option>
+              <option value="all" data-i18n="all">Все</option>
             </select>
           </div>
         </div>
 
         <div class="row-nowrap" style="margin-top:10px">
           <label class="small muted" style="display:flex;align-items:center;gap:6px;margin:0">
-            <input type="checkbox" id="qShuffle" checked> Перемешать вопросы
+            <input type="checkbox" id="qShuffle" checked> <span data-i18n="qShufLbl">Перемешать вопросы</span>
           </label>
           <span class="small muted" id="qPoolInfo" style="white-space:nowrap">Доступно: 380</span>
         </div>
 
-        <button class="btn full" style="margin-top:12px" onclick="startTest()">Начать тренировку</button>
+        <button class="btn full" style="margin-top:12px" onclick="startTest()" data-i18n="qStartBtn">Начать тренировку</button>
 
         <div class="divider"></div>
         <div class="row-nowrap" style="gap:6px">
           <input type="number" id="qJumpNum" class="field" style="flex:1;min-width:0" min="1" max="380" placeholder="Открыть вопрос № 1–380">
-          <button class="btn sec sm" onclick="jumpToQuestion()">Открыть</button>
+          <button class="btn sec sm" onclick="jumpToQuestion()" data-i18n="qOpenBtn">Открыть</button>
         </div>
       </div>
     </div>
@@ -1241,7 +1240,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
     <div id="testRunner" class="hidden">
       <div class="card">
         <div class="row-nowrap" style="margin-bottom:6px">
-          <button class="btn ghost sm" onclick="exitTest()">← Фильтры</button>
+          <button class="btn ghost sm" onclick="exitTest()" data-i18n="qBackFilters">← Фильтры</button>
           <div class="hud-group">
             <span class="timer-pill hidden" id="examTimerPill">20:00</span>
             <button class="chip-btn" id="qFavBtn" onclick="toggleFavCurrent()">☆ В избранное</button>
@@ -1259,7 +1258,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
         <div id="qExplainWrap" class="hidden"></div>
 
         <div class="row-nowrap" style="gap:8px;margin-top:12px">
-          <button class="btn sec" style="flex:1" onclick="skipQ()">Пропустить</button>
+          <button class="btn sec" style="flex:1" onclick="skipQ()" data-i18n="qSkipBtn">Пропустить</button>
           <button class="btn" style="flex:2" id="qNextBtn" onclick="nextQ()" disabled>Далее →</button>
         </div>
       </div>
@@ -1272,17 +1271,17 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
         <div class="title" id="sumTitle">Тренировка завершена</div>
         <p class="small muted" id="sumSub"></p>
         <div class="stats-grid" style="margin-top:12px">
-          <div class="stat-box"><b id="sumOk">0</b><span>верно</span></div>
-          <div class="stat-box"><b id="sumBad">0</b><span>ошибки</span></div>
-          <div class="stat-box"><b id="sumSkip">0</b><span>пропуск</span></div>
+          <div class="stat-box"><b id="sumOk">0</b><span data-i18n="qSumOk">верно</span></div>
+          <div class="stat-box"><b id="sumBad">0</b><span data-i18n="qSumBad">ошибки</span></div>
+          <div class="stat-box"><b id="sumSkip">0</b><span data-i18n="qSumSkip">пропуск</span></div>
         </div>
         <div class="row-nowrap" style="gap:8px;margin-top:10px">
-          <button class="btn sec" style="flex:1" onclick="exitTest()">К фильтрам</button>
-          <button class="btn" style="flex:1" onclick="reviewTestErrors()">Ошибки</button>
+          <button class="btn sec" style="flex:1" onclick="exitTest()" data-i18n="qSumFilters">К фильтрам</button>
+          <button class="btn" style="flex:1" onclick="reviewTestErrors()" data-i18n="qSumErrBtn">Ошибки</button>
         </div>
       </div>
       <div class="card" id="sumReviewCard">
-        <div class="title" style="font-size:15px">Разбор ошибок в попытке</div>
+        <div class="title" style="font-size:15px" data-i18n="qSumReviewTitle">Разбор ошибок в попытке</div>
         <div id="sumReviewList"></div>
       </div>
     </div>
@@ -1293,12 +1292,12 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
     <!-- Hub View (2x3 Soft Tiles + Wide Match Management Card) -->
     <div id="cheatsHub">
       <div class="menu-head">
-        <h1>Шпаргалки арбитра</h1>
-        <span>7 разделов · IFAB 2026/27</span>
+        <h1 data-i18n="chTitle">Шпаргалки арбитра</h1>
+        <span data-i18n="chSub">7 разделов · IFAB 2026/27</span>
       </div>
 
       <div class="cheat-hub-grid">
-        <button class="cheat-tile" onclick="openCheat('new2026')">
+        <button class="cheat-tile" data-cheat="new2026" onclick="openCheat('new2026')">
           <div class="tile-head">
             <div class="tile-ico yel">
               <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.2L22 9.2l-5 4.9 1.2 7L12 17.8 5.8 21.1 7 14.1 2 9.2l7.1-1z"/></svg>
@@ -1311,7 +1310,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           </div>
         </button>
 
-        <button class="cheat-tile" onclick="openCheat('restarts')">
+        <button class="cheat-tile" data-cheat="restarts" onclick="openCheat('restarts')">
           <div class="tile-head">
             <div class="tile-ico">
               <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
@@ -1324,7 +1323,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           </div>
         </button>
 
-        <button class="cheat-tile" onclick="openCheat('fouls')">
+        <button class="cheat-tile" data-cheat="fouls" onclick="openCheat('fouls')">
           <div class="tile-head">
             <div class="tile-ico">
               <svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 8h4"/></svg>
@@ -1337,7 +1336,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           </div>
         </button>
 
-        <button class="cheat-tile" onclick="openCheat('penalty')">
+        <button class="cheat-tile" data-cheat="penalty" onclick="openCheat('penalty')">
           <div class="tile-head">
             <div class="tile-ico">
               <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="14" r="1.5" fill="currentColor"/><path d="M8 5v4h8V5"/></svg>
@@ -1350,7 +1349,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           </div>
         </button>
 
-        <button class="cheat-tile" onclick="openCheat('numbers')">
+        <button class="cheat-tile" data-cheat="numbers" onclick="openCheat('numbers')">
           <div class="tile-head">
             <div class="tile-ico">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
@@ -1363,7 +1362,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
           </div>
         </button>
 
-        <button class="cheat-tile" onclick="openCheat('varproto')">
+        <button class="cheat-tile" data-cheat="varproto" onclick="openCheat('varproto')">
           <div class="tile-head">
             <div class="tile-ico">
               <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
@@ -1378,7 +1377,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
       </div>
 
       <!-- Wide Full-Width Card: Match Management -->
-      <button class="cheat-wide" onclick="openCheat('management')">
+      <button class="cheat-wide" data-cheat="management" onclick="openCheat('management')">
         <div class="tile-ico">
           <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
         </div>
@@ -1396,7 +1395,7 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
     <!-- Detail View (Back button to Hub, no top tabs!) -->
     <div id="cheatsDetail" class="hidden">
       <div class="cheat-back-bar">
-        <button class="cheat-back-btn" onclick="closeCheatDetail()">← К шпаргалкам</button>
+        <button class="cheat-back-btn" onclick="closeCheatDetail()" data-i18n="chBack">← К шпаргалкам</button>
         <span class="badge green" id="cheatSectionBadge">Справочник</span>
       </div>
       <div class="card">
@@ -1409,28 +1408,28 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
   <!-- ==================== TAB 5: СТАТИСТИКА ==================== -->
   <section id="tab-stats" class="hidden">
     <div class="stats-grid">
-      <div class="stat-box"><b id="stVar">0/100</b><span>2D ВАР</span></div>
-      <div class="stat-box"><b id="stVerdict">0/70</b><span>Вердикт</span></div>
-      <div class="stat-box"><b id="stTests">0%</b><span>Точность тестов</span></div>
+      <div class="stat-box"><b id="stVar">0/100</b><span data-i18n="stVar">2.5D ВАР</span></div>
+      <div class="stat-box"><b id="stVerdict">0/70</b><span data-i18n="stVerdict">Вердикт</span></div>
+      <div class="stat-box"><b id="stTests">0%</b><span data-i18n="stTests">Точность тестов</span></div>
     </div>
 
     <div class="card">
       <div class="row-nowrap" style="margin-bottom:8px">
-        <div class="title" style="margin:0;font-size:15px">Ошибки в тестах (<span id="stErrCount">0</span>)</div>
-        <button class="btn sm" onclick="startErrorsFromStats()">Разобрать</button>
+        <div class="title" style="margin:0;font-size:15px" id="stErrHeading">Ошибки в тестах (<span id="stErrCount">0</span>)</div>
+        <button class="btn sm" onclick="startErrorsFromStats()" data-i18n="errStripBtn">Разобрать</button>
       </div>
       <div id="stErrList" class="small muted">Ошибок пока нет — отличная форма.</div>
     </div>
 
     <div class="comm-card">
-      <div class="comm-title">Сообщество и обратная связь</div>
+      <div class="comm-title" data-i18n="stCommTitle">Сообщество и обратная связь</div>
       <a class="comm-btn tg" href="https://t.me/ya_arbitr" target="_blank" rel="noopener noreferrer">
         <span class="comm-ico">
           <svg viewBox="0 0 24 24"><path d="M21 5L2 12.5l7 2.5 2 6 3.5-4 5 3.5L21 5z"/><path d="M9 15l12-10"/></svg>
         </span>
         <span class="comm-info">
-          <b>Беседа арбитров в Telegram</b>
-          <small>t.me/ya_arbitr · обсуждение вопросов и эпизодов</small>
+          <b data-i18n="stTgTitle">Беседа арбитров в Telegram</b>
+          <small data-i18n="stTgSub">t.me/ya_arbitr · обсуждение вопросов и эпизодов</small>
         </span>
         <span class="menu-arrow">›</span>
       </a>
@@ -1440,27 +1439,34 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
             <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
           </span>
           <span class="comm-info">
-            <b>Обратная связь</b>
-            <small>x@8075.ru · ошибки, идеи, предложения</small>
+            <b data-i18n="stMailTitle">Обратная связь</b>
+            <small data-i18n="stMailSub">x@8075.ru · ошибки, идеи, предложения</small>
           </span>
         </a>
-        <button class="copy-btn" type="button" onclick="copyEmail()">Копир.</button>
+        <button class="copy-btn" type="button" onclick="copyEmail()" data-i18n="stCopy">Копир.</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="title" style="font-size:15px">Данные и резервная копия</div>
-      <p class="small muted" style="margin:0 0 10px">Прогресс хранится только на этом устройстве. Можно сохранить резервную копию в JSON или сбросить статистику.</p>
+      <div class="title" style="font-size:15px">Язык / Language / Sprache</div>
+      <div class="lang-seg" id="statsLangSeg">
+        <button data-l="ru" class="on" onclick="setLanguage('ru')">🇷🇺 Русский</button>
+        <button data-l="en" onclick="setLanguage('en')">🇬🇧 English</button>
+        <button data-l="de" onclick="setLanguage('de')">🇩🇪 Deutsch</button>
+      </div>
+      <div class="divider"></div>
+      <div class="title" style="font-size:15px" data-i18n="stDataTitle">Данные и резервная копия</div>
+      <p class="small muted" style="margin:0 0 10px" data-i18n="stDataSub">Прогресс хранится только на этом устройстве. Можно сохранить резервную копию в JSON или сбросить статистику.</p>
       <div class="row-nowrap" style="gap:6px">
-        <button class="btn sec sm" style="flex:1" onclick="exportData()">Экспорт</button>
-        <button class="btn sec sm" style="flex:1" onclick="document.getElementById('impFile').click()">Импорт</button>
-        <button class="btn danger sm" onclick="resetProgress()">Сброс</button>
+        <button class="btn sec sm" style="flex:1" onclick="exportData()" data-i18n="stExport">Экспорт</button>
+        <button class="btn sec sm" style="flex:1" onclick="document.getElementById('impFile').click()" data-i18n="stImport">Импорт</button>
+        <button class="btn danger sm" onclick="resetProgress()" data-i18n="stReset">Сброс</button>
       </div>
       <input type="file" id="impFile" accept="application/json" class="hidden" onchange="importData(event)">
       <div class="divider"></div>
       <div class="row-nowrap small muted">
-        <span>Я — Арбитр · v1.0.8</span>
-        <a href="privacy.html" style="color:var(--accent-hi);text-decoration:none;font-weight:600;white-space:nowrap">Политика конфиденциальности</a>
+        <span id="appVerFoot">Я — Арбитр · v1.1.0</span>
+        <a href="privacy.html" id="privacyLink" style="color:var(--accent-hi);text-decoration:none;font-weight:600;white-space:nowrap" data-i18n="stPrivacy">Политика конфиденциальности</a>
       </div>
     </div>
   </section>
@@ -1471,34 +1477,38 @@ canvas#pitch,canvas#livePitch,canvas#arPitch{display:block;width:100%;height:aut
   <div class="nav-in">
     <button class="nav-btn" data-tab="var" onclick="switchTab('var')">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2.5L10 14z"/></svg>
-      ВАР / Матч
+      <span data-i18n="navVar">ВАР / Матч</span>
     </button>
     <button class="nav-btn" data-tab="verdict" onclick="switchTab('verdict')">
       <svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
-      Вердикт
+      <span data-i18n="navVerdict">Вердикт</span>
     </button>
     <button class="nav-btn" data-tab="tests" onclick="switchTab('tests')">
       <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
-      Тесты
+      <span data-i18n="navTests">Тесты</span>
     </button>
     <button class="nav-btn" data-tab="cheats" onclick="switchTab('cheats')">
       <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
-      Шпаргалки
+      <span data-i18n="navCheats">Шпаргалки</span>
     </button>
     <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
       <svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg>
-      Статистика
+      <span data-i18n="navStats">Статистика</span>
     </button>
   </div>
 </nav>
 <div id="toast" class="toast hidden"></div>
 
+<script src="i18n.js"></script>
 <script src="questions.js"></script>
+<script src="questions-en.js"></script>
+<script src="questions-de.js"></script>
 <script src="var-data.js"></script>
 <script>
 "use strict";
 const STORE_KEY = "ya_arbitr_v1_state";
 const DEFAULT_STATE = {
+  lang: "ru",
   theme: "dark",
   sound: true,
   bestLiveGrade: 0,
@@ -1563,7 +1573,7 @@ function toggleSound(){
   state.sound = !state.sound;
   applySoundUI(); saveState();
   if(state.sound) playWhistle("short");
-  toast(state.sound ? "Звук свистка включён" : "Звук выключен");
+  toast(state.sound ? T("soundOnToast") : T("soundOffToast"));
 }
 
 function loadState(){
@@ -1576,6 +1586,255 @@ function loadState(){
 }
 let state = loadState();
 function saveState(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+
+/* =========================================================
+   TRILINGUAL LOCALIZATION ENGINE (RU / EN / DE · IFAB 2026/27)
+   ========================================================= */
+function L(){
+  const l = state && state.lang;
+  return (l === "en" || l === "de") ? l : "ru";
+}
+function T(key, vars){
+  const pack = window.I18N && window.I18N.UI;
+  let str = (pack && pack[L()] && pack[L()][key] != null)
+    ? pack[L()][key]
+    : (pack && pack.ru && pack.ru[key] != null ? pack.ru[key] : key);
+  if(vars){
+    for(const [k, v] of Object.entries(vars)){
+      str = str.split("{" + k + "}").join(String(v));
+    }
+  }
+  return str;
+}
+function TR(ruVal){
+  if(ruVal == null) return "";
+  const l = L();
+  if(l === "ru") return String(ruVal);
+  const map = window.I18N && window.I18N.TERMS && window.I18N.TERMS[l];
+  return (map && map[ruVal] != null) ? map[ruVal] : String(ruVal);
+}
+function TR_CARD(ruCard){ return TR(shortCard(ruCard)); }
+function TR_PROTO(ruProto){
+  if(L() === "ru") return shortProto(ruProto);
+  return TR(ruProto);
+}
+
+function getQuestionsList(){
+  const l = L();
+  if(l === "en" && Array.isArray(window.QUESTIONS_EN) && window.QUESTIONS_EN.length) return window.QUESTIONS_EN;
+  if(l === "de" && Array.isArray(window.QUESTIONS_DE) && window.QUESTIONS_DE.length) return window.QUESTIONS_DE;
+  return window.QUESTIONS || [];
+}
+
+function getVarEpLoc(ep){
+  if(!ep) return ep;
+  const l = L();
+  if(l === "ru" || !window.I18N || !window.I18N.VAR_BASE || !window.I18N.VAR_BASE[l]) return ep;
+  const baseId = String(((ep.id - 1) % 25) + 1);
+  const blk = Math.floor((ep.id - 1) / 25);
+  const row = window.I18N.VAR_BASE[l][baseId];
+  if(!row) return ep;
+  const suf = (window.I18N.VAR_SUFFIX[l] && window.I18N.VAR_SUFFIX[l][blk]) || "";
+  const tag = (window.I18N.VAR_TAG[l] && window.I18N.VAR_TAG[l][blk]) || ep.tag;
+  return {
+    title: row[0] + suf,
+    desc: row[1],
+    blindFact: row[2],
+    law: row[3],
+    explain: row[4],
+    cat: TR(ep.cat),
+    tag
+  };
+}
+
+function getLiveFb(){
+  const l = L();
+  if(l !== "ru" && window.I18N && window.I18N.LIVE && window.I18N.LIVE[l]) return window.I18N.LIVE[l].fb;
+  return {
+    earlyTitle: "Слишком ранний свисток!",
+    earlyBody: "Вы свистнули до фактического контакта или истечения лимита времени. В реальном матче важно дождаться самого нарушения.",
+    earlyLog: "Свисток слишком рано",
+    advKillTitle: "Сорвано преимущество!",
+    advKillBody: "Вы остановили игру свистком, хотя атакующий устоял и выходил на пустые ворота. Нужно было показать «Преимущество»!",
+    advKillLog: "Свисток вместо преимущества",
+    wrongWhTitle: "Ошибочный свисток!",
+    wrongWhLog: "Ошибочный свисток на чистом моменте",
+    advOkTitle: "Отличное преимущество!",
+    advOkLog: "Преимущество -> Гол",
+    advNoFoulTitle: "Здесь не было фола",
+    advNoFoulBody: "Преимущество показывается только при наличии нарушения. Здесь отбор/эпизод был чистым — достаточно «Играем».",
+    advNoFoulLog: "Лишнее преимущество",
+    needWhTitle: "Нужен был свисток!",
+    needWhPrefix: "В этой ситуации преимущество не работает — игру следовало остановить. ",
+    needWhLog: "Пропущен свисток",
+    playOkTitle: "Точно! Играем дальше",
+    playOkLog: "Чистый эпизод — верно",
+    playAdvTitle: "Атака продолжилась, но лучше жест «Преимущество»",
+    playAdvLog: "Игра продолжилась",
+    missTitle: "Пропущено нарушение!",
+    missLog: "Пропущен фол/нарушение",
+    folOkTitle: "Точный вердикт арбитра!",
+    folPartTitle: "Частично верно",
+    folPartLog: "Ошибка в деталях: {r} / {c}",
+    folBadTitle: "Неверное решение после свистка",
+    folBadLog: "Ошибка: {r} / {c}",
+    refSuffix: " (Эталон: {r} · {c})",
+    inspDelta: "{d} инспектор",
+    hotNote: "🔥 Накал на пределе — игроки спорят с каждым решением!",
+    pressNote: "⚠️ После прошлого эпизода трибуны и скамейка давят на вас.",
+    v86: "Уровень ФИФА / РПЛ — блестящее судейство!",
+    v82: "Уверенная работа — матч под полным контролем",
+    v78: "Хороший матч, но есть шероховатости",
+    vLow: "Нужна дополнительная практика"
+  };
+}
+
+function getLiveEpLoc(ep){
+  const l = L();
+  if(l !== "ru" && window.I18N && window.I18N.LIVE && window.I18N.LIVE[l]){
+    const row = window.I18N.LIVE[l].episodes[ep.mode];
+    if(row) return {title: row[0], context: row[1], law: row[2], explain: row[3]};
+  }
+  return {title: ep.title, context: ep.context, law: ep.law, explain: ep.explain};
+}
+
+function getArLoc(ep){
+  const l = L();
+  if(l !== "ru" && window.I18N && window.I18N.AR && window.I18N.AR[l]){
+    const row = window.I18N.AR[l][ep.mode];
+    if(row) return {hint: row[0], title: row[1], law: row[2], explain: row[3]};
+  }
+  return {hint: ep.hint, title: ep.title, law: ep.law, explain: ep.explain};
+}
+
+function getVerdictLoc(item){
+  const l = L();
+  if(l !== "ru" && window.I18N && window.I18N.VERDICTS && window.I18N.VERDICTS[l]){
+    const row = window.I18N.VERDICTS[l][String(item.id)];
+    if(row) return {text: row[0], detail: row[1], law: row[2], cat: TR(item.cat)};
+  }
+  return {text: item.text, detail: item.detail, law: item.law, cat: item.cat};
+}
+
+function getExpressLoc(item){
+  const l = L();
+  if(l !== "ru" && window.I18N && window.I18N.EXPRESS && window.I18N.EXPRESS[l]){
+    const row = window.I18N.EXPRESS[l][String(item.id)];
+    if(row) return {main: row[0], sub: row[1], law: row[2], explain: row[3]};
+  }
+  return {main: item.main, sub: item.sub, law: item.law, explain: item.explain};
+}
+
+function getExCardLabel(code){
+  if(code === "none") return T("exBtnNone");
+  if(code === "yellow") return TR("🟨 Жёлтая карточка");
+  if(code === "red") return TR("🟥 Прямая красная");
+  return code;
+}
+
+const CHEAT_HUB_RU = [
+  {id:"new2026",name:"Новинки IFAB",sub:"Таймеры и правки",stat:"2026/27"},
+  {id:"restarts",name:"Возобновления",sub:"Гол, офсайд, дистанц.",stat:"Пр. 8–17"},
+  {id:"fouls",name:"Фолы и рука",sub:"ЛЯВЗГ, СПА, подмышка",stat:"Пр. 12"},
+  {id:"penalty",name:"11-метровый",sub:"Сход, вход, 2 касания",stat:"Пр. 14"},
+  {id:"numbers",name:"Цифры и таймеры",sub:"8/5/10 сек, метры",stat:"На поле"},
+  {id:"varproto",name:"Протокол ВАР",sub:"4 базовых + 2026/27",stat:"ВАР"},
+  {id:"management",name:"Управление матчем",sub:"Планка фолов, диалог с капитаном, гашение конфликтов и 80–90+'",stat:"Менеджмент игры"}
+];
+
+function applyCheatHubLang(){
+  const l = L();
+  const list = (l !== "ru" && window.I18N && window.I18N.CHEATS && window.I18N.CHEATS[l])
+    ? window.I18N.CHEATS[l].hub
+    : CHEAT_HUB_RU;
+  list.forEach(item => {
+    const el = document.querySelector(`[data-cheat="${item.id}"]`);
+    if(!el) return;
+    if(item.id === "management"){
+      const n = el.querySelector(".menu-name"), s = el.querySelector(".menu-sub"), b = el.querySelector(".badge");
+      if(n) n.textContent = item.name;
+      if(s) s.textContent = item.sub;
+      if(b) b.textContent = item.stat;
+    } else {
+      const n = el.querySelector(".tile-name"), s = el.querySelector(".tile-sub"), st = el.querySelector(".tile-stat");
+      if(n) n.textContent = item.name;
+      if(s) s.textContent = item.sub;
+      if(st) st.textContent = item.stat;
+    }
+  });
+}
+
+function applyLanguage(showToastMsg){
+  const l = L();
+  document.documentElement.lang = l;
+  document.title = T("appTitle");
+  const lb = document.getElementById("langBtn");
+  if(lb) lb.textContent = l.toUpperCase();
+  document.querySelectorAll("#statsLangSeg button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = T(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => {
+    el.innerHTML = T(el.dataset.i18nHtml);
+  });
+
+  // Update footer version & privacy link with ?lang=
+  const vf = document.getElementById("appVerFoot");
+  if(vf) vf.textContent = `${T("appTitle")} · v1.1.0`;
+  const pl = document.getElementById("privacyLink");
+  if(pl) pl.href = `privacy.html?lang=${l}`;
+
+  // Update dynamic theme/toggle buttons
+  applyTheme();
+  const vb = document.getElementById("varBlindBtn");
+  if(vb) vb.textContent = varBlind ? T("blindOn") : T("blindOff");
+  updateLinesBtn();
+  const vt = document.getElementById("vTimerBtn");
+  if(vt) vt.textContent = vTimerOn ? T("vTimerOn") : T("vTimerOff");
+  const vh = document.getElementById("vHardBtn");
+  if(vh) vh.textContent = vHard ? T("vHardOn") : T("vHardOff");
+
+  applyCheatHubLang();
+  initVarCats();
+  initTestsUI();
+  renderHome();
+  renderVerdictHub();
+  renderExpressMenuStats();
+  renderArMenu();
+  renderStats();
+
+  // Refresh active view cleanly if user switched language inside a tab!
+  if(activeTab === "var") loadVarEpisode(true);
+  if(activeTab === "verdict"){
+    const cv = document.getElementById("verdictCasesView");
+    const ev = document.getElementById("verdictExpressView");
+    if(cv && !cv.classList.contains("hidden")) renderVerdict(false);
+    if(ev && !ev.classList.contains("hidden") && exState) showExpressCard();
+  }
+  if(activeTab === "tests" && session) exitTest();
+  if(activeTab === "cheats"){
+    const cd = document.getElementById("cheatsDetail");
+    if(cd && !cd.classList.contains("hidden")) renderCheatDetail();
+  }
+  if(activeTab === "live" && liveMatch) quitLiveMatch();
+  if(activeTab === "ar" && arState) quitArSeries();
+
+  if(showToastMsg) toast(T("langToast"));
+}
+
+function setLanguage(lang){
+  if(lang !== "ru" && lang !== "en" && lang !== "de") lang = "ru";
+  state.lang = lang;
+  saveState();
+  applyLanguage(true);
+}
+function cycleLanguage(){
+  const order = ["ru", "en", "de"];
+  const next = order[(order.indexOf(L()) + 1) % order.length];
+  setLanguage(next);
+}
+
 
 function esc(s){
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1620,10 +1879,10 @@ function fallbackCopy(txt, msg){
   }catch(e){ toast(txt); }
 }
 function copyEmail(){
-  copyText("x@8075.ru", "Почта x@8075.ru скопирована");
+  copyText("x@8075.ru", T("copyMailToast"));
 }
 function openTelegramChat(prefill){
-  if(prefill) copyText(prefill, "Текст скопирован — вставьте его в беседу");
+  if(prefill) copyText(prefill, T("copyTgToast"));
   setTimeout(() => { window.open("https://t.me/ya_arbitr", "_blank", "noopener,noreferrer"); }, 180);
 }
 function discussCurrentQ(){
@@ -1656,7 +1915,7 @@ function revealStep(id){
 /* Theme */
 function applyTheme(){
   document.documentElement.setAttribute("data-theme", state.theme);
-  document.getElementById("themeBtn").textContent = state.theme === "dark" ? "Светлая" : "Тёмная";
+  document.getElementById("themeBtn").textContent = state.theme === "dark" ? T("themeLight") : T("themeDark");
 }
 function toggleTheme(){
   state.theme = state.theme === "dark" ? "light" : "dark";
@@ -1676,26 +1935,29 @@ function renderHome(){
 
   const varLen = (window.VAR_EPISODES || []).length || 100;
   const vdLen = VERDICTS.length || 70;
-  const qLen = (window.QUESTIONS || []).length || 380;
+  const qList = getQuestionsList();
+  const qLen = qList.length || 60;
+  const qIdSet = new Set(qList.map(x => x.id));
+  const tSolvedCur = tKeys.filter(id => qIdSet.has(Number(id))).length;
 
   document.getElementById("hmVarBadge").textContent = `${vOk}/${varLen}`;
   document.getElementById("hmVerdictBadge").textContent = `${vdOk}/${vdLen}`;
-  document.getElementById("hmTestsBadge").textContent = `${tKeys.length}/${qLen}`;
+  document.getElementById("hmTestsBadge").textContent = `${tSolvedCur}/${qLen}`;
   document.getElementById("hmVarBar").style.width = Math.min(100, (vOk / varLen) * 100) + "%";
   document.getElementById("hmVerdictBar").style.width = Math.min(100, (vdOk / vdLen) * 100) + "%";
-  document.getElementById("hmTestsBar").style.width = Math.min(100, (tKeys.length / qLen) * 100) + "%";
+  document.getElementById("hmTestsBar").style.width = Math.min(100, (tSolvedCur / qLen) * 100) + "%";
   document.getElementById("hmAccBadge").textContent = tAcc;
 
   const lb = document.getElementById("hmLiveBadge");
-  if(lb) lb.textContent = state.bestLiveGrade ? `Рекорд: ${state.bestLiveGrade.toFixed(1)}` : "LIVE · Инспектор";
+  if(lb) lb.textContent = state.bestLiveGrade ? T("tileLiveBest", {v: state.bestLiveGrade.toFixed(1)}) : T("tileLiveBadgeDef");
   const arb = document.getElementById("hmArBadge");
-  if(arb) arb.textContent = state.arBestAcc ? `${state.arBestAcc}%` : "Флаг / AR";
+  if(arb) arb.textContent = state.arBestAcc ? `${state.arBestAcc}%` : T("tileArBadgeDef");
 
   const errCnt = state.testErrors.length;
   const errCard = document.getElementById("hmErrCard");
   errCard.classList.toggle("hidden", errCnt === 0);
   if(errCnt > 0){
-    document.getElementById("hmErrText").textContent = `Вопросов для повторения: ${errCnt}`;
+    document.getElementById("hmErrText").textContent = T("errStripSub", {n: errCnt});
   }
 }
 
@@ -1767,7 +2029,7 @@ function switchTab(tab){
         cap.Plugins.App.exitApp();
       } else {
         lastBackPress = now;
-        toast("Нажмите «Назад» ещё раз для выхода");
+        toast(T("exitBackToast"));
       }
     });
   }
@@ -1813,7 +2075,7 @@ function pickOptions(pool, correct, count, seedBase){
 function initVarCats(){
   const cats = ["Все", ...Array.from(new Set(VAR_ALL.map(e => e.cat)))];
   const box = document.getElementById("varCats");
-  box.innerHTML = cats.map(c => `<button class="pill${c===varCat?' active':''}" onclick="selectVarCat('${esc(c)}')">${esc(c)}</button>`).join("");
+  box.innerHTML = cats.map(c => `<button class="pill${c===varCat?' active':''}" onclick="selectVarCat('${esc(c)}')">${esc(TR(c))}</button>`).join("");
 }
 function selectVarCat(c){
   varCat = c;
@@ -1825,7 +2087,7 @@ function selectVarCat(c){
 function toggleVarBlind(){
   varBlind = !varBlind;
   const b = document.getElementById("varBlindBtn");
-  b.textContent = varBlind ? "Вслепую: ВКЛ" : "Вслепую: ВЫКЛ";
+  b.textContent = varBlind ? T("blindOn") : T("blindOff");
   b.classList.toggle("on", varBlind);
   if(varBlind){ varLines = false; updateLinesBtn(); }
   loadVarEpisode(true);
@@ -1836,7 +2098,7 @@ function toggleVarLines(){
 }
 function updateLinesBtn(){
   const b = document.getElementById("varLinesBtn");
-  b.textContent = varLines ? "Линии ВАР: ВКЛ" : "Линии ВАР: ВЫКЛ";
+  b.textContent = varLines ? T("linesOn") : T("linesOff");
   b.classList.toggle("on", varLines);
 }
 function setVarCam(cam){
@@ -1847,8 +2109,8 @@ function setVarCam(cam){
   const ep = varFiltered[varIdx];
   if(ep){
     document.getElementById("varCamBadge").textContent = cam === "side"
-      ? "ВАР Зум ×2.4"
-      : (MIDFIELD_MODES.has(ep.mode) ? "ТВ · Центр →" : "ТВ · Штрафная →");
+      ? T("camBadgeZoom")
+      : (MIDFIELD_MODES.has(ep.mode) ? T("camBadgeMid") : T("camBadgeBox"));
   }
 }
 function updateCalibCanvasClass(){
@@ -1866,7 +2128,7 @@ function toggleCalib(){
     document.getElementById("varPlayBtn").textContent = "▶";
     document.getElementById("varPlayBtn").classList.remove("on");
     varUserLine = 0.56;
-    document.getElementById("calibHint").textContent = "Тяните синюю плоскость SAOT по плечу/колену защитника (рука не считается!)";
+    document.getElementById("calibHint").textContent = T("calibHintDef");
   }
   document.getElementById("varCalibBtn").classList.toggle("on", varCalibMode);
   document.getElementById("calibBar").classList.toggle("hidden", !varCalibMode);
@@ -1882,15 +2144,15 @@ function checkCalib(){
   const diff = Math.abs(varUserLine - targetNorm);
   // Arm trap extends slightly to the right (attacking direction) in offside scenes
   if(varUserLine > targetNorm + 0.022 && varUserLine < targetNorm + 0.085){
-    document.getElementById("calibHint").innerHTML = `<b style="color:#ff8484">Ловушка!</b> Вы поставили линию по вытянутой руке защитника — руки при офсайде не учитываются.`;
+    document.getElementById("calibHint").innerHTML = T("calibTrap");
     playWhistle("short");
     return;
   }
   const acc = Math.max(0, Math.round(100 - diff * 340));
   if(acc >= 88){
-    document.getElementById("calibHint").innerHTML = `<b style="color:#62d198">Точность ${acc}%!</b> Эталонная калибровка SAOT (±${Math.round(diff*150)} см).`;
+    document.getElementById("calibHint").innerHTML = T("calibGreat", {acc, cm: Math.round(diff*150)});
   } else {
-    document.getElementById("calibHint").innerHTML = `<b style="color:#e6b94c">Точность ${acc}%.</b> Зелёная плоскость показывает эталон по плечу защитника.`;
+    document.getElementById("calibHint").innerHTML = T("calibOk", {acc});
   }
 }
 
@@ -1954,23 +2216,24 @@ function loadVarEpisode(keepProg){
   const isOff = ep.mode.startsWith("offside");
   document.getElementById("varCalibBtn").classList.toggle("hidden", !isOff);
 
-  document.getElementById("varCounter").textContent = `Эпизод №${ep.id} (${varIdx+1}/${varFiltered.length})`;
-  document.getElementById("varMinute").textContent = `${ep.minute} · ${ep.cat}`;
-  document.getElementById("varTitle").textContent = ep.title;
-  document.getElementById("varDesc").textContent = ep.desc;
-  document.getElementById("varFactText").textContent = ep.blindFact;
+  const loc = getVarEpLoc(ep);
+  document.getElementById("varCounter").textContent = T("varEpLabel", {id: ep.id, i: varIdx+1, n: varFiltered.length});
+  document.getElementById("varMinute").textContent = `${ep.minute} · ${loc.cat}`;
+  document.getElementById("varTitle").textContent = loc.title;
+  document.getElementById("varDesc").textContent = loc.desc;
+  document.getElementById("varFactText").textContent = loc.blindFact;
   document.getElementById("varCamBadge").textContent = varCam === "side"
-    ? "ВАР Зум ×2.4"
-    : (MIDFIELD_MODES.has(ep.mode) ? "ТВ · Центр →" : "ТВ · Штрафная →");
+    ? T("camBadgeZoom")
+    : (MIDFIELD_MODES.has(ep.mode) ? T("camBadgeMid") : T("camBadgeBox"));
   document.getElementById("varHeaderInfo").classList.toggle("hidden", varBlind && !varConfirmed);
   document.getElementById("varBlindNotice").classList.toggle("hidden", !varBlind || varConfirmed);
 
   const resOpts = pickOptions(VAR_RES_POOL, ep.verdict.res, 4, ep.id);
   const protoOpts = pickOptions(VAR_PROTO_POOL, ep.verdict.var, 4, ep.id);
 
-  document.getElementById("varResOpts").innerHTML = resOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('res',this)">${esc(o)}</button>`).join("");
-  document.getElementById("varCardOpts").innerHTML = VAR_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('card',this)">${esc(shortCard(o))}</button>`).join("");
-  document.getElementById("varProtoOpts").innerHTML = protoOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('var',this)">${esc(shortProto(o))}</button>`).join("");
+  document.getElementById("varResOpts").innerHTML = resOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('res',this)">${esc(TR(o))}</button>`).join("");
+  document.getElementById("varCardOpts").innerHTML = VAR_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('card',this)">${esc(TR_CARD(o))}</button>`).join("");
+  document.getElementById("varProtoOpts").innerHTML = protoOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickVar('var',this)">${esc(TR_PROTO(o))}</button>`).join("");
 
   document.getElementById("varConfirmBtn").disabled = true;
   document.getElementById("varStep2").classList.toggle("hidden", !varSel.res && !varConfirmed);
@@ -2015,12 +2278,13 @@ function confirmVar(){
   state.varSolved[ep.id] = allOk;
   saveState();
 
+  const loc = getVarEpLoc(ep);
   const fb = document.getElementById("varFeedback");
   fb.className = "explain-box" + (allOk ? "" : " err");
-  fb.innerHTML = `<div class="explain-title">${allOk ? "Точный вердикт!" : "Есть расхождения с эталоном"} · ${esc(ep.law)}</div>` +
-    `<div>${esc(ep.explain)}</div>` +
-    `<div class="small muted" style="margin-top:6px">Эталон: <b>${esc(ep.verdict.res)}</b> · <b>${esc(ep.verdict.card)}</b> · <b>${esc(ep.verdict.var)}</b></div>` +
-    `<div class="discuss-link"><span class="small muted">Спорный момент?</span><button type="button" class="discuss-btn" onclick="discussCurrentVar()">Обсудить в Telegram →</button></div>`;
+  fb.innerHTML = `<div class="explain-title">${allOk ? T("varExact") : T("varDiff")} · ${esc(loc.law)}</div>` +
+    `<div>${esc(loc.explain)}</div>` +
+    `<div class="small muted" style="margin-top:6px">${T("refLabel")} <b>${esc(TR(ep.verdict.res))}</b> · <b>${esc(TR(ep.verdict.card))}</b> · <b>${esc(TR_PROTO(ep.verdict.var))}</b></div>` +
+    `<div class="discuss-link"><span class="small muted">${T("disputeMoment")}</span><button type="button" class="discuss-btn" onclick="discussCurrentVar()">${T("discussTg")}</button></div>`;
   fb.classList.remove("hidden");
   document.getElementById("varActions").classList.add("hidden");
   document.getElementById("varNextWrap").classList.remove("hidden");
@@ -2719,7 +2983,7 @@ function renderBroadcast25D(c, ep, t, opts){
   c.beginPath(); c.moveTo(0, 74); c.lineTo(W, 74); c.moveTo(0, 92); c.lineTo(W, 92); c.stroke();
   c.fillStyle = "rgba(255,255,255,.26)";
   c.font = "bold 8.5px system-ui"; c.textAlign = "center";
-  c.fillText("IFAB 2026/27   ·   Я — АРБИТР   ·   BROADCAST VAR SYSTEM   ·   IFAB 2026/27", W/2, 86);
+  c.fillText(L()==="ru" ? "IFAB 2026/27   ·   Я — АРБИТР   ·   BROADCAST VAR SYSTEM   ·   IFAB 2026/27" : TR("__LED__"), W/2, 86);
 
   // Outer pitch apron
   c.fillStyle = "#0e3822";
@@ -2873,13 +3137,14 @@ function renderBroadcast25D(c, ep, t, opts){
 
     // Ground label pill
     c.font = "bold 9.5px system-ui";
-    const tw = c.measureText(pl.tag).width + 10;
+    const tagTxt = TR(pl.tag);
+    const tw = c.measureText(tagTxt).width + 10;
     c.fillStyle = "rgba(8,18,13,.9)";
     c.fillRect(topP.x - tw/2, topP.y - 18, tw, 15);
     c.strokeStyle = pl.col; c.lineWidth = 1;
     c.strokeRect(topP.x - tw/2, topP.y - 18, tw, 15);
     c.fillStyle = pl.col; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText(pl.tag, topP.x, topP.y - 10.5);
+    c.fillText(tagTxt, topP.x, topP.y - 10.5);
     c.restore();
   }
 
@@ -3253,13 +3518,14 @@ function renderBroadcast25D(c, ep, t, opts){
     }
     if(imp.label && showLines && !isZoom){
       c.font = "bold 10px system-ui";
-      const tw = c.measureText(imp.label).width + 10;
+      const lblTxt = TR(imp.label);
+      const tw = c.measureText(lblTxt).width + 10;
       c.fillStyle = "rgba(8,18,13,.92)";
       c.fillRect(ix - tw/2, iy - 30*pt.sc, tw, 17);
       c.strokeStyle = imp.col; c.lineWidth = 1.2;
       c.strokeRect(ix - tw/2, iy - 30*pt.sc, tw, 17);
       c.fillStyle = imp.col; c.textAlign = "center"; c.textBaseline = "middle";
-      c.fillText(imp.label, ix, iy - 21.5*pt.sc);
+      c.fillText(lblTxt, ix, iy - 21.5*pt.sc);
     }
     c.restore();
   }
@@ -3287,7 +3553,7 @@ function renderBroadcast25D(c, ep, t, opts){
 
   if(timerPill){
     c.save();
-    const txt = `ТАЙМЕР: ${timerPill.sec} с / ${timerPill.lim} с`;
+    const txt = L()==="ru" ? `ТАЙМЕР: ${timerPill.sec} с / ${timerPill.lim} с` : TR("__TIMER__").replace("{sec}", timerPill.sec).replace("{lim}", timerPill.lim);
     c.font = "bold 13px system-ui";
     const tw = c.measureText(txt).width + 20;
     const px = 14, py = H - 38;
@@ -3449,7 +3715,10 @@ let liveMatch = null;
 let lvCanvas = null, lvCtx = null;
 
 function startLiveMatch(matchIdx){
-  const tpl = LIVE_MATCHES[matchIdx] || LIVE_MATCHES[0];
+  const base = LIVE_MATCHES[matchIdx] || LIVE_MATCHES[0];
+  const l = L();
+  const meta = (l !== "ru" && window.I18N && window.I18N.LIVE && window.I18N.LIVE[l]) ? window.I18N.LIVE[l].storyMeta[matchIdx] : null;
+  const tpl = meta ? Object.assign({}, base, meta) : base;
   launchLiveTemplate(tpl);
 }
 function launchLiveTemplate(tpl){
@@ -3559,7 +3828,9 @@ const EXTRA_RANDOM_EPISODES = [
 
 function startRandomLiveMatch(){
   // Pick 2 different random clubs
-  const teams = LIVE_TEAMS.slice().sort(() => Math.random() - 0.5);
+  const l = L();
+  const teamSrc = (l !== "ru" && window.I18N && window.I18N.LIVE && window.I18N.LIVE[l]) ? window.I18N.LIVE[l].teams : LIVE_TEAMS;
+  const teams = teamSrc.slice().sort(() => Math.random() - 0.5);
   const tH = teams[0], tA = teams[1];
   // Merge all 25 unique live episodes (16 from story matches + 9 extra)
   const pool = [...LIVE_MATCHES[0].episodes, ...LIVE_MATCHES[1].episodes, ...EXTRA_RANDOM_EPISODES];
@@ -3588,7 +3859,9 @@ function startRandomLiveMatch(){
   const tpl = {
     id: "random",
     home: tH[0], away: tA[0],
-    title: `Случайный матч: «${tH[1]}» — «${tA[1]}»`,
+    title: (l !== "ru" && window.I18N && window.I18N.LIVE && window.I18N.LIVE[l])
+      ? window.I18N.LIVE[l].randomTitle.replace("{h}", tH[1]).replace("{a}", tA[1])
+      : `Случайный матч: «${tH[1]}» — «${tA[1]}»`,
     episodes: picked
   };
   launchLiveTemplate(tpl);
@@ -3610,8 +3883,8 @@ function updateLiveHud(){
   if(!liveMatch) return;
   const ep = liveMatch.tpl.episodes[liveMatch.epIdx];
   document.getElementById("lvTeams").textContent = `${liveMatch.tpl.home} ${liveMatch.scoreH} : ${liveMatch.scoreA} ${liveMatch.tpl.away}`;
-  document.getElementById("lvMin").textContent = `${ep.min} · Эп. ${liveMatch.epIdx+1}/${liveMatch.tpl.episodes.length}`;
-  document.getElementById("lvGrade").textContent = `Инсп: ${liveMatch.grade.toFixed(1)}`;
+  document.getElementById("lvMin").textContent = T("liveEpShort", {m: ep.min, i: liveMatch.epIdx+1, n: liveMatch.tpl.episodes.length});
+  document.getElementById("lvGrade").textContent = T("liveInspLbl", {g: liveMatch.grade.toFixed(1)});
   const t = Math.max(15, Math.min(100, Math.round(liveMatch.temp)));
   const tf = document.getElementById("lvTempFill");
   tf.style.width = t + "%";
@@ -3629,13 +3902,14 @@ function loadLiveEpisode(){
   liveMatch.selCard = null;
   updateLiveHud();
 
+  const loc = getLiveEpLoc(ep);
   const ctxBox = document.getElementById("lvContext");
-  const fullCtx = (liveMatch.lastPressureNote ? liveMatch.lastPressureNote + " " : "") + ep.context;
+  const fullCtx = (liveMatch.lastPressureNote ? liveMatch.lastPressureNote + " " : "") + loc.context;
   ctxBox.textContent = fullCtx;
   ctxBox.classList.remove("hidden");
 
-  document.getElementById("lvStatusBadge").textContent = `Вводная · ${ep.title}`;
-  document.getElementById("lvCamTag").textContent = MIDFIELD_MODES.has(ep.mode) ? "ТВ · Центр →" : "ТВ · Штрафная →";
+  document.getElementById("lvStatusBadge").textContent = T("liveBriefTag", {t: loc.title});
+  document.getElementById("lvCamTag").textContent = MIDFIELD_MODES.has(ep.mode) ? T("camBadgeMid") : T("camBadgeBox");
   document.getElementById("lvTimeBar").style.width = "0%";
   document.getElementById("lvReadyWrap").classList.remove("hidden");
   document.getElementById("lvReactWrap").classList.add("hidden");
@@ -3644,7 +3918,7 @@ function loadLiveEpisode(){
   document.getElementById("lvFollowBtnWrap").classList.add("hidden");
   document.getElementById("lvFeedback").classList.add("hidden");
   document.getElementById("lvNextWrap").classList.add("hidden");
-  document.getElementById("lvSideReplayBtn").textContent = "ВАР Зум ×2.4";
+  document.getElementById("lvSideReplayBtn").textContent = T("liveZoomBtn");
 }
 
 function startLiveEpisode(){
@@ -3653,7 +3927,7 @@ function startLiveEpisode(){
   liveMatch.prog = 0;
   liveMatch.playing = true;
   liveMatch.phase = "live";
-  document.getElementById("lvStatusBadge").textContent = `LIVE · ${ep.title}`;
+  document.getElementById("lvStatusBadge").textContent = T("liveRunTag", {t: getLiveEpLoc(ep).title});
   document.getElementById("lvReadyWrap").classList.add("hidden");
   revealStep("lvReactWrap");
 }
@@ -3661,35 +3935,35 @@ function startLiveEpisode(){
 function liveReact(action){
   if(!liveMatch || liveMatch.phase !== "live") return;
   const ep = liveMatch.tpl.episodes[liveMatch.epIdx];
+  const loc = getLiveEpLoc(ep);
+  const f = getLiveFb();
   const p = liveMatch.prog;
 
   if(action === "whistle"){
     playWhistle("short");
     liveMatch.playing = false;
     if(ep.bestAction === "whistle" && p < ep.winStart - 0.14){
-      // Too early whistle!
-      resolveLiveEpisode(false, "Слишком ранний свисток!", "Вы свистнули до фактического контакта или истечения лимита времени. В реальном матче важно дождаться самого нарушения.", -0.2, 12, "Свисток слишком рано");
+      resolveLiveEpisode(false, f.earlyTitle, f.earlyBody, -0.2, 12, f.earlyLog);
       return;
     }
     if(ep.bestAction === "adv"){
-      resolveLiveEpisode(false, "Сорвано преимущество!", "Вы остановили игру свистком, хотя атакующий устоял и выходил на пустые ворота. Нужно было показать «Преимущество»!", -0.3, 16, "Свисток вместо преимущества");
+      resolveLiveEpisode(false, f.advKillTitle, f.advKillBody, -0.3, 16, f.advKillLog);
       return;
     }
     if(ep.bestAction === "play"){
-      resolveLiveEpisode(false, "Ошибочный свисток!", ep.explain, -0.3, 18, "Ошибочный свисток на чистом моменте");
+      resolveLiveEpisode(false, f.wrongWhTitle, loc.explain, -0.3, 18, f.wrongWhLog);
       return;
     }
-    // Correct whistle -> ask quick step-by-step follow-up decision!
     liveMatch.phase = "followup";
-    document.getElementById("lvStatusBadge").textContent = "СВИСТОК! Вынесите решение:";
+    document.getElementById("lvStatusBadge").textContent = T("liveWhistlePrompt");
     document.getElementById("lvReactWrap").classList.add("hidden");
     document.getElementById("lvStep2").classList.add("hidden");
     document.getElementById("lvFollowBtnWrap").classList.add("hidden");
     revealStep("lvFollowup");
 
     const resOpts = pickOptions(VAR_RES_POOL, ep.res, 4, liveMatch.epIdx + 41);
-    document.getElementById("lvResOpts").innerHTML = resOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickLiveOpt('res',this)">${esc(o)}</button>`).join("");
-    document.getElementById("lvCardOpts").innerHTML = VAR_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickLiveOpt('card',this)">${esc(shortCard(o))}</button>`).join("");
+    document.getElementById("lvResOpts").innerHTML = resOpts.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickLiveOpt('res',this)">${esc(TR(o))}</button>`).join("");
+    document.getElementById("lvCardOpts").innerHTML = VAR_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickLiveOpt('card',this)">${esc(TR_CARD(o))}</button>`).join("");
     document.getElementById("lvFollowConfirm").disabled = true;
     return;
   }
@@ -3697,11 +3971,11 @@ function liveReact(action){
   if(action === "adv"){
     liveMatch.playing = false;
     if(ep.bestAction === "adv"){
-      resolveLiveEpisode(true, "Отличное преимущество!", ep.explain, +0.2, -6, "Преимущество -> Гол");
+      resolveLiveEpisode(true, f.advOkTitle, loc.explain, +0.2, -6, f.advOkLog);
     } else if(ep.bestAction === "play"){
-      resolveLiveEpisode(false, "Здесь не было фола", "Преимущество показывается только при наличии нарушения. Здесь отбор/эпизод был чистым — достаточно «Играем».", -0.1, 6, "Лишнее преимущество");
+      resolveLiveEpisode(false, f.advNoFoulTitle, f.advNoFoulBody, -0.1, 6, f.advNoFoulLog);
     } else {
-      resolveLiveEpisode(false, "Нужен был свисток!", "В этой ситуации преимущество не работает — игру следовало остановить. " + ep.explain, -0.3, 18, "Пропущен свисток");
+      resolveLiveEpisode(false, f.needWhTitle, f.needWhPrefix + loc.explain, -0.3, 18, f.needWhLog);
     }
     return;
   }
@@ -3709,11 +3983,11 @@ function liveReact(action){
   if(action === "play"){
     liveMatch.playing = false;
     if(ep.bestAction === "play"){
-      resolveLiveEpisode(true, "Точно! Играем дальше", ep.explain, +0.1, -5, "Чистый эпизод — верно");
+      resolveLiveEpisode(true, f.playOkTitle, loc.explain, +0.1, -5, f.playOkLog);
     } else if(ep.bestAction === "adv"){
-      resolveLiveEpisode(true, "Атака продолжилась, но лучше жест «Преимущество»", ep.explain, +0.1, 0, "Игра продолжилась");
+      resolveLiveEpisode(true, f.playAdvTitle, loc.explain, +0.1, 0, f.playAdvLog);
     } else {
-      resolveLiveEpisode(false, "Пропущено нарушение!", ep.explain, -0.4, 22, "Пропущен фол/нарушение");
+      resolveLiveEpisode(false, f.missTitle, loc.explain, -0.4, 22, f.missLog);
     }
   }
 }
@@ -3748,12 +4022,15 @@ function confirmLiveFollowup(){
     });
   });
 
+  const loc = getLiveEpLoc(ep);
+  const f = getLiveFb();
+  const refSuf = f.refSuffix.replace("{r}", TR(ep.res)).replace("{c}", TR(ep.card));
   if(okRes && okCard){
-    resolveLiveEpisode(true, "Точный вердикт арбитра!", ep.explain, +0.15, -5, `${ep.res} · ${shortCard(ep.card)}`);
+    resolveLiveEpisode(true, f.folOkTitle, loc.explain, +0.15, -5, `${TR(ep.res)} · ${TR_CARD(ep.card)}`);
   } else if(okRes || okCard){
-    resolveLiveEpisode(false, "Частично верно", `${ep.explain} (Эталон: ${ep.res} · ${ep.card})`, -0.15, 10, `Ошибка в деталях: ${liveMatch.selRes} / ${shortCard(liveMatch.selCard)}`);
+    resolveLiveEpisode(false, f.folPartTitle, loc.explain + refSuf, -0.15, 10, f.folPartLog.replace("{r}", TR(liveMatch.selRes)).replace("{c}", TR_CARD(liveMatch.selCard)));
   } else {
-    resolveLiveEpisode(false, "Неверное решение после свистка", `${ep.explain} (Эталон: ${ep.res} · ${ep.card})`, -0.35, 20, `Ошибка: ${liveMatch.selRes} / ${shortCard(liveMatch.selCard)}`);
+    resolveLiveEpisode(false, f.folBadTitle, loc.explain + refSuf, -0.35, 20, f.folBadLog.replace("{r}", TR(liveMatch.selRes)).replace("{c}", TR_CARD(liveMatch.selCard)));
   }
 }
 
@@ -3768,11 +4045,13 @@ function resolveLiveEpisode(isOk, title, body, gradeDelta, tempDelta, shortLog){
   if(ep.goalTeam === "home") liveMatch.scoreH++;
   if(ep.goalTeam === "away") liveMatch.scoreA++;
 
+  const loc = getLiveEpLoc(ep);
+  const f = getLiveFb();
   liveMatch.lastPressureNote = liveMatch.temp >= 70
-    ? "🔥 Накал на пределе — игроки спорят с каждым решением!"
-    : (!isOk ? "⚠️ После прошлого эпизода трибуны и скамейка давят на вас." : "");
+    ? f.hotNote
+    : (!isOk ? f.pressNote : "");
 
-  liveMatch.log.push({min: ep.min, title: ep.title, ok: isOk, note: shortLog, law: ep.law, explain: ep.explain});
+  liveMatch.log.push({min: ep.min, title: loc.title, ok: isOk, note: shortLog, law: loc.law, explain: loc.explain});
   updateLiveHud();
 
   document.getElementById("lvReadyWrap").classList.add("hidden");
@@ -3781,19 +4060,19 @@ function resolveLiveEpisode(isOk, title, body, gradeDelta, tempDelta, shortLog){
   const fb = document.getElementById("lvFeedback");
   fb.className = "explain-box" + (isOk ? "" : " err");
   const deltaStr = gradeDelta >= 0 ? `+${gradeDelta.toFixed(1)}` : gradeDelta.toFixed(1);
-  fb.innerHTML = `<div class="explain-title">${esc(title)} (${deltaStr} инспектор) · ${esc(ep.law)}</div><div>${esc(body)}</div>`;
+  fb.innerHTML = `<div class="explain-title">${esc(title)} (${esc(f.inspDelta.replace("{d}", deltaStr))}) · ${esc(loc.law)}</div><div>${esc(body)}</div>`;
   fb.classList.remove("hidden");
 
   const isLast = liveMatch.epIdx >= liveMatch.tpl.episodes.length - 1;
-  document.getElementById("lvNextBtn").textContent = isLast ? "Финальный протокол →" : "Следующий эпизод →";
+  document.getElementById("lvNextBtn").textContent = isLast ? T("liveFinalLogBtn") : T("liveNextEp");
   document.getElementById("lvNextWrap").classList.remove("hidden");
 }
 
 function toggleLiveSideReplay(){
   if(!liveMatch) return;
   liveMatch.sideReplay = !liveMatch.sideReplay;
-  document.getElementById("lvSideReplayBtn").textContent = liveMatch.sideReplay ? "ТВ 2.5D" : "ВАР Зум ×2.4";
-  document.getElementById("lvCamTag").textContent = liveMatch.sideReplay ? "ВАР Зум ×2.4" : "ТВ 2.5D →";
+  document.getElementById("lvSideReplayBtn").textContent = liveMatch.sideReplay ? T("liveTvBtn") : T("liveZoomBtn");
+  document.getElementById("lvCamTag").textContent = liveMatch.sideReplay ? T("camBadgeZoom") : T("camBadgeBox");
 }
 
 function nextLiveEpisode(){
@@ -3820,10 +4099,11 @@ function finishLiveMatch(){
   document.getElementById("repGrade").textContent = g.toFixed(1);
   document.getElementById("repGrade").style.color = g >= 8.3 ? "#62d198" : g >= 7.7 ? "#e6b94c" : "#ff6b6b";
 
-  let verd = "Нужна дополнительная практика";
-  if(g >= 8.6) verd = "Уровень ФИФА / РПЛ — блестящее судейство!";
-  else if(g >= 8.2) verd = "Уверенная работа — матч под полным контролем";
-  else if(g >= 7.8) verd = "Хороший матч, но есть шероховатости";
+  const f = getLiveFb();
+  let verd = f.vLow;
+  if(g >= 8.6) verd = f.v86;
+  else if(g >= 8.2) verd = f.v82;
+  else if(g >= 7.8) verd = f.v78;
   document.getElementById("repVerdict").textContent = verd;
   document.getElementById("repSub").textContent = liveMatch.tpl.title;
 
@@ -3833,7 +4113,7 @@ function finishLiveMatch(){
 
   document.getElementById("repLog").innerHTML = liveMatch.log.map(item =>
     `<div class="cheat-item">` +
-    `<div class="row-nowrap"><b>${esc(item.min)} · ${esc(item.title)}</b><span class="badge ${item.ok?'green':'red'}">${item.ok?'Точно':'Ошибка'}</span></div>` +
+    `<div class="row-nowrap"><b>${esc(item.min)} · ${esc(item.title)}</b><span class="badge ${item.ok?'green':'red'}">${item.ok?T('liveExact'):T('liveError')}</span></div>` +
     `<div class="small" style="margin:3px 0;color:${item.ok?'var(--accent-hi)':'var(--red)'}">${esc(item.note)} · ${esc(item.law)}</div>` +
     `<div class="small muted">${esc(item.explain)}</div></div>`
   ).join("");
@@ -3976,7 +4256,7 @@ let arCanvas = null, arCtx = null;
 
 function renderArMenu(){
   document.getElementById("arBestAcc").textContent = state.arBestAcc ? `${state.arBestAcc}%` : "—";
-  document.getElementById("arBestMs").textContent = state.arBestMs ? `${state.arBestMs} мс` : "—";
+  document.getElementById("arBestMs").textContent = state.arBestMs ? `${state.arBestMs} ${T("msUnit")}` : "—";
   if(!arState){
     document.getElementById("arMenu").classList.remove("hidden");
     document.getElementById("arPlay").classList.add("hidden");
@@ -4034,18 +4314,19 @@ function loadArEpisode(){
   document.getElementById("arStepLbl").textContent = `${arState.idx + 1} / ${arState.queue.length}`;
   document.getElementById("arScoreLbl").textContent = `${arState.ok} / ${arState.idx}`;
   document.getElementById("arMsLbl").textContent = "—";
-  document.getElementById("arFactLbl").textContent = arState.hardcore ? "Хардкор · Оценивайте эпизод глазами" : ep.hint;
+  const loc = getArLoc(ep);
+  document.getElementById("arFactLbl").textContent = arState.hardcore ? T("arHardFact") : loc.hint;
   const pb = document.getElementById("arPhaseBadge");
-  pb.textContent = "Разгон"; pb.className = "badge";
+  pb.textContent = T("arPhaseRun"); pb.className = "badge";
   document.getElementById("arTimeBar").style.width = "0%";
 
   document.getElementById("arReactWrap").classList.remove("hidden");
   document.getElementById("arFlagBtn").disabled = false;
   document.getElementById("arPlayBtn").disabled = false;
-  document.getElementById("arHintTxt").textContent = "Держите линию защитника — реагируйте после паса:";
+  document.getElementById("arHintTxt").textContent = T("arHintPre");
   document.getElementById("arFeedback").classList.add("hidden");
   document.getElementById("arNextWrap").classList.add("hidden");
-  document.getElementById("arZoomBtn").textContent = "🔍 Зум ×2.4";
+  document.getElementById("arZoomBtn").textContent = T("arZoom");
 }
 
 function arAnswer(choice){
@@ -4055,7 +4336,7 @@ function arAnswer(choice){
 
   // Guard against accidental tap way before pass (still allow judging after pass or late buildup)
   if(arState.prog < tp - 0.06 && choice === "flag"){
-    toast("Рано! Дождитесь момента паса (Wait & See)");
+    toast(T("arEarlyToast"));
     return;
   }
 
@@ -4075,31 +4356,32 @@ function arAnswer(choice){
     playWhistle("double");
   }
 
-  arState.log.push({title: ep.title, law: ep.law, ok: isOk, ms: reactionMs, isOffside: ep.isOffside, explain: ep.explain});
+  const loc = getArLoc(ep);
+  arState.log.push({title: loc.title, law: loc.law, ok: isOk, ms: reactionMs, isOffside: ep.isOffside, explain: loc.explain});
 
   document.getElementById("arScoreLbl").textContent = `${arState.ok} / ${arState.idx + 1}`;
-  document.getElementById("arMsLbl").textContent = `${reactionMs} мс`;
+  document.getElementById("arMsLbl").textContent = `${reactionMs} ${T("msUnit")}`;
   const pb = document.getElementById("arPhaseBadge");
-  pb.textContent = "SAOT · Кадр паса"; pb.className = "badge " + (isOk ? "green" : "red");
+  pb.textContent = T("arPhaseSaot"); pb.className = "badge " + (isOk ? "green" : "red");
   document.getElementById("arReactWrap").classList.add("hidden");
 
   const fb = document.getElementById("arFeedback");
   fb.className = "explain-box step-in" + (isOk ? "" : " err");
-  const rightStr = ep.isOffside ? "🚩 ФЛАГ (Вне игры)" : "▶ ИГРАЕМ (Чисто)";
-  fb.innerHTML = `<div class="explain-title">${isOk ? "Точно!" : "Ошибка!"} · ${rightStr} · ${reactionMs} мс</div>` +
-    `<div style="font-weight:700;margin-bottom:3px">${esc(ep.title)} (${esc(ep.law)})</div>` +
-    `<div>${esc(ep.explain)}</div>`;
+  const rightStr = ep.isOffside ? T("arFlagWord") : T("arPlayWord");
+  fb.innerHTML = `<div class="explain-title">${isOk ? T("arExactTitle") : T("arErrTitle")} · ${rightStr} · ${reactionMs} ${T("msUnit")}</div>` +
+    `<div style="font-weight:700;margin-bottom:3px">${esc(loc.title)} (${esc(loc.law)})</div>` +
+    `<div>${esc(loc.explain)}</div>`;
   fb.classList.remove("hidden");
 
   const isLast = arState.idx >= arState.queue.length - 1;
-  document.getElementById("arNextBtn").textContent = isLast ? "Итоги серии →" : "Следующий эпизод →";
+  document.getElementById("arNextBtn").textContent = isLast ? T("arSumBtn") : T("liveNextEp");
   document.getElementById("arNextWrap").classList.remove("hidden");
 }
 
 function toggleArZoom(){
   if(!arState) return;
   arState.zoom = !arState.zoom;
-  document.getElementById("arZoomBtn").textContent = arState.zoom ? "📺 ТВ-вид" : "🔍 Зум ×2.4";
+  document.getElementById("arZoomBtn").textContent = arState.zoom ? T("arTv") : T("arZoom");
 }
 function replayArSlow(){
   if(!arState) return;
@@ -4136,15 +4418,15 @@ function finishArSeries(){
 
   document.getElementById("arSumAcc").textContent = `${pct}%`;
   document.getElementById("arSumAcc").style.color = pct >= 80 ? "#62d198" : pct >= 60 ? "#e6b94c" : "#ff6b6b";
-  document.getElementById("arSumTitle").textContent = pct >= 90 ? "Уровень ассистента ФИФА!" : pct >= 70 ? "Уверенное чтение линии!" : "Тренируйте ловушки Правила 11";
+  document.getElementById("arSumTitle").textContent = pct >= 90 ? T("arGrade90") : pct >= 70 ? T("arGrade70") : T("arGradeLow");
   document.getElementById("arSumOk").textContent = `${arState.ok}/${total}`;
-  document.getElementById("arSumAvgMs").textContent = avgMs ? `${avgMs} мс` : "—";
-  document.getElementById("arSumMode").textContent = arState.hardcore ? "Хардкор" : "Стандарт";
+  document.getElementById("arSumAvgMs").textContent = avgMs ? `${avgMs} ${T("msUnit")}` : "—";
+  document.getElementById("arSumMode").textContent = arState.hardcore ? T("arModeHard") : T("arModeStd");
 
   document.getElementById("arSumLog").innerHTML = arState.log.map((item, idx) =>
     `<div class="cheat-item">` +
-    `<div class="row-nowrap"><b>${idx+1}. ${esc(item.title)}</b><span class="badge ${item.ok?'green':'red'}">${item.ok ? `✓ ${item.ms} мс` : '✗ Ошибка'}</span></div>` +
-    `<div class="small" style="margin:3px 0;color:${item.isOffside?'var(--red)':'var(--accent-hi)'}">${item.isOffside ? '🚩 Флаг (вне игры)' : '▶ Играем'} · ${esc(item.law)}</div>` +
+    `<div class="row-nowrap"><b>${idx+1}. ${esc(item.title)}</b><span class="badge ${item.ok?'green':'red'}">${item.ok ? `✓ ${item.ms} ${T('msUnit')}` : '✗ ' + T('liveError')}</span></div>` +
+    `<div class="small" style="margin:3px 0;color:${item.isOffside?'var(--red)':'var(--accent-hi)'}">${item.isOffside ? T('arFlagShort') : T('arPlayShort')} · ${esc(item.law)}</div>` +
     `<div class="small muted">${esc(item.explain)}</div></div>`
   ).join("");
 }
@@ -4191,8 +4473,8 @@ function animLoop(ts){
       if(prevP < 0.38 && arState.prog >= 0.38){
         arState.passTs = performance.now();
         const pb = document.getElementById("arPhaseBadge");
-        pb.textContent = "ПАС! Wait & See"; pb.className = "badge yel";
-        document.getElementById("arHintTxt").textContent = "Пас пошёл — выносите решение (Флаг или Играем)!";
+        pb.textContent = T("arPhasePass"); pb.className = "badge yel";
+        document.getElementById("arHintTxt").textContent = T("arHintPass");
       }
       const tb = document.getElementById("arTimeBar");
       if(tb) tb.style.width = Math.min(100, arState.prog * 100) + "%";
@@ -4682,20 +4964,30 @@ function detectDetailTopic(item){
 }
 
 function pickBorderlineDetailOptions(item){
+  const l = L();
   const topic = detectDetailTopic(item);
-  const dNorm = normTxt(item.detail);
+  const corrDetail = getVerdictLoc(item).detail;
+  const dNorm = normTxt(corrDetail);
   let pool = [];
-  if(topic && V_DETAIL_TRAPS[topic]){
-    pool = V_DETAIL_TRAPS[topic].slice();
-  }
-  if(pool.length < 2){
-    const lawMatch = (item.law || "").match(/Правило\s*\d+/i);
-    const sameCat = VERDICTS.filter(x => x.id !== item.id && x.cat === item.cat).map(x => x.detail);
-    const sameLaw = lawMatch ? VERDICTS.filter(x => x.id !== item.id && (x.law || "").includes(lawMatch[0])).map(x => x.detail) : [];
-    pool = [...pool, ...sameCat, ...sameLaw];
-  }
-  if(pool.length < 2){
-    pool = [...pool, ...VERDICTS.filter(x => x.id !== item.id).map(x => x.detail)];
+  if(l !== "ru" && window.I18N && window.I18N.VERDICT_TRAPS && window.I18N.VERDICT_TRAPS[l]){
+    if(topic && window.I18N.VERDICT_TRAPS[l][topic]) pool = window.I18N.VERDICT_TRAPS[l][topic].slice();
+    if(pool.length < 2){
+      pool = [...pool, ...VERDICTS.filter(x => x.id !== item.id && x.cat === item.cat).map(x => getVerdictLoc(x).detail)];
+    }
+    if(pool.length < 2){
+      pool = [...pool, ...VERDICTS.filter(x => x.id !== item.id).map(x => getVerdictLoc(x).detail)];
+    }
+  } else {
+    if(topic && V_DETAIL_TRAPS[topic]) pool = V_DETAIL_TRAPS[topic].slice();
+    if(pool.length < 2){
+      const lawMatch = (item.law || "").match(/Правило\s*\d+/i);
+      const sameCat = VERDICTS.filter(x => x.id !== item.id && x.cat === item.cat).map(x => x.detail);
+      const sameLaw = lawMatch ? VERDICTS.filter(x => x.id !== item.id && (x.law || "").includes(lawMatch[0])).map(x => x.detail) : [];
+      pool = [...pool, ...sameCat, ...sameLaw];
+    }
+    if(pool.length < 2){
+      pool = [...pool, ...VERDICTS.filter(x => x.id !== item.id).map(x => x.detail)];
+    }
   }
   const unique = [];
   const seen = new Set([dNorm]);
@@ -4706,7 +4998,7 @@ function pickBorderlineDetailOptions(item){
     unique.push(cand);
     if(unique.length >= 2) break;
   }
-  return shuffleArr([item.detail, ...unique]);
+  return shuffleArr([corrDetail, ...unique]);
 }
 
 function getFilteredVerdicts(){
@@ -4739,7 +5031,7 @@ function setVFilter(f, btn){
   document.querySelectorAll("#vFilterPills .pill").forEach(p => p.classList.remove("active"));
   if(btn) btn.classList.add("active");
   if(f === "unsolved" && VERDICTS.every(x => state.verdictSolved[x.id])){
-    toast("Все 70 ситуаций решены — показываем случайный список");
+    toast(T("vAllSolvedToast"));
   }
   buildVerdictQueue(true);
   renderVerdict();
@@ -4749,7 +5041,7 @@ function reshuffleVerdicts(showToast){
   clearTimeout(vSwapTimer);
   buildVerdictQueue(false);
   renderVerdict();
-  if(showToast) toast("Список ситуаций перемешан случайно");
+  if(showToast) toast(T("vShuffled"));
 }
 
 function renderVerdictHub(){
@@ -4759,16 +5051,16 @@ function renderVerdictHub(){
   document.getElementById("vhCasesBar").style.width = Math.min(100, (vdOk / vdLen) * 100) + "%";
   const eb = document.getElementById("vhExpressBadge");
   if(state.exBestAcc){
-    eb.textContent = `Рекорд ${state.exBestAcc}%`;
+    eb.textContent = T("vhExpressBestBadge", {p: state.exBestAcc});
   } else {
-    eb.textContent = "4–5 сек";
+    eb.textContent = T("vhExpressDefBadge");
   }
   const sum = document.getElementById("vhExpressSummary");
   if(state.exBestStreak || state.exBestAcc){
-    const msStr = state.exBestMs ? ` · лучшая реакция ${(state.exBestMs/1000).toFixed(2)} с` : "";
-    sum.innerHTML = `<b>Экспресс: карточки</b> — макс. серия: <b>${state.exBestStreak || 0}</b> · рекорд: <b>${state.exBestAcc || 0}%</b>${msStr}`;
+    const msStr = state.exBestMs ? T("vhExpressStatMs", {v: (state.exBestMs/1000).toFixed(2)}) : "";
+    sum.innerHTML = T("vhExpressStatLine", {s: state.exBestStreak || 0, a: state.exBestAcc || 0, ms: msStr});
   } else {
-    sum.textContent = "Тренируйте автоматическую связку «признак → карточка» за 4–5 секунд без сюжета и возобновления игры.";
+    sum.textContent = T("vhExpressHint");
   }
 }
 
@@ -4831,9 +5123,9 @@ function stopExpressTimers(){
 function renderExpressMenuStats(){
   document.getElementById("exStatBestAcc").textContent = state.exBestAcc ? `${state.exBestAcc}%` : "—";
   document.getElementById("exStatBestStreak").textContent = state.exBestStreak ? String(state.exBestStreak) : "—";
-  document.getElementById("exStatBestMs").textContent = state.exBestMs ? `${(state.exBestMs / 1000).toFixed(2)} с` : "—";
+  document.getElementById("exStatBestMs").textContent = state.exBestMs ? `${(state.exBestMs / 1000).toFixed(2)} ${T("secUnit")}` : "—";
   const b = document.getElementById("exLaunchTimeBadge");
-  if(b) b.textContent = exLimitSec ? `${exLimitSec} сек / шт.` : "Без таймера";
+  if(b) b.textContent = exLimitSec ? T("exSecPer", {s: exLimitSec}) : T("exTime0");
 }
 
 function setExTime(sec){
@@ -4924,15 +5216,16 @@ function showExpressCard(){
   document.getElementById("exStreakLbl").textContent = String(exState.streak);
   document.getElementById("exAccLbl").textContent = `${exState.ok} / ${exState.answered}`;
 
-  const modeLabel = exState.mode === "survival" ? "Выживание" : exState.mode === "retry" ? "Работа над ошибками" : "Рефлекс";
-  document.getElementById("exModeBadge").textContent = exLimitSec ? `${modeLabel} · ${exLimitSec} сек` : `${modeLabel} · без таймера`;
+  const loc = getExpressLoc(item);
+  const modeLabel = exState.mode === "survival" ? T("exModeSurv") : exState.mode === "retry" ? T("exModeRetry") : T("exModeReflex");
+  document.getElementById("exModeBadge").textContent = exLimitSec ? `${modeLabel} · ${exLimitSec} ${T("secUnit")}` : `${modeLabel} · ${T("exNoTimer")}`;
 
   const box = document.getElementById("exPromptBox");
   box.classList.remove("step-in"); void box.offsetWidth; box.classList.add("step-in");
-  document.getElementById("exPromptMain").textContent = item.main;
+  document.getElementById("exPromptMain").textContent = loc.main;
   const subEl = document.getElementById("exPromptSub");
-  subEl.textContent = item.sub || "";
-  subEl.classList.toggle("hidden", !item.sub);
+  subEl.textContent = loc.sub || "";
+  subEl.classList.toggle("hidden", !loc.sub);
 
   document.querySelectorAll("#exActions .ex-btn").forEach(b => {
     b.disabled = false;
@@ -4958,7 +5251,7 @@ function showExpressCard(){
       const elapsed = performance.now() - exState.cardStartTs;
       const leftMs = Math.max(0, limitMs - elapsed);
       const frac = leftMs / limitMs;
-      tPill.textContent = (leftMs / 1000).toFixed(1) + " с";
+      tPill.textContent = (leftMs / 1000).toFixed(1) + " " + T("secUnit");
       tPill.classList.toggle("low", leftMs <= 1500);
       tBar.style.width = (frac * 100).toFixed(2) + "%";
       tBar.style.background = frac > 0.45 ? "var(--accent-hi)" : frac > 0.25 ? "var(--yel)" : "var(--red)";
@@ -5015,21 +5308,21 @@ function answerExpress(choice){
 
   if(isOk){
     const okEl = document.getElementById("exOkStrip");
-    okEl.textContent = `✓ Верно! · ${(elapsedMs / 1000).toFixed(2)} с`;
+    okEl.textContent = T("exOkStrip", {s: (elapsedMs / 1000).toFixed(2)});
     okEl.classList.remove("hidden");
     exAutoTimer = setTimeout(() => advanceExpressNow(), 620);
   } else {
+    const loc = getExpressLoc(item);
     const fb = document.getElementById("exFeedback");
     fb.className = "explain-box err step-in";
-    const head = timedOut
-      ? `Время вышло! Верно: ${EX_LABELS[item.ans]}`
-      : `Неточно! Верно: ${EX_LABELS[item.ans]}`;
-    fb.innerHTML = `<div class="explain-title">${esc(head)} · ${esc(item.law)}</div><div>${esc(item.explain)}</div>`;
+    const ansLabel = getExCardLabel(item.ans);
+    const head = timedOut ? T("exTimeOutHead", {v: ansLabel}) : T("exWrongHead", {v: ansLabel});
+    fb.innerHTML = `<div class="explain-title">${esc(head)} · ${esc(loc.law)}</div><div>${esc(loc.explain)}</div>`;
     fb.classList.remove("hidden");
 
     const isSurvOver = (exState.mode === "survival");
     const isLast = !isSurvOver && (exState.idx >= exState.queue.length - 1);
-    document.getElementById("exNextBtn").textContent = (isSurvOver || isLast) ? "Итоги серии →" : "Понятно, дальше →";
+    document.getElementById("exNextBtn").textContent = (isSurvOver || isLast) ? T("arSumBtn") : T("exNextBtn");
     document.getElementById("exNextWrap").classList.remove("hidden");
   }
 }
@@ -5071,53 +5364,53 @@ function finishExpress(){
 
   const isSurv = (exState.mode === "survival");
   document.getElementById("exSumTag").textContent = isSurv
-    ? "ВЫЖИВАНИЕ ЗАВЕРШЕНО"
-    : exState.mode === "retry" ? "РАБОТА НАД ОШИБКАМИ" : "ЭКСПРЕСС ЗАВЕРШЁН";
+    ? T("exSumTagSurv")
+    : exState.mode === "retry" ? T("exSumTagRetry") : T("exSumTagBlitz");
   document.getElementById("exSumBig").textContent = isSurv ? String(exState.ok) : `${pct}%`;
   document.getElementById("exSumBig").style.color = (isSurv ? exState.ok >= 10 : pct >= 85) ? "#62d198" : (isSurv ? exState.ok >= 5 : pct >= 65) ? "#e6b94c" : "#ff6b6b";
 
   document.getElementById("exSumTitle").textContent = isSurv
-    ? (exState.ok >= 15 ? "Железный рефлекс главного судьи!" : exState.ok >= 8 ? "Отличная серия на автомате!" : "Прокачайте понижения ЛЯВЗГ/СПА!")
-    : (pct >= 90 ? "Карточки доведены до рефлекса!" : pct >= 75 ? "Хороший темп, закрепите промахи" : "Повторите ошибки прямо сейчас");
+    ? (exState.ok >= 15 ? T("exSurvHi") : exState.ok >= 8 ? T("exSurvMid") : T("exSurvLow"))
+    : (pct >= 90 ? T("exBlitzHi") : pct >= 75 ? T("exBlitzMid") : T("exBlitzLow"));
 
   document.getElementById("exSumOk").textContent = `${exState.ok}/${total}`;
   document.getElementById("exSumStreak").textContent = String(exState.maxStreak);
-  document.getElementById("exSumAvg").textContent = avgMs ? `${(avgMs / 1000).toFixed(2)} с` : "—";
+  document.getElementById("exSumAvg").textContent = avgMs ? `${(avgMs / 1000).toFixed(2)} ${T("secUnit")}` : "—";
 
   const retryBtn = document.getElementById("exRetryWrongsBtn");
   if(exState.wrongs.length > 0){
-    retryBtn.textContent = `Повторить ошибки (${exState.wrongs.length})`;
+    retryBtn.textContent = T("exRetryBtn", {n: exState.wrongs.length});
     retryBtn.classList.remove("hidden");
   } else {
     retryBtn.classList.add("hidden");
   }
 
-  // Sort missed items first so user immediately sees what tripped them up!
   const sorted = [...exState.log.filter(x => !x.ok), ...exState.log.filter(x => x.ok)];
   document.getElementById("exSumLog").innerHTML = sorted.map(row => {
     const it = row.item;
-    const subTxt = it.sub ? ` (${it.sub})` : "";
+    const loc = getExpressLoc(it);
+    const subTxt = loc.sub ? ` (${loc.sub})` : "";
     const statusBadge = row.ok
-      ? `<span class="badge green">✓ ${(row.ms/1000).toFixed(2)} с</span>`
-      : `<span class="badge red">${row.timedOut ? "Время" : "Ошибка"}</span>`;
+      ? `<span class="badge green">✓ ${(row.ms/1000).toFixed(2)} ${T("secUnit")}</span>`
+      : `<span class="badge red">${row.timedOut ? T("exStatusTime") : T("exStatusErr")}</span>`;
     return `<div class="cheat-item">` +
-      `<div class="row-nowrap"><b>${esc(it.main)}${esc(subTxt)}</b>${statusBadge}</div>` +
-      `<div class="small" style="margin:3px 0;color:${row.ok?'var(--accent-hi)':'var(--red)'}">Верно: <b>${esc(EX_LABELS[it.ans])}</b> · ${esc(it.law)}</div>` +
-      `<div class="small muted">${esc(it.explain)}</div></div>`;
+      `<div class="row-nowrap"><b>${esc(loc.main)}${esc(subTxt)}</b>${statusBadge}</div>` +
+      `<div class="small" style="margin:3px 0;color:${row.ok?'var(--accent-hi)':'var(--red)'}">${T("vRight")} <b>${esc(getExCardLabel(it.ans))}</b> · ${esc(loc.law)}</div>` +
+      `<div class="small muted">${esc(loc.explain)}</div></div>`;
   }).join("");
 }
 
 function toggleVHard(){
   vHard = !vHard;
   const b = document.getElementById("vHardBtn");
-  b.textContent = vHard ? "Сложный: ВКЛ" : "Сложный: ВЫКЛ";
+  b.textContent = vHard ? T("vHardOn") : T("vHardOff");
   b.classList.toggle("on", vHard);
   renderVerdict(true);
 }
 function toggleVTimer(){
   vTimerOn = !vTimerOn;
   const b = document.getElementById("vTimerBtn");
-  b.textContent = vTimerOn ? "Таймер 15с: ВКЛ" : "Таймер 15с: ВЫКЛ";
+  b.textContent = vTimerOn ? T("vTimerOn") : T("vTimerOff");
   b.classList.toggle("on", vTimerOn);
   document.getElementById("vTimerPill").classList.toggle("hidden", !vTimerOn);
   if(vTimerOn) startVTimer(); else clearInterval(vInterval);
@@ -5126,15 +5419,15 @@ function startVTimer(){
   clearInterval(vInterval);
   vSec = 15;
   const pill = document.getElementById("vTimerPill");
-  pill.textContent = vSec + " с"; pill.classList.remove("low");
+  pill.textContent = vSec + " " + T("secUnit"); pill.classList.remove("low");
   vInterval = setInterval(() => {
     if(vConfirmed || activeTab !== "verdict") return;
     vSec--;
-    pill.textContent = vSec + " с";
+    pill.textContent = vSec + " " + T("secUnit");
     if(vSec <= 5) pill.classList.add("low");
     if(vSec <= 0){
       clearInterval(vInterval);
-      toast("Время вышло — принимайте решение быстрее!");
+      toast(T("vTimeUp"));
     }
   }, 1000);
 }
@@ -5143,9 +5436,9 @@ function updateVRail(isVar){
   const r1 = document.getElementById("vRail1");
   const r2 = document.getElementById("vRail2");
   const r3 = document.getElementById("vRail3");
-  const lbl1 = isVar ? "ВАР" : "Решение";
-  const lbl2 = isVar ? "Санкция" : "Карточка";
-  const labels = [`1 · ${lbl1}`, `2 · ${lbl2}`, "3 · Деталь"];
+  const lbl1 = isVar ? T("vRailVar") : T("vRailRes");
+  const lbl2 = isVar ? T("vRailSanc") : T("vRailCard");
+  const labels = [`1 · ${lbl1}`, `2 · ${lbl2}`, `3 · ${T("vRailDet")}`];
   [r1, r2, r3].forEach((el, idx) => {
     const stepNum = idx + 1;
     el.classList.remove("active", "done");
@@ -5194,22 +5487,23 @@ function renderVerdict(keepSel){
     if(vTimerOn) startVTimer();
   }
   document.getElementById("vCounter").textContent = `${vPos+1} / ${vQueue.length} · №${item.id}`;
+  const loc = getVerdictLoc(item);
   const catB = document.getElementById("vCatBadge");
-  catB.textContent = item.cat;
+  catB.textContent = loc.cat;
   catB.className = "badge " + (item.hard ? "yel" : "blue");
   catB.classList.toggle("hidden", vHard && !vConfirmed);
   document.getElementById("vProg").style.width = ((vPos+1)/vQueue.length*100) + "%";
-  document.getElementById("vText").textContent = item.text;
+  document.getElementById("vText").textContent = loc.text;
 
-  document.getElementById("vStep1Title").textContent = isVar ? "Действие ВАР" : "Возобновление / решение судьи";
-  document.getElementById("vStep2Title").textContent = isVar ? "Итоговая санкция за эпизод" : "Карточка";
+  document.getElementById("vStep1Title").textContent = isVar ? T("vStep1Var") : T("vStep1Res");
+  document.getElementById("vStep2Title").textContent = isVar ? T("vStep2Var") : T("vStep2Card");
 
   if(!keepSel){
     const rSet = pickBorderlineResOptions(item);
     const dSet = pickBorderlineDetailOptions(item);
 
-    document.getElementById("vResOpts").innerHTML = rSet.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('res',this)">${esc(o)}</button>`).join("");
-    document.getElementById("vCardOpts").innerHTML = V_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('card',this)">${esc(shortCard(o))}</button>`).join("");
+    document.getElementById("vResOpts").innerHTML = rSet.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('res',this)">${esc(TR(o))}</button>`).join("");
+    document.getElementById("vCardOpts").innerHTML = V_CARD_POOL.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('card',this)">${esc(TR_CARD(o))}</button>`).join("");
     document.getElementById("vDetOpts").innerHTML = dSet.map(o => `<button class="opt-btn" data-v="${esc(o)}" onclick="pickV('detail',this)">${esc(o)}</button>`).join("");
 
     document.getElementById("vFeedback").classList.add("hidden");
@@ -5270,36 +5564,36 @@ function confirmVerdict(){
   updateVRail(isVar);
   document.getElementById("vCatBadge").classList.remove("hidden");
 
+  const loc = getVerdictLoc(item);
   const okRes = vSel.res === item.res;
   const okCard = vSel.card === item.card;
-  const okDet = vSel.detail === item.detail;
+  const okDet = vSel.detail === loc.detail;
   const allOk = okRes && okCard && okDet;
   playWhistle(allOk ? "short" : "double");
 
   state.verdictSolved[item.id] = allOk;
   saveState();
 
-  function sumRow(label, chosen, correct, isOk){
-    const isCardRow = label === "Карточка" || label === "Итоговая санкция за эпизод";
-    const valDisp = chosen ? esc(isCardRow ? shortCard(chosen) : chosen) : "—";
-    const corDisp = esc(isCardRow ? shortCard(correct) : correct);
+  function sumRow(label, chosenDisp, correctDisp, isOk){
+    const valDisp = chosenDisp ? esc(chosenDisp) : "—";
+    const corDisp = esc(correctDisp);
     return `<div class="v-sum-row">` +
       `<div class="v-sum-lbl">${esc(label)}</div>` +
       `<div class="v-sum-val${isOk?'':' bad'}">${isOk ? '✓ ' : '✗ '}${valDisp}</div>` +
-      (isOk ? "" : `<div class="v-sum-fix">Верно: <b>${corDisp}</b></div>`) +
+      (isOk ? "" : `<div class="v-sum-fix">${T("vRight")} <b>${corDisp}</b></div>`) +
       `</div>`;
   }
 
-  const lbl1 = isVar ? "Действие ВАР" : "Возобновление / решение судьи";
-  const lbl2 = isVar ? "Итоговая санкция за эпизод" : "Карточка";
+  const lbl1 = isVar ? T("vStep1Var") : T("vStep1Res");
+  const lbl2 = isVar ? T("vStep2Var") : T("vStep2Card");
 
   const fb = document.getElementById("vFeedback");
   fb.className = "explain-box step-in" + (allOk ? "" : " err");
-  fb.innerHTML = `<div class="explain-title">${allOk ? "Безупречный вердикт!" : "Есть расхождение с эталоном"} · ${esc(item.law)}</div>` +
-    sumRow(lbl1, vSel.res, item.res, okRes) +
-    sumRow(lbl2, vSel.card, item.card, okCard) +
-    sumRow("Ключевая деталь процедуры", vSel.detail, item.detail, okDet) +
-    `<div class="discuss-link"><span class="small muted">Спорная ситуация?</span><button type="button" class="discuss-btn" onclick="discussCurrentVerdict()">Обсудить в Telegram →</button></div>`;
+  fb.innerHTML = `<div class="explain-title">${allOk ? T("vOkTitle") : T("vErrTitle")} · ${esc(loc.law)}</div>` +
+    sumRow(lbl1, vSel.res ? TR(vSel.res) : "", TR(item.res), okRes) +
+    sumRow(lbl2, vSel.card ? TR_CARD(vSel.card) : "", TR_CARD(item.card), okCard) +
+    sumRow(T("vStep3Det"), vSel.detail || "", loc.detail, okDet) +
+    `<div class="discuss-link"><span class="small muted">${T("disputeSit")}</span><button type="button" class="discuss-btn" onclick="discussCurrentVerdict()">${T("discussTg")}</button></div>`;
   fb.classList.remove("hidden");
   document.getElementById("vNextWrap").classList.remove("hidden");
 }
@@ -5308,7 +5602,7 @@ function nextVerdict(){
   clearTimeout(vSwapTimer);
   vPos++;
   if(vPos >= vQueue.length){
-    toast("Круг пройден — список перемешан заново!");
+    toast(T("vLoopToast"));
     buildVerdictQueue(false);
   }
   renderVerdict();
@@ -5317,22 +5611,30 @@ function nextVerdict(){
 /* =========================================================
    TAB 3: TESTS (ALL 380 IFAB 2026/27 QUESTIONS)
    ========================================================= */
-const ALL_QS = window.QUESTIONS || [];
 let qFilter = "all";
 let session = null;
 let examInt = null;
 
 function initTestsUI(){
-  document.getElementById("qTotalCount").textContent = ALL_QS.length;
-  const cats = ["Все разделы", ...Array.from(new Set(ALL_QS.map(q => q.cat)))];
-  document.getElementById("qCatSelect").innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  const qs = getQuestionsList();
+  const titleEl = document.getElementById("qBankTitle");
+  if(titleEl) titleEl.innerHTML = esc(T("qTitle", {n: qs.length})).replace(String(qs.length), `<span id="qTotalCount">${qs.length}</span>`);
+  const pa = document.getElementById("qPillAll");
+  if(pa) pa.textContent = T("qPillAll", {n: qs.length});
+  const jp = document.getElementById("qJumpNum");
+  if(jp) jp.placeholder = T("qJumpPh", {n: qs.length});
+  const cats = ["__ALL__", ...Array.from(new Set(qs.map(q => q.cat)))];
+  document.getElementById("qCatSelect").innerHTML = cats.map(c =>
+    `<option value="${esc(c)}">${esc(c === "__ALL__" ? T("allSections") : c)}</option>`
+  ).join("");
   updatePoolCount();
 }
 
 function getFilteredPool(){
+  const qs = getQuestionsList();
   const cat = document.getElementById("qCatSelect").value;
-  return ALL_QS.filter(q => {
-    if(cat && cat !== "Все разделы" && q.cat !== cat) return false;
+  return qs.filter(q => {
+    if(cat && cat !== "__ALL__" && q.cat !== cat) return false;
     if(qFilter === "updated" && !q.updated) return false;
     if(qFilter === "star" && !q.star) return false;
     if(qFilter === "errors" && !state.testErrors.includes(q.id)) return false;
@@ -5350,12 +5652,12 @@ function setQFilter(f, btn){
 
 function updatePoolCount(){
   const p = getFilteredPool();
-  document.getElementById("qPoolInfo").textContent = `Доступно: ${p.length}`;
+  document.getElementById("qPoolInfo").textContent = T("qAvail", {n: p.length});
 }
 
 function startTest(customPool, modeOverride){
   let pool = customPool || getFilteredPool();
-  if(!pool.length){ toast("В выбранной подборке пока нет вопросов"); return; }
+  if(!pool.length){ toast(T("qEmptyToast")); return; }
   const mode = modeOverride || document.getElementById("qModeSelect").value;
   const cntVal = mode === "exam" ? "20" : document.getElementById("qCountSelect").value;
   const shuf = document.getElementById("qShuffle").checked;
@@ -5401,25 +5703,26 @@ function startTest(customPool, modeOverride){
 
 function jumpToQuestion(){
   const n = parseInt(document.getElementById("qJumpNum").value, 10);
-  const found = ALL_QS.find(q => q.id === n);
-  if(!found){ toast("Введите номер от 1 до " + ALL_QS.length); return; }
+  const qs = getQuestionsList();
+  const found = qs.find(q => q.id === n);
+  if(!found){ toast(T("qEmptyToast")); return; }
   startTest([found], "learn");
 }
 
 function renderQuestion(){
   const q = session.pool[session.idx];
-  document.getElementById("qPosLabel").textContent = `Вопрос ${session.idx+1} из ${session.pool.length}`;
-  document.getElementById("qIdLabel").textContent = `№ ${q.id}`;
+  document.getElementById("qPosLabel").textContent = T("qPos", {i: session.idx+1, n: session.pool.length});
+  document.getElementById("qIdLabel").textContent = `#${q.id}`;
   document.getElementById("qProgBar").style.width = ((session.idx+1)/session.pool.length*100) + "%";
 
   const isFav = state.testFavs.includes(q.id);
   const fb = document.getElementById("qFavBtn");
-  fb.textContent = isFav ? "★ В избранном" : "☆ В избранное";
+  fb.textContent = isFav ? T("qFavOn") : T("qFavAdd");
   fb.classList.toggle("on", isFav);
 
   let badges = `<span class="badge">${esc(q.cat)}</span>`;
-  if(q.updated) badges += `<span class="badge yel">Обновлено IFAB 2026/27</span>`;
-  if(q.star) badges += `<span class="badge blue">Со звёздочкой ⭐</span>`;
+  if(q.updated) badges += `<span class="badge yel">${T("qUpdBadge")}</span>`;
+  if(q.star) badges += `<span class="badge blue">${T("qStarBadge")}</span>`;
   document.getElementById("qBadges").innerHTML = badges;
 
   document.getElementById("qText").textContent = q.q;
@@ -5430,7 +5733,7 @@ function renderQuestion(){
 
   document.getElementById("qExplainWrap").classList.add("hidden");
   document.getElementById("qNextBtn").disabled = true;
-  document.getElementById("qNextBtn").textContent = session.idx === session.pool.length - 1 ? "Завершить →" : "Далее →";
+  document.getElementById("qNextBtn").textContent = session.idx === session.pool.length - 1 ? T("qFinishBtn") : T("nextBtn");
 }
 
 function chooseOpt(ltr){
@@ -5455,8 +5758,8 @@ function chooseOpt(ltr){
 
   const ex = document.getElementById("qExplainWrap");
   ex.className = "explain-box" + (isOk ? "" : " err");
-  ex.innerHTML = `<div class="explain-title">${isOk ? "Верно!" : "Неверно · Правильный ответ: " + esc(q.ans)} · ${esc(q.law)}</div><div>${esc(q.explain)}</div>` +
-    `<div class="discuss-link"><span class="small muted">Есть сомнения по вопросу?</span><button type="button" class="discuss-btn" onclick="discussCurrentQ()">Обсудить в Telegram →</button></div>`;
+  ex.innerHTML = `<div class="explain-title">${isOk ? T("qRightTitle") : T("qWrongTitle", {a: q.ans})} · ${esc(q.law)}</div><div>${esc(q.explain)}</div>` +
+    `<div class="discuss-link"><span class="small muted">${T("disputeQ")}</span><button type="button" class="discuss-btn" onclick="discussCurrentQ()">${T("discussTg")}</button></div>`;
   ex.classList.remove("hidden");
   document.getElementById("qNextBtn").disabled = false;
 }
@@ -5512,24 +5815,24 @@ function finishTest(){
   const badge = document.getElementById("sumBadge");
   if(session.mode === "exam"){
     const pass = pct >= 80;
-    badge.textContent = pass ? "Экзамен сдан" : "Экзамен не сдан (порог 80%)";
+    badge.textContent = pass ? T("qSumPass") : T("qSumFail");
     badge.className = "badge " + (pass ? "green" : "red");
-    document.getElementById("sumTitle").textContent = pass ? "Отличный результат!" : "Нужно подтянуть теорию";
+    document.getElementById("sumTitle").textContent = pass ? T("qSumGreat") : T("qSumNeed");
   } else {
-    badge.textContent = "Тренировка завершена";
+    badge.textContent = T("qSumDone");
     badge.className = "badge green";
-    document.getElementById("sumTitle").textContent = pct >= 80 ? "Уверенное знание Правил" : "Есть темы для повторения";
+    document.getElementById("sumTitle").textContent = pct >= 80 ? T("qSumConf") : T("qSumRev");
   }
-  document.getElementById("sumSub").textContent = `Верно ${session.ok} из ${total} вопросов.`;
+  document.getElementById("sumSub").textContent = T("qSumSub", {ok: session.ok, tot: total});
 
   const list = document.getElementById("sumReviewList");
   if(!session.wrongs.length){
-    list.innerHTML = `<div class="small muted">Ошибок в этой попытке нет.</div>`;
+    list.innerHTML = `<div class="small muted">${T("qNoErrs")}</div>`;
   } else {
     list.innerHTML = session.wrongs.map(q =>
       `<div class="list-item" style="align-items:flex-start;flex-direction:column;gap:4px">` +
-      `<div><b>№ ${q.id}</b> · ${esc(q.q)}</div>` +
-      `<div class="small" style="color:var(--accent-hi)">Верно (${esc(q.ans)}): ${esc(q.opts[q.ans])}</div>` +
+      `<div><b>#${q.id}</b> · ${esc(q.q)}</div>` +
+      `<div class="small" style="color:var(--accent-hi)">${T("vRight")} (${esc(q.ans)}): ${esc(q.opts[q.ans])}</div>` +
       `<div class="small muted">${esc(q.explain)}</div></div>`
     ).join("");
   }
@@ -5576,16 +5879,19 @@ function renderStats(){
   document.getElementById("stVar").textContent = `${vOk}/${VAR_ALL.length}`;
   document.getElementById("stVerdict").textContent = `${vdOk}/${VERDICTS.length}`;
   document.getElementById("stTests").textContent = tAcc;
-  document.getElementById("stErrCount").textContent = state.testErrors.length;
+  const eh = document.getElementById("stErrHeading");
+  if(eh) eh.innerHTML = esc(T("stErrTitle", {n: state.testErrors.length})).replace(String(state.testErrors.length), `<span id="stErrCount">${state.testErrors.length}</span>`);
 
   const errList = document.getElementById("stErrList");
+  const curQs = getQuestionsList();
+  const ruQs = window.QUESTIONS || [];
   if(!state.testErrors.length){
-    errList.innerHTML = "Ошибок пока нет — отличная форма.";
+    errList.innerHTML = T("stErrEmpty");
   } else {
     errList.innerHTML = state.testErrors.slice(0, 15).map(id => {
-      const q = ALL_QS.find(x => x.id === id);
+      const q = curQs.find(x => x.id === id) || ruQs.find(x => x.id === id);
       if(!q) return "";
-      return `<div class="list-item"><span><b>№ ${q.id}</b> · ${esc(q.q.slice(0,95))}${q.q.length>95?'…':''}</span><span class="badge green">${esc(q.ans)}</span></div>`;
+      return `<div class="list-item"><span><b>#${q.id}</b> · ${esc(q.q.slice(0,95))}${q.q.length>95?'…':''}</span><span class="badge green">${esc(q.ans)}</span></div>`;
     }).join("");
   }
 
@@ -5626,11 +5932,40 @@ function closeCheatDetail(){
 }
 
 function renderCheatDetail(){
+  const l = L();
+  const box = document.getElementById("cheatContent");
+  if(l !== "ru" && window.I18N && window.I18N.CHEATS && window.I18N.CHEATS[l]){
+    const ch = window.I18N.CHEATS[l];
+    const meta = ch.hub.find(t => t.id === activeCheatCat) || ch.hub[0];
+    document.getElementById("cheatSectionTitle").textContent = meta.title;
+    document.getElementById("cheatSectionBadge").textContent = meta.badge;
+    if(activeCheatCat === "new2026"){
+      box.innerHTML = ch.new2026.map(c =>
+        `<div class="cheat-item"><span class="badge yel">${esc(c.tag)}</span><div class="cheat-title">${esc(c.title)}</div><div class="small muted">${esc(c.body)}</div></div>`
+      ).join("");
+    } else if(activeCheatCat === "restarts"){
+      const lb = ch.restartsLabels;
+      box.innerHTML = `<div class="small muted" style="margin-bottom:8px">${esc(ch.restartsNote)}</div>` +
+        ch.restartsRows.map(r =>
+          `<div class="restart-card"><div class="row-nowrap"><b style="font-size:14px">${esc(r[0])}</b><span class="badge green">${esc(lb[3])}${esc(r[4])}</span></div>` +
+          `<div class="restart-meta"><div class="restart-pill"><small>${esc(lb[0])}</small><b>${esc(r[1])}</b></div>` +
+          `<div class="restart-pill"><small>${esc(lb[1])}</small><b>${esc(r[2])}</b></div>` +
+          `<div class="restart-pill"><small>${esc(lb[2])}</small><b>${esc(r[3])}</b></div></div></div>`
+        ).join("");
+    } else if(activeCheatCat === "numbers"){
+      box.innerHTML = ch.numbers.map(([k, v]) => `<div class="ref-kv"><span>${k}</span><b>${v}</b></div>`).join("");
+    } else {
+      const items = ch[activeCheatCat] || [];
+      box.innerHTML = items.map(it =>
+        `<div class="cheat-item"><span class="badge ${it.cls}">${esc(it.tag)}</span><div class="cheat-title">${esc(it.title)}</div>` +
+        `<ul class="cheat-bullets">${it.bullets.map(b => `<li>${b}</li>`).join("")}</ul></div>`
+      ).join("");
+    }
+    return;
+  }
   const cur = CHEAT_TABS.find(t => t.id === activeCheatCat) || CHEAT_TABS[0];
   document.getElementById("cheatSectionTitle").textContent = cur.title;
   document.getElementById("cheatSectionBadge").textContent = cur.badge;
-
-  const box = document.getElementById("cheatContent");
   if(activeCheatCat === "new2026"){
     box.innerHTML = (window.IFAB_2026_CHEATSHEET || []).map(c =>
       `<div class="cheat-item">` +
@@ -5794,8 +6129,10 @@ function renderCheatDetail(){
 }
 
 function startErrorsFromStats(){
-  if(!state.testErrors.length){ toast("Список ошибок пуст"); return; }
-  const pool = ALL_QS.filter(q => state.testErrors.includes(q.id));
+  if(!state.testErrors.length){ toast(T("qEmptyToast")); return; }
+  const curQs = getQuestionsList();
+  const ruQs = window.QUESTIONS || [];
+  const pool = state.testErrors.map(id => curQs.find(q => q.id === id) || ruQs.find(q => q.id === id)).filter(Boolean);
   switchTab("tests");
   startTest(pool, "learn");
 }
@@ -5806,7 +6143,7 @@ function exportData(){
   a.href = URL.createObjectURL(blob);
   a.download = "ya-arbitr-backup.json";
   a.click();
-  toast("Резервная копия сохранена");
+  toast(T("stBackupSaved"));
 }
 function importData(e){
   const f = e.target.files[0]; if(!f) return;
@@ -5816,18 +6153,18 @@ function importData(e){
       const p = JSON.parse(r.result);
       state = Object.assign(structuredClone(DEFAULT_STATE), p);
       saveState(); applyTheme(); renderStats();
-      toast("Прогресс восстановлен");
-    }catch(err){ toast("Ошибка чтения файла"); }
+      toast(T("stBackupLoaded"));
+    }catch(err){ toast(T("stBackupErr")); }
   };
   r.readAsText(f);
 }
 function resetProgress(){
-  if(!confirm("Сбросить всю локальную статистику и ошибки?")) return;
-  const theme = state.theme;
+  if(!confirm(T("stResetConfirm"))) return;
+  const theme = state.theme, lang = L();
   state = structuredClone(DEFAULT_STATE);
-  state.theme = theme;
-  saveState(); renderStats();
-  toast("Статистика сброшена");
+  state.theme = theme; state.lang = lang;
+  saveState(); renderStats(); renderHome();
+  toast(T("stResetDone"));
 }
 
 /* Web / iOS PWA Offline Support & Install Hint */
@@ -5867,6 +6204,7 @@ applySoundUI();
 initVarCats();
 loadVarEpisode();
 initTestsUI();
+applyLanguage(false);
 switchTab("home");
 requestAnimationFrame(animLoop);
 </script>

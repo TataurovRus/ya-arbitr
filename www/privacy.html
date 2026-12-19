@@ -7,40 +7,114 @@
 <style>
 body{margin:0;background:#0c1713;color:#e8f1ec;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:24px 16px}
 .wrap{max-width:720px;margin:0 auto;background:#12221c;border:1px solid #1f372d;border-radius:16px;padding:24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.back{color:#62d198;text-decoration:none;font-weight:700;font-size:13.5px}
+.lang-seg{display:inline-flex;border:1px solid #233d31;border-radius:9px;overflow:hidden;background:#172b24}
+.lang-seg button{border:0;background:transparent;color:#8aa397;padding:5px 10px;font:700 12px system-ui;cursor:pointer}
+.lang-seg button.on{background:#198754;color:#fff}
 h1{margin:0 0 8px;font-size:22px;color:#fff}
 h2{margin:20px 0 8px;font-size:16px;color:#62d198}
 p,li{color:#b7c9c0}
 .muted{color:#7c9689;font-size:13px}
 a{color:#62d198}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Политика конфиденциальности приложения «Я — Арбитр»</h1>
-  <p class="muted">Дата последнего обновления: 2026 г. · Пакет приложения: ru.yaarbitr.app</p>
+  <div class="top">
+    <a class="back" href="index.html" id="backLink">← Вернуться в приложение</a>
+    <div class="lang-seg" role="group" aria-label="Language">
+      <button data-l="ru" onclick="setLang('ru')">RU</button>
+      <button data-l="en" onclick="setLang('en')">EN</button>
+      <button data-l="de" onclick="setLang('de')">DE</button>
+    </div>
+  </div>
 
-  <h2>1. Общие положения</h2>
-  <p>Приложение «Я — Арбитр» — это бесплатный образовательный офлайн-тренажёр для футбольных судей и любителей футбола. Мы уважаем приватность пользователей и не собираем персональные данные.</p>
+  <div id="p-ru">
+    <h1>Политика конфиденциальности приложения «Я — Арбитр»</h1>
+    <p class="muted">Дата последнего обновления: 2026 г. · Пакет приложения: ru.yaarbitr.app</p>
+    <h2>1. Общие положения</h2>
+    <p>Приложение «Я — Арбитр» — это бесплатный образовательный офлайн-тренажёр для футбольных судей и любителей футбола. Мы уважаем приватность пользователей и не собираем персональные данные.</p>
+    <h2>2. Какие данные мы собираем</h2>
+    <p>Приложение <strong>не собирает, не хранит на удалённых серверах и не передаёт третьим лицам</strong> никакие персональные данные пользователей (имя, телефон, электронную почту, геолокацию, рекламные идентификаторы или данные устройства).</p>
+    <h2>3. Локальное хранение данных</h2>
+    <p>История пройденных тестов, эпизодов 2.5D ВАР, матчей Live, «Экспресса: карточки», список ошибок, избранные вопросы и настройки интерфейса сохраняются исключительно локально в памяти вашего устройства (через <code>localStorage</code>) для удобства обучения. Вы можете полностью удалить эти данные в любой момент в разделе «Статистика» или в настройках Android.</p>
+    <h2>4. Сторонние сервисы, реклама и внешние ссылки</h2>
+    <p>В приложении отсутствуют рекламные SDK, системы скрытой аналитики, трекеры и встроенные покупки. Приложение работает полностью автономно без обязательного доступа к интернету.</p>
+    <p>В приложении размещены добровольные ссылки на внешнюю беседу сообщества в Telegram (<a href="https://t.me/ya_arbitr" target="_blank" rel="noopener noreferrer">t.me/ya_arbitr</a>) и электронную почту для обратной связи (<a href="mailto:x@8075.ru">x@8075.ru</a>). Переход по этим ссылкам выполняется только по инициативе пользователя и регулируется правилами соответствующих сервисов.</p>
+    <h2>5. Изменения политики</h2>
+    <p>При добавлении новых функций данная Политика конфиденциальности может быть обновлена. Актуальная редакция всегда доступна на этой странице и внутри приложения.</p>
+    <h2>6. Обратная связь</h2>
+    <ul>
+      <li>Электронная почта: <a href="mailto:x@8075.ru">x@8075.ru</a></li>
+      <li>Беседа сообщества в Telegram: <a href="https://t.me/ya_arbitr" target="_blank" rel="noopener noreferrer">https://t.me/ya_arbitr</a></li>
+    </ul>
+  </div>
 
-  <h2>2. Какие данные мы собираем</h2>
-  <p>Приложение <strong>не собирает, не хранит на удалённых серверах и не передаёт третьим лицам</strong> никакие персональные данные пользователей (имя, телефон, электронную почту, геолокацию, рекламные идентификаторы или данные устройства).</p>
+  <div id="p-en" class="hidden">
+    <h1>Privacy Policy — Be The Ref</h1>
+    <p class="muted">Last updated: 2026 · App ID: ru.yaarbitr.app</p>
+    <h2>1. Overview</h2>
+    <p><strong>Be The Ref</strong> is a free offline educational trainer for football referees and fans based on the IFAB Laws of the Game. We respect your privacy and do not collect personal data.</p>
+    <h2>2. Data We Collect</h2>
+    <p>This app <strong>does not collect, store on remote servers, or share with third parties</strong> any personal user data (such as names, phone numbers, emails, location, advertising IDs, or device identifiers).</p>
+    <h2>3. Local Device Storage</h2>
+    <p>Your quiz history, 2.5D VAR progress, Live Match records, Express Cards streaks, mistakes, bookmarks, language, and theme preferences are stored exclusively on your device via <code>localStorage</code>. You can erase all data at any time in the «Stats» section or via your device settings.</p>
+    <h2>4. Third-Party Services, Ads &amp; External Links</h2>
+    <p>The app contains no ad SDKs, hidden analytics, trackers, or in-app purchases, and works fully offline without an internet connection.</p>
+    <p>Optional external links are provided to the Telegram referee community (<a href="https://t.me/ya_arbitr" target="_blank" rel="noopener noreferrer">t.me/ya_arbitr</a>) and developer email (<a href="mailto:x@8075.ru">x@8075.ru</a>). Opening these links is strictly user-initiated and governed by those services' own privacy policies.</p>
+    <h2>5. Policy Updates</h2>
+    <p>This Privacy Policy may be updated when new features are added. The latest version is always available on this page and inside the app.</p>
+    <h2>6. Contact</h2>
+    <ul>
+      <li>Email: <a href="mailto:x@8075.ru">x@8075.ru</a></li>
+      <li>Telegram Community: <a href="https://t.me/ya_arbitr" target="_blank" rel="noopener noreferrer">https://t.me/ya_arbitr</a></li>
+    </ul>
+  </div>
 
-  <h2>3. Локальное хранение данных</h2>
-  <p>История пройденных тестов, эпизодов 2D ВАР, матчей Live, список ошибок, избранные вопросы и настройки интерфейса сохраняются исключительно локально в памяти вашего устройства (через <code>localStorage</code>) для удобства обучения. Вы можете полностью удалить эти данные в любой момент в разделе «Статистика» или в настройках Android.</p>
-
-  <h2>4. Сторонние сервисы, реклама и внешние ссылки</h2>
-  <p>В версии 1.0 отсутствуют рекламные SDK, системы скрытой аналитики, трекеры и встроенные покупки. Приложение работает полностью автономно без обязательного доступа к интернету.</p>
-  <p>В приложении размещены добровольные ссылки на внешнюю беседу сообщества в Telegram (<a href="https://t.me/ya_arbitr" target="_blank" rel="noopener noreferrer">t.me/ya_arbitr</a>) и электронную почту для обратной связи (<a href="mailto:x@8075.ru">x@8075.ru</a>). Переход по этим ссылкам выполняется только по инициативе пользователя во внешние приложения (Telegram или почтовый клиент) и регулируется правилами соответствующих сервисов.</p>
-
-  <h2>5. Изменения политики</h2>
-  <p>При добавлении новых функций в будущих версиях данная Политика конфиденциальности может быть обновлена. Актуальная редакция всегда доступна на этой странице и внутри приложения.</p>
-
-  <h2>6. Обратная связь</h2>
-  <p>По всем вопросам, предложениям, сообщениям об ошибках и вопросам конфиденциальности вы можете связаться с разработчиком:</p>
-  <ul>
-    <li>Электронная почта: <a href="mailto:x@8075.ru">x@8075.ru</a></li>
-    <li>Беседа сообщества в Telegram: <a href="https://t.me/ya_arbitr" target="_blank" rel="noopener noreferrer">https://t.me/ya_arbitr</a></li>
-  </ul>
+  <div id="p-de" class="hidden">
+    <h1>Datenschutzerklärung — Ich bin Schiri</h1>
+    <p class="muted">Stand: 2026 · Paket-ID: ru.yaarbitr.app</p>
+    <h2>1. Allgemeines</h2>
+    <p><strong>Ich bin Schiri</strong> ist ein kostenloser Offline-Regeltrainer für Fußballschiedsrichter und Fans nach den IFAB-Fußballregeln. Wir respektieren deine Privatsphäre und erheben keine personenbezogenen Daten.</p>
+    <h2>2. Welche Daten wir erheben</h2>
+    <p>Die App <strong>erhebt, speichert auf externen Servern und übermittelt an Dritte keinerlei personenbezogene Daten</strong> (keine Namen, Telefonnummern, E-Mail-Adressen, Standortdaten, Werbe-IDs oder Gerätedaten).</p>
+    <h2>3. Lokale Speicherung auf dem Gerät</h2>
+    <p>Dein Lernfortschritt (Regeltests, 2.5D-VAR, Live-Spiel, Express: Karten, Fehlerliste, Favoriten, Sprache und Design) wird ausschließlich lokal im Speicher deines Geräts (<code>localStorage</code>) abgelegt. Du kannst diese Daten jederzeit im Bereich «Statistik» oder in den Systemeinstellungen vollständig löschen.</p>
+    <h2>4. Drittanbieter, Werbung &amp; externe Links</h2>
+    <p>Die App enthält keine Werbe-SDKs, keine versteckte Analyse-Software, keine Tracker und keine In-App-Käufe. Sie funktioniert vollständig offline.</p>
+    <p>Freiwillige externe Links verweisen auf die Telegram-Community (<a href="https://t.me/ya_arbitr" target="_blank" rel="noopener noreferrer">t.me/ya_arbitr</a>) und die Kontakt-E-Mail (<a href="mailto:x@8075.ru">x@8075.ru</a>). Das Öffnen erfolgt nur auf deinen Wunsch und unterliegt den Datenschutzbestimmungen der jeweiligen Dienste.</p>
+    <h2>5. Änderungen</h2>
+    <p>Bei künftigen Funktionserweiterungen kann diese Datenschutzerklärung aktualisiert werden. Die jeweils aktuelle Fassung findest du stets auf dieser Seite.</p>
+    <h2>6. Kontakt</h2>
+    <ul>
+      <li>E-Mail: <a href="mailto:x@8075.ru">x@8075.ru</a></li>
+      <li>Telegram-Community: <a href="https://t.me/ya_arbitr" target="_blank" rel="noopener noreferrer">https://t.me/ya_arbitr</a></li>
+    </ul>
+  </div>
 </div>
+<script>
+const BACK = {ru:"← Вернуться в приложение", en:"← Back to App", de:"← Zurück zur App"};
+const TITLES = {ru:"Политика конфиденциальности — Я — Арбитр", en:"Privacy Policy — Be The Ref", de:"Datenschutzerklärung — Ich bin Schiri"};
+function setLang(l){
+  if(!BACK[l]) l = "ru";
+  document.documentElement.lang = l;
+  document.title = TITLES[l];
+  document.getElementById("backLink").textContent = BACK[l];
+  ["ru","en","de"].forEach(k => document.getElementById("p-"+k).classList.toggle("hidden", k !== l));
+  document.querySelectorAll(".lang-seg button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+}
+let initL = "ru";
+try{
+  const p = new URLSearchParams(location.search).get("lang");
+  if(p && BACK[p]) initL = p;
+  else {
+    const st = JSON.parse(localStorage.getItem("ya_arbitr_v1_state") || "{}");
+    if(st.lang && BACK[st.lang]) initL = st.lang;
+  }
+}catch(e){}
+setLang(initL);
+</script>
 </body>
 </html>
